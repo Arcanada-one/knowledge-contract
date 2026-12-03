@@ -2,12 +2,60 @@
 title: "Knowledge Roadmap: Publications, Research and Practical Validation"
 sources: none
 status: repository-editorial-proposal
-updated: 2026-11-14
+updated: 2026-12-03
 ---
 
 # Knowledge Roadmap: Publications, Research and Practical Validation
 
 [Русская дорожная карта](roadmap/ROADMAP.ru.md) · [All document names](DOCUMENTS.md) · [Detailed work packages](roadmap/TASKS.md) · [Dependencies](roadmap/dependencies.json)
+
+## Custodium and Code A: research and engineering programme {#custodium-code-a}
+
+Updated: 2026-12-03. Status: proposed research and engineering programme.
+
+When a method is already known and checked, why ask a model to choose operations and write the same code again? This programme investigates reuse of admitted programs with new parameters and data, the current agent identity and fresh authorization checks.
+
+An agent submits its need to a resolver. The resolver searches for suitable authorized data, skills, blueprints or programs. When new work is required, it delegates to a specialist worker and returns the result through the same interface. When the method itself is missing, a separate investigation produces and tests a candidate. Generated drafts do not automatically become executable programs.
+
+Talomnia connects roles, competencies and blueprints; Custodium provides authorized operations and program execution. What is retained is the method, not yesterday’s permissions or the contents of a previous result.
+
+### Planned scientific work {#custodium-code-a-science}
+
+**H1. Reuse and total cost.** Determine when an existing typed program preserves quality and reduces model work after preparation, validation and maintenance are included.
+
+**H2. Invalidation.** Define responses to changes in APIs, schemas, data, versions, identity and permissions, including release of stored results.
+
+**H3. Recovery after failure.** Establish when retrying is justified and when an unknown outcome requires reconciliation to avoid repeated side effects.
+
+**H4. Candidate validation.** Separate semantic similarity from actual compatibility between the task, program and authorization.
+
+**H5. Skill acquisition.** Study the transition from missing knowledge to a validated method, its subsequent use and conditions for withdrawal.
+
+Each study has planned definitions, counterexamples, a protocol and a report. Negative or inconclusive findings can complete a study when the method and limitations are disclosed. H1–H5 label hypotheses, not new tasks.
+
+### Planned engineering outputs {#custodium-code-a-engineering}
+
+The programme calls for six outputs: an admitted program description; a resolver with specialist workers; current identity and permission checks; reproducible comparisons; counterexample and recovery tests; and a bounded live pilot with published evidence.
+
+The first planned live test reads each agent’s own Mailbox identity through Custodium, using two distinct agents. It examines identity correspondence and access separation for that operation. The “weekly report to Google Drive” scenario illustrates the approach; operational readiness of that integration is not asserted.
+
+### How the 5% target will be evaluated {#custodium-code-a-measurement}
+
+LLM participation in approximately 5% of familiar task runs is a **target, not an achieved result**. The metric divides runs with a model call anywhere in the complete chain by **all prespecified familiar, eligible runs**. Accounting includes request interpretation, the resolver, workers, retries and model-based validation. **Failed runs remain in the denominator and report.** Incomplete traces mean unknown participation, not zero; forbidden tasks are not added to improve the metric.
+
+Equivalent tasks are compared across a model loop, fresh code generation, an admitted program and an ordinary handwritten workflow under the same rules. Evaluation includes quality, correct refusals, tokens, total cost and latency alongside model participation. Novel and deliberately incompatible tasks are analyzed separately. The protocol fixes task boundaries and evaluation conditions before experiments begin.
+
+### Sequence and responsibilities {#custodium-code-a-delivery}
+
+Progress depends on outputs: definitions and protocol, experiments and counterexamples, a bounded pilot, then further research and use. Known components may advance in parallel; one successful run does not validate the whole programme.
+
+KC-Brain leads the scientific work, Agent-Brain develops agent integration, Custodium-Brain and Arcana-SWE handle runtime implementation and experiments, and Talomnia connects blueprints and skills. The programme continues existing work rather than creating a parallel task registry. These responsibilities do not assert that particular tasks have been accepted or completed.
+
+Independent validation, achievement of 5%, total savings and production integration remain **NOT_MEASURED**. Publication of this plan is not publication of completed studies.
+
+[Read the full programme: hypotheses, work, acceptance and sources](https://github.com/Arcanada-one/knowledge-contract/blob/main/roadmap/custodium-code-a/PROGRAMME.md)
+
+[English](https://github.com/Arcanada-one/knowledge-contract/blob/main/roadmap/custodium-code-a/PROGRAMME.md) · [Русский](https://github.com/Arcanada-one/knowledge-contract/blob/main/roadmap/custodium-code-a/PROGRAMME.ru.md) · [简体中文](https://github.com/Arcanada-one/knowledge-contract/blob/main/roadmap/custodium-code-a/PROGRAMME.zh-Hans.md)
 
 ## 1. What this roadmap covers
 
@@ -84,6 +132,16 @@ A required edge means that the reviewed prerequisite output is needed for depend
 The [Agent Situation](papers/agent-situation/PAPER.md) research draft examines initialization, changes of situation and bounded context. The separate [Context Controls](engineering/studies/agent-situation-controls/STUDY.md) research-draft study reports only the finite checks actually executed in its named scope. The [draft engineering design](roadmap/agent-situation/ENGINEERING.md) remains nonnormative, and the [LLM experiment plan](roadmap/agent-situation/EXPERIMENT.md) remains an unexecuted protocol until an authorized run produces its own evidence. The current candidate reading inventory contains 36 works, also including Semantic Bridge, Source Rule Checks and the Semantic Verification research-draft specification; the earlier pinned counts above retain their historical scope.
 
 This subprogramme belongs to Agent Application and does not add a new roadmap identity. It does not replace that workstream's required outputs or declare its acceptance complete. Its exploratory finite checks do not impose new prerequisites on the baseline exact-consumer pilot. The research question is how an agent can expose the available, missing, changing and task-relevant parts of its situation without treating a compact context as complete knowledge or authority.
+
+### Coordinated Work within Agent Application
+
+The [Coordinated Work programme](https://github.com/Arcanada-one/knowledge-contract/blob/1e9aba657a580535cea4487c87fede13dff28c92/roadmap/coordinated-work/README.md), prepared on 18 November 2026, investigates organizational needs, competencies, work networks, resource constraints and evidence-backed agent decisions. It extends the organizational domain profile of Agent Situation and Context Assembly; it does not introduce a competing agent-startup theory or a new native artifact kind.
+
+The initial evidence register retains 1,176 bibliographic records: 157 checked primary records and 1,019 citation candidates extracted from two older personnel-scheduling bibliographies. No complete critical full-text appraisal is claimed. Identity review retains 26 same-title/year groups and four near-title pairs; the number of unique scholarly works remains unresolved. The programme defines sixteen possible paper boundaries and seventy-two deliverable steps across nine phases. These are research-plan entries, not created or assigned Muneral tasks.
+
+The first reproducible demonstration contains ten deterministic flow cases, one hundred case-period observations and 190 elementary checks. It distinguishes customer shipments, work in process and unmet demand, and does not validate an agent, a hiring policy or a real organization. The programme is repository-only preparation: publication documents, independent review, corpus admission and website delivery require their own later evidence and decisions.
+
+The [execution programme](roadmap/coordinated-work/plan/PROGRAMME.md) expands these source steps into epics, task contracts, and a typed dependency graph. Its first epic covers announcements in the Journal, the three-language roadmap, repository navigation, and reconciliation with existing Muneral work. Source review, models, and domain stands may proceed in parallel after their specific inputs are accepted. The original seventy-two rows remain a provenance baseline; proposed tasks, dependencies, and owners do not establish native registration or execution status.
 
 ## 5. Practical validation under current authorization and evidence gates
 
