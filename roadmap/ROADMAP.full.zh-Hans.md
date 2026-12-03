@@ -2,7 +2,7 @@
 title: "知识路线图：出版、研究与实践验证"
 language: "zh-Hans"
 translation_of: "ROADMAP.md"
-source_commit: "c136966bcdba895c340b0bc41daa7a3f71cdbff4"
+source_commit: "552057e446b4d5fe6fd0b1a193abfa114163f72f"
 translation_status: "author-draft"
 ---
 
