@@ -3,12 +3,12 @@
   "result": "PASS",
   "baseline_revision": "18684f073285a4fa20f299518bd8a3d75b0c76d6",
   "english_revision": "8c7cd3bc1247998cb9554c568da26949da31b749",
-  "publication_revision": "356779208ce7669234e494cf67a15aa08ae33aa6",
+  "publication_revision": "0449271aba9acb5f9e86f487ec1357146216984a",
   "content_revision": "2627326cd0ac05f843bcc654dc550298bfec6b78",
   "site_revision": "d3d17929f209612669f38db6a735d46bc9ec309c",
   "pandoc": "pandoc 3.1.3",
   "scope": "author structural checks and actual complete rendition consumer",
-  "checker_sha256": "66c214072a70e8933f6183a542c28ca72bcf6691d96a9abec54fb60eab439938",
+  "checker_sha256": "86afac78a20be2e7f2d9f817f4401153e418d011cf7bafd62e41181807c948a5",
   "site_script_sha256": {
     "scripts/attribution/test_attribution_cardinality.py": "4f1e66ddced197e8e813cdab27cd09c409c559ff2b62b984e70b094c1255899a",
     "scripts/build_journal.py": "462c19310125a62cbb78521ccba61e76d839c79636233fc7190c428e9efa40c3",
@@ -345,7 +345,7 @@
       "source": {
         "path": "publication-review-localizations.json",
         "sha256": "1f86b8897081a194d73e7405e6175e4044a58619e26f1a874664afabce9d6236",
-        "revision": "356779208ce7669234e494cf67a15aa08ae33aa6",
+        "revision": "0449271aba9acb5f9e86f487ec1357146216984a",
         "sidecar_path": "publication-renditions.json",
         "sidecar_sha256": "61d6084d1e4b2eebc8b07aa14dad352feb174a612dd61426512c4eaafeccad97",
         "sidecar_revision": "8dae5ed3c9283de07102dac95c79037abb4642da"
