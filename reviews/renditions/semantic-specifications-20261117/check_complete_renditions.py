@@ -27,6 +27,18 @@ WORKS = {
     "semantic-verification": "engineering/specifications/semantic-verification/SPECIFICATION.md",
 }
 ADDED = {(work, language) for work in WORKS for language in ("ru", "zh-Hans")}
+# C562 successor of the catalogue metadata (KC-Brain C559-C562). Only these
+# title/summary values may differ from BASELINE; every other byte of meaning,
+# the source binding and the unreviewed status stay as BASELINE has them.
+LOCALIZATION_SUCCESSOR_SHA256 = "e8face4fd844f25a33107082d7573b64bbaf39fbd6d0197f2bf2daef7b721228"
+LOCALIZATION_SUCCESSOR_FIELDS = frozenset({
+    ("source-map", "ru", "summary"), ("source-map", "zh-Hans", "summary"),
+    ("agent-situation", "ru", "summary"),
+    ("semantic-bridge", "ru", "summary"), ("semantic-bridge", "zh-Hans", "summary"),
+    ("semantic-verification", "ru", "summary"), ("semantic-verification", "zh-Hans", "summary"),
+    ("agent-situation-controls", "ru", "summary"), ("agent-situation-controls", "zh-Hans", "summary"),
+    ("semantic-bridge-conformance", "ru", "title"),
+})
 HERE = Path(__file__).resolve().parent
 PREDECESSOR = HERE.parent / "source-currency-20261116/check_source_currency.py"
 spec = importlib.util.spec_from_file_location("kc_source_currency_helpers", PREDECESSOR)
@@ -48,6 +60,29 @@ def exact_pairs(entries, expected):
 def preserve(root, current, relative):
     raw = prior.committed(root, current, relative)
     require(raw == at(root, BASELINE, relative), "HISTORICAL_BYTES_CHANGED", relative)
+    return raw
+
+
+def localization(root, current):
+    """Admit BASELINE metadata bytes or the one pinned C562 successor."""
+    relative = "publication-localization.json"
+    raw = prior.committed(root, current, relative)
+    old_raw = at(root, BASELINE, relative)
+    if raw == old_raw:
+        return raw
+    require(sha256(raw).hexdigest() == LOCALIZATION_SUCCESSOR_SHA256, "HISTORICAL_BYTES_CHANGED", relative)
+    new, old = prior.read_json(raw), prior.read_json(old_raw)
+    require({k: v for k, v in new.items() if k != "entries"} == {k: v for k, v in old.items() if k != "entries"},
+            "LOCALIZATION_BINDING_CHANGED")
+    require(len(new["entries"]) == len(old["entries"]), "LOCALIZATION_INVENTORY")
+    changed = set()
+    for before, after in zip(old["entries"], new["entries"]):
+        require(set(before) == set(after), "LOCALIZATION_ROW_CHANGED")
+        for field in before:
+            if before[field] != after[field]:
+                require(field in ("title", "summary"), "LOCALIZATION_ROW_CHANGED", field)
+                changed.add((before["work"], before["language"], field))
+    require(changed == LOCALIZATION_SUCCESSOR_FIELDS, "LOCALIZATION_SUCCESSOR_FIELDS")
     return raw
 
 
@@ -101,7 +136,7 @@ def inventory(root, current, modules):
             require(target == at(root, content, entry["rendition"]["path"]), "CONTENT_BYTES")
         else:
             require(target == at(root, BASELINE, entry["rendition"]["path"]), "RETAINED_BODY_CHANGED", label)
-    preserve(root, current, "publication-localization.json")
+    localization(root, current)
     metadata = modules["catalogue_localization"].compile_localization(root, manifest, documents)
     require(len(metadata["provenance"]["entries"]) == 72, "METADATA_INVENTORY")
     preserve(root, current, "publication-formula-localizations.json")
