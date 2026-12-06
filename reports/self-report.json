@@ -1,0 +1,236 @@
+{
+  "schema": "ProjectSelfReport/v1",
+  "project": "knowledge-contract",
+  "canon_revision": "r1",
+  "generated_at": "2026-12-06T02:38:43Z",
+  "commit": "6f02199164628274739bbd4f52193dbc5ad9f790",
+  "status": "building",
+  "autonomy": {
+    "target_level": "L3 (proposed, steward review pending)",
+    "demonstrated_level": "NOT_MEASURED",
+    "authorized_level_cap": "NOT_DECIDED",
+    "certificate": null,
+    "certificate_expires_at": null
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "statement": "Every main commit passes all push workflows",
+      "metric": "tests_on_main",
+      "target": "pass on 100% of main heads",
+      "horizon": "continuous",
+      "progress": "pass at 6f021991"
+    },
+    {
+      "id": "G2",
+      "statement": "Close hypotheses H1-H5 with study reports",
+      "metric": "research_hypotheses_open",
+      "target": 0,
+      "horizon": "NOT_DECIDED",
+      "progress": 5
+    },
+    {
+      "id": "G3",
+      "statement": "Measure model participation on familiar eligible runs",
+      "metric": "llm_share_familiar_runs",
+      "target": "about 5",
+      "horizon": "NOT_DECIDED",
+      "progress": "NOT_MEASURED"
+    },
+    {
+      "id": "G4",
+      "statement": "Grow the evidence-bound claim set",
+      "metric": "evidenced_claims",
+      "target": "NOT_DECIDED",
+      "horizon": "2027-Q2",
+      "progress": 29
+    }
+  ],
+  "metrics": [
+    {
+      "id": "evidenced_claims",
+      "group": "outcome",
+      "unit": "count",
+      "value": 29,
+      "verdict": "MEASURED",
+      "source": "engineering/studies/evidence-index.json claim_count",
+      "measured_at": "2026-12-06T02:38:43Z",
+      "target": "NOT_DECIDED (KC-Brain)"
+    },
+    {
+      "id": "catalogue_documents",
+      "group": "outcome",
+      "unit": "count",
+      "value": 36,
+      "verdict": "MEASURED",
+      "source": "publication-catalog.json documents",
+      "measured_at": "2026-12-06T02:38:43Z",
+      "target": "NOT_DECIDED (KC-Brain)"
+    },
+    {
+      "id": "llm_share_familiar_runs",
+      "group": "research",
+      "unit": "%",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "programme run traces",
+      "measured_at": null,
+      "target": "~5",
+      "reason": "programme proposed 2026-12-03; no preregistered runs yet"
+    },
+    {
+      "id": "research_hypotheses_open",
+      "group": "research",
+      "unit": "count",
+      "value": 5,
+      "verdict": "MEASURED",
+      "source": "ROADMAP.md",
+      "measured_at": "2026-12-06T02:38:43Z",
+      "target": "0"
+    },
+    {
+      "id": "deployment_frequency",
+      "group": "delivery",
+      "unit": "count/week",
+      "value": null,
+      "verdict": "N/A",
+      "source": "n/a",
+      "measured_at": null,
+      "target": "n/a",
+      "reason": "source repository has no deploy job; the reading surface deploys from contract-place-site, which reports it"
+    },
+    {
+      "id": "lead_time",
+      "group": "delivery",
+      "unit": "hours",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "site handoff records",
+      "measured_at": null,
+      "target": "NOT_DECIDED (KC-SWE)",
+      "reason": "handoff is manual by accepted source SHA; no collector yet"
+    },
+    {
+      "id": "change_failure_rate",
+      "group": "delivery",
+      "unit": "%",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "git history + CI",
+      "measured_at": null,
+      "target": "NOT_DECIDED (KC-SWE)",
+      "reason": "no collector"
+    },
+    {
+      "id": "time_to_restore",
+      "group": "delivery",
+      "unit": "minutes",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "GitHub Actions runs on main",
+      "measured_at": null,
+      "target": "NOT_DECIDED (KC-SWE)",
+      "reason": "no collector"
+    },
+    {
+      "id": "availability",
+      "group": "reliability",
+      "unit": "% over 30 days",
+      "value": null,
+      "verdict": "N/A",
+      "source": "n/a",
+      "measured_at": null,
+      "target": "n/a",
+      "reason": "no service in this repository; contract-place-site and contract-place-api report"
+    },
+    {
+      "id": "tests_on_main",
+      "group": "quality",
+      "unit": "1 = all pass, 0 = any fail",
+      "value": 1,
+      "verdict": "MEASURED",
+      "source": "GitHub Actions: CI, C03 finite controls, Rendition source and structure checks",
+      "measured_at": "2026-12-05T10:47:54Z",
+      "target": "1"
+    },
+    {
+      "id": "dependency_alerts",
+      "group": "quality",
+      "unit": "count",
+      "value": 0,
+      "verdict": "MEASURED",
+      "source": "GitHub Dependabot API",
+      "measured_at": "2026-12-06T02:38:43Z",
+      "target": "0"
+    },
+    {
+      "id": "secret_scan_alerts",
+      "group": "quality",
+      "unit": "count",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "GitHub secret scanning",
+      "measured_at": null,
+      "target": "0",
+      "reason": "secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead"
+    },
+    {
+      "id": "open_defects",
+      "group": "quality",
+      "unit": "count",
+      "value": 1,
+      "verdict": "MEASURED",
+      "source": "GitHub issues API",
+      "measured_at": "2026-12-06T02:38:43Z",
+      "target": "NOT_DECIDED (KC-SWE)"
+    },
+    {
+      "id": "autonomy_share",
+      "group": "autonomy",
+      "unit": "%",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "commit and review records",
+      "measured_at": null,
+      "target": "NOT_DECIDED (DEUS-Arcana)",
+      "reason": "no collector; commits are authored by agent roles but human intervention is not recorded per change"
+    },
+    {
+      "id": "self_heal_events",
+      "group": "autonomy",
+      "unit": "count/month",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "ops.arcanada.ai/events",
+      "measured_at": null,
+      "target": "n/a",
+      "reason": "not queried from this role yet"
+    },
+    {
+      "id": "monthly_cost",
+      "group": "cost",
+      "unit": "USD/month",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "billing",
+      "measured_at": null,
+      "target": "NOT_DECIDED (DEUS-Arcana)",
+      "reason": "no per-project cost attribution exists"
+    }
+  ],
+  "incidents": [],
+  "not_measured": [
+    "llm_share_familiar_runs: programme proposed 2026-12-03; no preregistered runs yet",
+    "lead_time: handoff is manual by accepted source SHA; no collector yet",
+    "change_failure_rate: no collector",
+    "time_to_restore: no collector",
+    "secret_scan_alerts: secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead",
+    "autonomy_share: no collector; commits are authored by agent roles but human intervention is not recorded per change",
+    "self_heal_events: not queried from this role yet",
+    "monthly_cost: no per-project cost attribution exists"
+  ],
+  "links": {
+    "canon": "https://github.com/Arcanada-one/knowledge-contract/blob/main/PROJECT-CANON.md",
+    "human_report": "https://github.com/Arcanada-one/knowledge-contract/blob/main/reports/SELF-REPORT.md"
+  }
+}

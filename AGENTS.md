@@ -1,5 +1,7 @@
 # Working on Knowledge Contract
 
+Project canon: [PROJECT-CANON.md](PROJECT-CANON.md) — read it before work; goals, autonomy and the reporting contract live there.
+
 ## Canonical reading structure
 
 Read [README.md](README.md) and [publication-catalog.json](publication-catalog.json) first. Scientific arguments are in `papers/<topic>/PAPER.md`; normative requirements are in `engineering/specifications/<topic>/SPECIFICATION.md`; actual evaluations are in `engineering/studies/<topic>/STUDY.md`. Shared terms and primary references are in `reference/`; supporting migration and API material is in `appendices/`.

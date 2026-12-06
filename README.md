@@ -6,6 +6,10 @@ Read the [36 document names in this integration candidate](DOCUMENTS.md), the [c
 
 Knowledge Contract connects a body of knowledge to its intended use, sources, dependencies, constraints and assessment. It helps a person or agent distinguish what a source says, what is supported, what applies to the task, and what may be done with it.
 
+## Project canon
+
+Direction, autonomy and the reporting contract of this project: [PROJECT-CANON.md](PROJECT-CANON.md). Latest self-report: [reports/SELF-REPORT.md](reports/SELF-REPORT.md).
+
 ## We are looking for sponsors
 
 We are looking for sponsors to help maintain the open specifications and research, publish reproducible demonstrations, and improve the documentation and tools that help others test and reuse this work.
