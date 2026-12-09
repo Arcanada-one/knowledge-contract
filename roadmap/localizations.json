@@ -2,9 +2,9 @@
   "schema_version": 1,
   "kind": "arcanada-roadmap-localizations",
   "source": {
-    "revision": "552057e446b4d5fe6fd0b1a193abfa114163f72f",
+    "revision": "e8dc932bcd88329f58f79ca39a830a9641567b53",
     "files": {
-      "ROADMAP.md": "8259251c93166fd898a42cdb80423a8761db213bfa96ceb5377215540584980c",
+      "ROADMAP.md": "42862e545b3cd6504680b63a154f951d79fc001df1484034daf6f101d2e3f40d",
       "roadmap/TASKS.md": "a937068aa9fab164cd5471ff9a0613b379bd3e823ac5d286afc23df5cc8242db",
       "roadmap/SITE_DELIVERY.md": "8a3b8df420a512b7c6e00d31b9c587bbb3cb8d38540d4851e6ae856052a7a246",
       "roadmap/dependencies.json": "8e6784ef9444d3ecf7c68b8192c775127cecb4d221204069b5ad4bb2fc4aa8b9"
