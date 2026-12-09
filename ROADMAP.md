@@ -39,6 +39,8 @@ The programme calls for six outputs: an admitted program description; a resolver
 
 The first planned live test reads each agent’s own Mailbox identity through Custodium, using two distinct agents. It examines identity correspondence and access separation for that operation. The “weekly report to Google Drive” scenario illustrates the approach; operational readiness of that integration is not asserted.
 
+**2026-12-09.** Engineering progress: 1 of 6 outputs accepted. The bounded two-agent Mailbox identity pilot through Custodium has sanitized request/outcome evidence, implementation references and expected-behavior checks. Five engineering outputs and all five scientific hypotheses remain open. This does not establish complete Mailbox functionality or the 5% model-participation target.
+
 ### How the 5% target will be evaluated {#custodium-code-a-measurement}
 
 LLM participation in approximately 5% of familiar task runs is a **target, not an achieved result**. The metric divides runs with a model call anywhere in the complete chain by **all prespecified familiar, eligible runs**. Accounting includes request interpretation, the resolver, workers, retries and model-based validation. **Failed runs remain in the denominator and report.** Incomplete traces mean unknown participation, not zero; forbidden tasks are not added to improve the metric.
