@@ -9,8 +9,10 @@
 Provenance labels:
 - `live`: the producer's live path (deny-all and refusals). A live vector is still not a statement that any
   runtime admitted a contract.
-- `synthetic`: a non-empty allow-list. It exists only because the producer was told to use synthetic source
-  revisions; no admitted Constraint/Policy source stands behind it.
+- `synthetic`: a non-empty allow-list, or a refusal reached on the synthetic path. A synthetic allow-list exists
+  only because the producer was given the synthetic resolver below; no admitted Constraint/Policy source stands
+  behind it. The policy refusals (missing, invalid, unresolved, foreign, digest mismatch, stale, not in closure)
+  are exercised on that path.
 - `reader`: a body given to the reader. Bodies carry the `tools` member and one neutral member `other`; they are
   not contract bodies, since the owner's body shape is not published here.
 """
@@ -26,21 +28,47 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kc2_tools_profile as k  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "schemas/fixtures/kc2-tools-profile/vectors.json"
-SYNTHETIC_REVISIONS = ["synthetic-source@r1", "synthetic-source@r2"]
+SUBJECT = "synthetic-subject"
+D1, D2, D9 = ("sha256:" + c * 64 for c in "129")
+SYNTHETIC_REVISIONS = ["synthetic-policy@r2", "synthetic-source@r1"]
+# The synthetic resolver: revision -> resolved policy record. Nothing here is an admitted policy source.
+SYNTHETIC_POLICIES = {
+    "synthetic-policy@r1": {"subject": SUBJECT, "revision": "synthetic-policy@r1", "digest": D1, "current_revision": "synthetic-policy@r2"},
+    "synthetic-policy@r2": {"subject": SUBJECT, "revision": "synthetic-policy@r2", "digest": D2, "current_revision": "synthetic-policy@r2"},
+    "foreign-policy@r9": {"subject": "foreign-subject", "revision": "foreign-policy@r9", "digest": D9, "current_revision": "foreign-policy@r9"},
+}
+GOOD = {"digest": D2, "revision": "synthetic-policy@r2", "subject": SUBJECT}
+
+
+def synthetic_resolver(ref):
+    return SYNTHETIC_POLICIES.get(ref.get("revision"))
+
 
 PRODUCER_CASES = [
-    # name, allow, closure_revisions, mode
-    ("live_deny_all", [], [], "live"),
-    ("live_deny_all_with_revisions", [], SYNTHETIC_REVISIONS, "live"),
-    ("live_rw_no_revisions", ["read", "write"], [], "live"),
-    ("live_rw_with_revisions", ["read", "write"], SYNTHETIC_REVISIONS, "live"),
-    ("synthetic_all_four", ["edit", "grep", "read", "write"], SYNTHETIC_REVISIONS, "synthetic"),
-    ("synthetic_rw", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic"),
-    ("synthetic_rw_unsorted_input", ["write", "read"], SYNTHETIC_REVISIONS, "synthetic"),
-    ("synthetic_rw_no_revisions", ["read", "write"], [], "synthetic"),
-    ("synthetic_shell", ["read", "shell"], SYNTHETIC_REVISIONS, "synthetic"),
-    ("synthetic_alias_case", ["Read"], SYNTHETIC_REVISIONS, "synthetic"),
-    ("synthetic_duplicate", ["read", "read"], SYNTHETIC_REVISIONS, "synthetic"),
+    # name, allow, closure_revisions, mode, policy_ref, use the synthetic resolver
+    ("live_deny_all", [], [], "live", None, False),
+    ("live_deny_all_with_revisions", [], SYNTHETIC_REVISIONS, "live", None, False),
+    ("live_rw_no_revisions", ["read", "write"], [], "live", None, False),
+    ("live_rw_policy_missing", ["read", "write"], SYNTHETIC_REVISIONS, "live", None, False),
+    ("live_rw_no_resolver", ["read", "write"], SYNTHETIC_REVISIONS, "live", GOOD, False),
+    ("live_rw_synthetic_resolver", ["read", "write"], SYNTHETIC_REVISIONS, "live", GOOD, True),
+    ("synthetic_all_four", ["edit", "grep", "read", "write"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
+    ("synthetic_rw", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
+    ("synthetic_rw_unsorted_input", ["write", "read"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
+    ("synthetic_rw_no_revisions", ["read", "write"], [], "synthetic", GOOD, True),
+    ("synthetic_rw_policy_missing", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", None, True),
+    ("synthetic_rw_policy_reference_invalid", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", dict(GOOD, scope="all"), True),
+    ("synthetic_rw_policy_unresolved", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", dict(GOOD, revision="synthetic-policy@r7"), True),
+    ("synthetic_rw_policy_foreign_reference", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", dict(GOOD, subject="foreign-subject"), True),
+    ("synthetic_rw_policy_foreign_record", ["read", "write"], SYNTHETIC_REVISIONS + ["foreign-policy@r9"], "synthetic",
+     {"digest": D9, "revision": "foreign-policy@r9", "subject": SUBJECT}, True),
+    ("synthetic_rw_policy_digest_mismatch", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", dict(GOOD, digest=D1), True),
+    ("synthetic_rw_policy_stale", ["read", "write"], SYNTHETIC_REVISIONS + ["synthetic-policy@r1"], "synthetic",
+     {"digest": D1, "revision": "synthetic-policy@r1", "subject": SUBJECT}, True),
+    ("synthetic_rw_policy_not_in_closure", ["read", "write"], ["synthetic-source@r1"], "synthetic", GOOD, True),
+    ("synthetic_shell", ["read", "shell"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
+    ("synthetic_alias_case", ["Read"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
+    ("synthetic_duplicate", ["read", "read"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
 ]
 
 
@@ -94,13 +122,18 @@ def reader_cases():
 
 def build() -> dict:
     vectors = []
-    for name, allow, revisions, mode in PRODUCER_CASES:
-        entry = {"name": name, "kind": "producer", "input": {"allow": allow, "closure_revisions": revisions, "mode": mode}}
+    for name, allow, revisions, mode, policy_ref, use_resolver in PRODUCER_CASES:
+        entry = {"name": name, "kind": "producer", "input": {"allow": allow, "closure_revisions": revisions, "mode": mode, "subject": SUBJECT,
+                                                             "policy_ref": policy_ref, "resolver": "synthetic" if use_resolver else None}}
         try:
-            out = k.emit_tools_member(allow, revisions, mode=mode)
+            out = k.emit_tools_member(allow, revisions, mode=mode, subject=SUBJECT, policy_ref=policy_ref,
+                                      resolver=synthetic_resolver if use_resolver else None)
             entry.update(provenance=out["provenance"], expect={"member": out["member_bytes"].decode("ascii"), "member_sha256": out["member_sha256"]})
         except k.Refusal as exc:
-            entry.update(provenance="live" if mode == "live" else "synthetic", expect={"refusal": exc.code})
+            expect = {"refusal": exc.code}
+            if exc.reason:
+                expect["reason"] = exc.reason
+            entry.update(provenance="live" if mode == "live" else "synthetic", expect=expect)
         vectors.append(entry)
     for name, body, envelope in reader_cases():
         entry = {"name": name, "kind": "reader", "provenance": "reader",
@@ -116,6 +149,7 @@ def build() -> dict:
         "status": "CANDIDATE",
         "canonical_rule": "json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True); integers only",
         "reader_int_range": list(k.DEFAULT_INT_RANGE),
+        "synthetic_policies": SYNTHETIC_POLICIES,
         "not_measured": ["body members other than tools", "closure manifest", "contract digest", "admitted Constraint/Policy source", "grant"],
         "vectors": vectors,
     }

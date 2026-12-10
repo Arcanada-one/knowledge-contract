@@ -21,18 +21,30 @@ import kc2_tools_profile_fixture as fx  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/arcanada-kc2-tools-v1.schema.json"
 
+RW, U = ["read", "write"], k.POLICY_SOURCE_UNRESOLVED
 PRODUCER_EXPECT = {
-    "live_deny_all": ("live", []),
-    "live_deny_all_with_revisions": ("live", []),
-    "live_rw_no_revisions": ("live", k.POLICY_SOURCE_UNRESOLVED),
-    "live_rw_with_revisions": ("live", k.POLICY_SOURCE_UNRESOLVED),
-    "synthetic_all_four": ("synthetic", ["edit", "grep", "read", "write"]),
-    "synthetic_rw": ("synthetic", ["read", "write"]),
-    "synthetic_rw_unsorted_input": ("synthetic", ["read", "write"]),
-    "synthetic_rw_no_revisions": ("synthetic", k.POLICY_SOURCE_UNRESOLVED),
-    "synthetic_shell": ("synthetic", k.PROFILE_INVALID),
-    "synthetic_alias_case": ("synthetic", k.PROFILE_INVALID),
-    "synthetic_duplicate": ("synthetic", k.PROFILE_INVALID),
+    # name: (provenance, allow-list or refusal code, refusal reason)
+    "live_deny_all": ("live", [], None),
+    "live_deny_all_with_revisions": ("live", [], None),
+    "live_rw_no_revisions": ("live", U, "closure_empty"),
+    "live_rw_policy_missing": ("live", U, "policy_missing"),
+    "live_rw_no_resolver": ("live", U, "policy_reference_unresolved"),
+    "live_rw_synthetic_resolver": ("live", U, "no_admitted_policy_source"),
+    "synthetic_all_four": ("synthetic", ["edit", "grep", "read", "write"], None),
+    "synthetic_rw": ("synthetic", RW, None),
+    "synthetic_rw_unsorted_input": ("synthetic", RW, None),
+    "synthetic_rw_no_revisions": ("synthetic", U, "closure_empty"),
+    "synthetic_rw_policy_missing": ("synthetic", U, "policy_missing"),
+    "synthetic_rw_policy_reference_invalid": ("synthetic", U, "policy_reference_invalid"),
+    "synthetic_rw_policy_unresolved": ("synthetic", U, "policy_reference_unresolved"),
+    "synthetic_rw_policy_foreign_reference": ("synthetic", U, "policy_foreign"),
+    "synthetic_rw_policy_foreign_record": ("synthetic", U, "policy_foreign"),
+    "synthetic_rw_policy_digest_mismatch": ("synthetic", U, "policy_digest_mismatch"),
+    "synthetic_rw_policy_stale": ("synthetic", U, "policy_stale"),
+    "synthetic_rw_policy_not_in_closure": ("synthetic", U, "policy_not_in_closure"),
+    "synthetic_shell": ("synthetic", k.PROFILE_INVALID, None),
+    "synthetic_alias_case": ("synthetic", k.PROFILE_INVALID, None),
+    "synthetic_duplicate": ("synthetic", k.PROFILE_INVALID, None),
 }
 
 READER_EXPECT = {
@@ -94,10 +106,11 @@ class VectorTests(unittest.TestCase):
         self.assertEqual(names, set(READER_EXPECT))
 
     def test_producer_outcomes_and_provenance(self):
-        for name, (provenance, expected) in PRODUCER_EXPECT.items():
+        for name, (provenance, expected, reason) in PRODUCER_EXPECT.items():
             with self.subTest(name):
                 self.assertEqual(self.vectors[name]["provenance"], provenance)
                 self.assertEqual(outcome(self.vectors[name]), expected)
+                self.assertEqual(self.vectors[name]["expect"].get("reason"), reason)
 
     def test_reader_outcomes(self):
         for name, expected in READER_EXPECT.items():
@@ -183,10 +196,35 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, k.PROFILE_INVALID)
 
     def test_live_mode_guard(self):
+        args = dict(subject=fx.SUBJECT, policy_ref=fx.GOOD, resolver=fx.synthetic_resolver)
         with self.assertRaises(k.Refusal) as ctx:
-            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="live")
-        self.assertEqual(ctx.exception.code, k.POLICY_SOURCE_UNRESOLVED)
-        self.assertEqual(k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic")["provenance"], "synthetic")
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="live", **args)
+        self.assertEqual((ctx.exception.code, ctx.exception.reason), (k.POLICY_SOURCE_UNRESOLVED, "no_admitted_policy_source"))
+        out = k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", **args)
+        self.assertEqual((out["provenance"], out["authority"]), ("synthetic", "NOT_MEASURED"))
+
+    def test_policy_guards(self):
+        """Each policy check, switched off, lets its vector through."""
+        good = dict(subject=fx.SUBJECT, resolver=fx.synthetic_resolver)
+        stale = {"digest": fx.D1, "revision": "synthetic-policy@r1", "subject": fx.SUBJECT}
+        with self.assertRaises(k.Refusal):
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS + ["synthetic-policy@r1"], mode="synthetic", policy_ref=stale, **good)
+        stale_ok = dict(fx.SYNTHETIC_POLICIES["synthetic-policy@r1"], current_revision="synthetic-policy@r1")
+        out = k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS + ["synthetic-policy@r1"], mode="synthetic", policy_ref=stale,
+                                  subject=fx.SUBJECT, resolver=lambda ref: stale_ok)
+        self.assertEqual(out["member"]["allow"], ["read"])
+        with self.assertRaises(k.Refusal) as ctx:
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", policy_ref=fx.GOOD, subject=fx.SUBJECT,
+                                resolver=lambda ref: "not a record")
+        self.assertEqual(ctx.exception.reason, "policy_reference_unresolved")
+        with self.assertRaises(k.Refusal) as ctx:
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", policy_ref=fx.GOOD, subject=None,
+                                resolver=fx.synthetic_resolver)
+        self.assertEqual(ctx.exception.reason, "subject_missing")
+
+    def test_deny_all_needs_no_policy_and_grants_nothing(self):
+        out = k.emit_tools_member([], [], mode="live")
+        self.assertEqual((out["member"]["allow"], out["provenance"], out["authority"]), ([], "live", "NOT_MEASURED"))
 
 
 class ResultScopeTests(unittest.TestCase):

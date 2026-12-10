@@ -13,6 +13,26 @@
   18446744073709551615
  ],
  "status": "CANDIDATE",
+ "synthetic_policies": {
+  "foreign-policy@r9": {
+   "current_revision": "foreign-policy@r9",
+   "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+   "revision": "foreign-policy@r9",
+   "subject": "foreign-subject"
+  },
+  "synthetic-policy@r1": {
+   "current_revision": "synthetic-policy@r2",
+   "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+   "revision": "synthetic-policy@r1",
+   "subject": "synthetic-subject"
+  },
+  "synthetic-policy@r2": {
+   "current_revision": "synthetic-policy@r2",
+   "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+   "revision": "synthetic-policy@r2",
+   "subject": "synthetic-subject"
+  }
+ },
  "vectors": [
   {
    "expect": {
@@ -22,7 +42,10 @@
    "input": {
     "allow": [],
     "closure_revisions": [],
-    "mode": "live"
+    "mode": "live",
+    "policy_ref": null,
+    "resolver": null,
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "live_deny_all",
@@ -36,10 +59,13 @@
    "input": {
     "allow": [],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "live"
+    "mode": "live",
+    "policy_ref": null,
+    "resolver": null,
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "live_deny_all_with_revisions",
@@ -47,6 +73,7 @@
   },
   {
    "expect": {
+    "reason": "closure_empty",
     "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
    },
    "input": {
@@ -55,7 +82,10 @@
      "write"
     ],
     "closure_revisions": [],
-    "mode": "live"
+    "mode": "live",
+    "policy_ref": null,
+    "resolver": null,
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "live_rw_no_revisions",
@@ -63,6 +93,7 @@
   },
   {
    "expect": {
+    "reason": "policy_missing",
     "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
    },
    "input": {
@@ -71,13 +102,70 @@
      "write"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "live"
+    "mode": "live",
+    "policy_ref": null,
+    "resolver": null,
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
-   "name": "live_rw_with_revisions",
+   "name": "live_rw_policy_missing",
+   "provenance": "live"
+  },
+  {
+   "expect": {
+    "reason": "policy_reference_unresolved",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "live",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": null,
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "live_rw_no_resolver",
+   "provenance": "live"
+  },
+  {
+   "expect": {
+    "reason": "no_admitted_policy_source",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "live",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "live_rw_synthetic_resolver",
    "provenance": "live"
   },
   {
@@ -93,10 +181,17 @@
      "write"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_all_four",
@@ -113,10 +208,17 @@
      "write"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_rw",
@@ -133,10 +235,17 @@
      "read"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_rw_unsorted_input",
@@ -144,6 +253,7 @@
   },
   {
    "expect": {
+    "reason": "closure_empty",
     "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
    },
    "input": {
@@ -152,10 +262,231 @@
      "write"
     ],
     "closure_revisions": [],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_rw_no_revisions",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_missing",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": null,
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_missing",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_reference_invalid",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "scope": "all",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_reference_invalid",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_reference_unresolved",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r7",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_unresolved",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_foreign",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "foreign-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_foreign_reference",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_foreign",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1",
+     "foreign-policy@r9"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+     "revision": "foreign-policy@r9",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_foreign_record",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_digest_mismatch",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_digest_mismatch",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_stale",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-policy@r2",
+     "synthetic-source@r1",
+     "synthetic-policy@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+     "revision": "synthetic-policy@r1",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_stale",
+   "provenance": "synthetic"
+  },
+  {
+   "expect": {
+    "reason": "policy_not_in_closure",
+    "refusal": "CONTRACT_POLICY_SOURCE_UNRESOLVED"
+   },
+   "input": {
+    "allow": [
+     "read",
+     "write"
+    ],
+    "closure_revisions": [
+     "synthetic-source@r1"
+    ],
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
+   },
+   "kind": "producer",
+   "name": "synthetic_rw_policy_not_in_closure",
    "provenance": "synthetic"
   },
   {
@@ -168,10 +499,17 @@
      "shell"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_shell",
@@ -186,10 +524,17 @@
      "Read"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_alias_case",
@@ -205,10 +550,17 @@
      "read"
     ],
     "closure_revisions": [
-     "synthetic-source@r1",
-     "synthetic-source@r2"
+     "synthetic-policy@r2",
+     "synthetic-source@r1"
     ],
-    "mode": "synthetic"
+    "mode": "synthetic",
+    "policy_ref": {
+     "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+     "revision": "synthetic-policy@r2",
+     "subject": "synthetic-subject"
+    },
+    "resolver": "synthetic",
+    "subject": "synthetic-subject"
    },
    "kind": "producer",
    "name": "synthetic_duplicate",

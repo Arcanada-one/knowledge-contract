@@ -46,13 +46,16 @@ MAX_BODY_BYTES = 1 << 20
 
 
 class Refusal(Exception):
-    def __init__(self, code: str, detail: str):
+    def __init__(self, code: str, detail: str, reason: str | None = None):
         assert code in REFUSAL_CODES, code
         super().__init__(f"{code}: {detail}")
-        self.code, self.detail = code, detail
+        self.code, self.detail, self.reason = code, detail, reason
 
     def as_dict(self) -> dict:
-        return {"code": self.code, "detail": self.detail}
+        out = {"code": self.code, "detail": self.detail}
+        if self.reason:
+            out["reason"] = self.reason
+        return out
 
 
 def _walk(value, path="$"):
@@ -142,11 +145,46 @@ def read_tools(body_raw: bytes, *, envelope=None, int_range=None) -> dict:
     }
 
 
-def emit_tools_member(allow, closure_revisions, *, mode: str = "live") -> dict:
+POLICY_REF_KEYS = frozenset({"digest", "revision", "subject"})
+
+
+def _check_policy(subject, policy_ref, resolver) -> None:
+    """A non-empty allow-list needs a policy reference that resolves to the same subject, digest and current revision.
+
+    `resolver(policy_ref)` returns the resolved record `{subject, revision, digest, current_revision}` or None.
+    Every failure is CONTRACT_POLICY_SOURCE_UNRESOLVED; `reason` names which check failed. A reference that
+    cannot be resolved and validated fails closed.
+    """
+    def refuse(reason, detail):
+        raise Refusal(POLICY_SOURCE_UNRESOLVED, detail, reason=reason)
+
+    if policy_ref is None:
+        refuse("policy_missing", "allow is non-empty but no policy reference is given")
+    if not isinstance(policy_ref, dict) or set(policy_ref) != POLICY_REF_KEYS or not all(isinstance(v, str) and v for v in policy_ref.values()):
+        refuse("policy_reference_invalid", "the policy reference is not {subject, revision, digest} with non-empty strings")
+    if resolver is None:
+        refuse("policy_reference_unresolved", "no resolver for the policy reference")
+    resolved = resolver(dict(policy_ref))
+    if not isinstance(resolved, dict):
+        refuse("policy_reference_unresolved", "the policy reference does not resolve")
+    if not isinstance(subject, str) or not subject:
+        refuse("subject_missing", "no subject to bind the policy to")
+    if resolved.get("subject") != subject or policy_ref["subject"] != subject:
+        refuse("policy_foreign", "the policy is bound to another subject")
+    if resolved.get("digest") != policy_ref["digest"] or resolved.get("revision") != policy_ref["revision"]:
+        refuse("policy_digest_mismatch", "the resolved policy revision or digest differs from the reference")
+    if resolved.get("current_revision") != policy_ref["revision"]:
+        refuse("policy_stale", "the referenced policy revision is not the current one")
+
+
+def emit_tools_member(allow, closure_revisions, *, mode: str = "live", subject=None, policy_ref=None, resolver=None) -> dict:
     """Produce the canonical tools member, or raise a typed refusal.
 
-    `closure_revisions` is the list of source revisions the caller selected for the closure. In `live` mode
-    no admitted Constraint/Policy source exists yet, so any non-empty allow-list is refused.
+    `closure_revisions` is the list of source revisions the caller selected for the closure. A non-empty
+    allow-list also needs a policy reference bound to `subject` that `resolver` resolves to the current
+    revision. In `live` mode no admitted Constraint/Policy source or resolver exists yet, so any non-empty
+    allow-list is refused after those checks. Deny-all `[]` is a ceiling, not an authority: the member says
+    nothing about whether any work may run.
     """
     if mode not in ("live", "synthetic"):
         raise ValueError(f"unknown mode {mode!r}")
@@ -160,13 +198,18 @@ def emit_tools_member(allow, closure_revisions, *, mode: str = "live") -> dict:
     if not isinstance(closure_revisions, list):
         raise Refusal(PROFILE_INVALID, "closure_revisions is not a list")
     if allow and not closure_revisions:
-        raise Refusal(POLICY_SOURCE_UNRESOLVED, "allow is non-empty but the closure has no source revision")
+        raise Refusal(POLICY_SOURCE_UNRESOLVED, "allow is non-empty but the closure has no source revision", reason="closure_empty")
+    if allow:
+        _check_policy(subject, policy_ref, resolver)
+        if policy_ref["revision"] not in closure_revisions:
+            raise Refusal(POLICY_SOURCE_UNRESOLVED, "the policy revision is not in the closure", reason="policy_not_in_closure")
     if allow and mode == "live":
-        raise Refusal(POLICY_SOURCE_UNRESOLVED, "no admitted native Constraint/Policy source to derive a non-empty allow-list from")
+        raise Refusal(POLICY_SOURCE_UNRESOLVED, "no admitted native Constraint/Policy source to derive a non-empty allow-list from",
+                      reason="no_admitted_policy_source")
     member = {"allow": sorted(allow), "profile": PROFILE}
     raw = canonical_bytes(member)
     return {"member": member, "member_bytes": raw, "member_sha256": hashlib.sha256(raw).hexdigest(),
-            "provenance": "synthetic" if allow else "live"}
+            "provenance": "synthetic" if allow else "live", "authority": "NOT_MEASURED"}
 
 
 def main(argv=None) -> int:
