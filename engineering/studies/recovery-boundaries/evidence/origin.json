@@ -8,10 +8,10 @@
       "representation": "public_derivative",
       "original_logical_path": "ENGINEERING.md",
       "original_source_sha256": "e40e50d26165ec0b613bdddd6645a1904b76b2e7bc4def559fc919271ed787ba",
-      "published_sha256": "0e9c5261a04c90aaca26fef046c57e76bfb86a95e833fe05f423f67d591f3fe6",
-      "size_bytes": 29960,
+      "published_sha256": "53855367e97839b9451c57698b2d22dd9b7823f64ca0755ff132d9b16ca1e448",
+      "size_bytes": 30273,
       "byte_identity_verified": false,
-      "limitation": "C644 disclosure edit: linked private review replaced by an unlinked internal-record label."
+      "limitation": "C644 disclosure edit: linked private review replaced by an unlinked internal-record label. C648 fidelity edit: C642 paragraph distinguishes the retained internal declaration and protected-source manifest from their published derivatives."
     },
     {
       "file": "H3-ABSTRACT.ru.md",
@@ -37,10 +37,10 @@
       "representation": "public_derivative",
       "original_logical_path": "README.md",
       "original_source_sha256": "094bc74a719e37d496da3ec5a0780d395a6ad9c1b8aa14bae1e5a4c40f0a30c0",
-      "published_sha256": "d407fdaf63dca462015e43b6b28ed1ed0e6547893101f28130e8ab0eb52aabd5",
-      "size_bytes": 8862,
+      "published_sha256": "03f3f2d043f7257958d85df042f7dbf921aaa4d509e4d50c4a82b756f4b69b73",
+      "size_bytes": 8929,
       "byte_identity_verified": false,
-      "limitation": "Integration link rewrite H3-STUDY.md -> ../STUDY.md; C644/C645 disclosure edits: private locators replaced, omitted-draft bullet removed, manifest links relabelled; C646 declaration sentence."
+      "limitation": "Integration link rewrite H3-STUDY.md -> ../STUDY.md; C644/C645 disclosure edits: private locators replaced, omitted-draft bullet removed, manifest links relabelled; C646 declaration sentence. C648 fidelity edit: catalogue and card instructions marked superseded under disposition B."
     },
     {
       "file": "c642/AUTHOR-STRINGS.md",
@@ -56,10 +56,10 @@
       "representation": "public_derivative",
       "original_logical_path": "c642/INTEGRATION.md",
       "original_source_sha256": "c1d0200b751e0eebd0247f0585feb1d126903459ed7d2e25a3d2d0336387ede0",
-      "published_sha256": "21ab75e615fa4ae64ee6cd711bbd6bbf0560cfd815515a381d140965c08a76c0",
-      "size_bytes": 6303,
+      "published_sha256": "070033a1e2f8162e1a47520c90fbf379c453c22b61f2505b66a1b69c0e8d613e",
+      "size_bytes": 6953,
       "byte_identity_verified": false,
-      "limitation": "C644/C645 disclosure edits: private identifiers replaced by internal-record labels; stale disposition sentence updated to C636."
+      "limitation": "C644/C645 disclosure edits: private identifiers replaced by internal-record labels; stale disposition sentence updated to C636. C648 fidelity edit: retained-original wording; card and catalogue instructions marked historical and not applied under disposition B."
     },
     {
       "file": "c642/author-strings.json",
@@ -110,7 +110,7 @@
     {
       "file": "c642/manifest.public.json",
       "representation": "public_derivative_generated",
-      "published_sha256": "e86e1aee0639e2bcd3723dbe9574be7eeae6ad9e62cb6e5fd95b27dbfde14bbf",
+      "published_sha256": "b7a1f2b9089cd1a622125824ba26dd8f07e354087f758441efa61a65c60d06a8",
       "size_bytes": 5131,
       "byte_identity_verified": false,
       "limitation": "Public derivative manifest of the integrated layout; not the C642 author manifest."

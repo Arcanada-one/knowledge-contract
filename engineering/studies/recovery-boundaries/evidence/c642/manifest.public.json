@@ -30,8 +30,8 @@
       "sha256": "0ae675eb3b9458e61c7c0cfa2a17008f1f4222d47a18e37744863b4b06a2dc49"
     },
     "evidence/ENGINEERING.md": {
-      "bytes": 29960,
-      "sha256": "0e9c5261a04c90aaca26fef046c57e76bfb86a95e833fe05f423f67d591f3fe6"
+      "bytes": 30273,
+      "sha256": "53855367e97839b9451c57698b2d22dd9b7823f64ca0755ff132d9b16ca1e448"
     },
     "evidence/H3-ABSTRACT.ru.md": {
       "bytes": 11127,
@@ -42,16 +42,16 @@
       "sha256": "d47b418d85a0a787d3a3ee35efabbc68013ba6ac569758421a162d845671834d"
     },
     "evidence/README.md": {
-      "bytes": 8862,
-      "sha256": "d407fdaf63dca462015e43b6b28ed1ed0e6547893101f28130e8ab0eb52aabd5"
+      "bytes": 8929,
+      "sha256": "03f3f2d043f7257958d85df042f7dbf921aaa4d509e4d50c4a82b756f4b69b73"
     },
     "evidence/c642/AUTHOR-STRINGS.md": {
       "bytes": 4719,
       "sha256": "0afa6445def4b25fa65c4777918546f8b6b2f723bcc386fec9b11f3afd4ec6fb"
     },
     "evidence/c642/INTEGRATION.md": {
-      "bytes": 6303,
-      "sha256": "21ab75e615fa4ae64ee6cd711bbd6bbf0560cfd815515a381d140965c08a76c0"
+      "bytes": 6953,
+      "sha256": "070033a1e2f8162e1a47520c90fbf379c453c22b61f2505b66a1b69c0e8d613e"
     },
     "evidence/c642/author-strings.json": {
       "bytes": 16354,

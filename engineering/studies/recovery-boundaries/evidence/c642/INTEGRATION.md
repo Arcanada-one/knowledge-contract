@@ -25,9 +25,11 @@ The mapping's phrase "body bytes unchanged" must be qualified: adding catalogue 
 | STUDY.md | `c642/<file>` | `evidence/c642/<file>` |
 | evidence/H3-ABSTRACT.ru.md and evidence/README.md | `H3-STUDY.md` | `../STUDY.md` |
 
-Resolve all other relative links against their actual destination directories. Retain every original raw JSON result byte; report front-matter and link changes per file in the existing origin provenance record, with source and integrated digests. The author manifest inventories the author layout; it is not itself a claim that the canonical layout is byte-identical. A native output comparison may exclude the explicitly identified `python` version field when the interpreter differs, but not observations, source hashes, failures or arbitrary metadata. Where source adaptation changes hashes, report that separate binding directly.
+Resolve all other relative links against their actual destination directories. Retain every original raw JSON result byte in the retained internal packet; published derivatives are separately labelled with their own digests in origin.json; report front-matter and link changes per file in the existing origin provenance record, with source and integrated digests. The author manifest inventories the author layout; it is not itself a claim that the canonical layout is byte-identical. A native output comparison may exclude the explicitly identified `python` version field when the interpreter differs, but not observations, source hashes, failures or arbitrary metadata. Where source adaptation changes hashes, report that separate binding directly.
 
 ## Titles, cards and roadmap paragraph
+
+*Historical A-route instruction, superseded and not applied.* Under disposition B (KC-Brain, 2026-12-10) the study is integrated as engineering evidence, not as a catalogue reading work: no catalogue, names-registry or localization card entry is created, and no card hash is computed. The paragraphs below are kept as the original authoring input.
 
 `author-strings.json` supplies the exact EN/RU/zh-Hans names, summaries and existing names-registry row. RU/zh-Hans cards stay `unreviewed`; no complete translated study is claimed. Compute `source_sha256` from final integrated STUDY.md after front matter and declared link changes. The helper's read-time manuscript hash is not that final hash.
 
@@ -36,5 +38,7 @@ The corrected Chinese roadmap paragraph changes only the first sentence to Arabi
 The English ROADMAP.md content is unchanged by the Chinese correction, so its author-source binding remains `e8dc932bcd88329f58f79ca39a830a9641567b53`. Site manifest commit bindings must use the final complete multilingual revision after this correction. Recompute the actual dependency closure and run the existing scoped checks and normal release process. The C639 prediction of four changed roadmap digests remains a prediction until checked against that exact final revision. Do not bypass the numeric localization check.
 
 ## Owner continuation
+
+*Superseded in part under disposition B:* the catalogue/name/card entries named below were not created; only the study, its registry row and its evidence-index claims are integrated.
 
 KC-SWE integrates the exact source, catalogue/name/card entries and evidence using the canonical working copy and current delivery process, then supplies source/check/release receipts. Agent-Brain reviews the corrected temporal and authority premises at an immutable revision. The author team's local replay is not that non-author decision. The owner retains deployment authority under its existing canon; this mail input grants none.
