@@ -132,6 +132,9 @@ def reader_cases():
         ("depth_64", c(_nest(k.MAX_DEPTH - 1)), None),
         ("depth_65", c(_nest(k.MAX_DEPTH)), None),
         ("depth_3000", c(_nest(2999)), None),
+        ("many_short_numbers_700_digits", c([7] * 700), None),
+        ("fraction_641_digits", b'{"other":0.' + b"1" * 641 + b',"tools":{"allow":[],"profile":"arcanada-kc2-tools/v1"}}', None),
+        ("escape_then_641_digits", b'{"a":"\\n","other":' + b"9" * 641 + b',"tools":{"allow":[],"profile":"arcanada-kc2-tools/v1"}}', None),
         ("brackets_and_escapes_in_string", c('[[[{{{"\\' * 100 + "9" * 700), None),
     ]
 

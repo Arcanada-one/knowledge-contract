@@ -20,7 +20,8 @@ Scope, and what stays NOT_MEASURED:
   range (default [-2**63, 2**64 - 1]); a canonical body outside it is CONTRACT_READER_UNSUPPORTED, never
   relabelled canonical-invalid and never rounded.
 - Reader capacity is declared, not inherited from the interpreter. In order: at most MAX_BODY_BYTES bytes;
-  UTF-8; then, on the raw text outside strings, at most MAX_INT_DIGITS consecutive digits and at most
+  UTF-8; then, on the raw text outside strings, at most MAX_INT_DIGITS consecutive digits in any number
+  token (integer, fraction or exponent part; reason number_digits_over_capacity) and at most
   MAX_DEPTH nested arrays/objects. A body over any capacity is CONTRACT_READER_UNSUPPORTED with a reason and
   is not parsed, so whether it is canonical is NOT_MEASURED. MAX_INT_DIGITS is 640, the lowest value Python's
   integer-string limit can be set to, and MAX_DEPTH is far below the parser's recursion depth, so the
@@ -105,8 +106,8 @@ def _check_capacity(text: str) -> None:
         if "0" <= ch <= "9":
             run += 1
             if run > MAX_INT_DIGITS:
-                raise Refusal(READER_UNSUPPORTED, f"a number has more than {MAX_INT_DIGITS} digits; this reader does not read it",
-                              reason="integer_digits_over_capacity")
+                raise Refusal(READER_UNSUPPORTED, f"a number has a run of more than {MAX_INT_DIGITS} digits; this reader does not read it",
+                              reason="number_digits_over_capacity")
             continue
         run = 0
         if ch == '"':

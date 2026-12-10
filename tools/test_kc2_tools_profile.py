@@ -94,17 +94,22 @@ READER_EXPECT = {
     "depth_65": k.READER_UNSUPPORTED,
     "depth_3000": k.READER_UNSUPPORTED,
     "brackets_and_escapes_in_string": ["read", "write"],
+    "many_short_numbers_700_digits": ["read", "write"],
+    "fraction_641_digits": k.READER_UNSUPPORTED,
+    "escape_then_641_digits": k.READER_UNSUPPORTED,
 }
 READER_REASON = {
     "int_i64_min_minus_1": "integer_out_of_range",
     "int_u64_max_plus_1": "integer_out_of_range",
     "int_pow2_200": "integer_out_of_range",
     "int_640_digits": "integer_out_of_range",
-    "int_641_digits": "integer_digits_over_capacity",
-    "int_5000_digits": "integer_digits_over_capacity",
-    "int_641_digits_not_canonical": "integer_digits_over_capacity",
+    "int_641_digits": "number_digits_over_capacity",
+    "int_5000_digits": "number_digits_over_capacity",
+    "int_641_digits_not_canonical": "number_digits_over_capacity",
     "depth_65": "depth_over_capacity",
     "depth_3000": "depth_over_capacity",
+    "fraction_641_digits": "number_digits_over_capacity",
+    "escape_then_641_digits": "number_digits_over_capacity",
 }
 
 
