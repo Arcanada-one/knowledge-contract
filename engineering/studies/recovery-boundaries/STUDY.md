@@ -55,7 +55,7 @@ Execution occurs at the target. An **execution certificate** is evidence, authen
 Let `h` be the caller's durable observation history, and `W(h)` the executions consistent with it and the declared contracts. The recovery state summarizes knowledge:
 
 | State | Meaning and evidence obligation |
-|---|---|
+| --- | --- |
 | `N`: not-dispatched | Durable evidence establishes that no attempt for `I` escaped the dispatch boundary. |
 | `U`: dispatched-unknown | An attempt may have escaped; evidence does not establish a terminal success or definitive no-effect. Both zero and one effect may be possible. |
 | `S`: known-success | A matching terminal certificate establishes the declared successful operation outcome. Required result-payload availability is tracked separately. |
@@ -173,7 +173,7 @@ The serial lookup treats its modeled closure and terminal observation as one ind
 The frozen cases and their expected obligations are listed below. `S`, `U`, `N` and `Z` abbreviate the recovery states defined in §2. Effect counts in multi-step cases aggregate distinct step intents; two such effects do not contradict the per-intent `e ≤ 1` property.
 
 | Named scenario | Frozen expected observation or boundary | Observed result |
-|---|---|---|
+| --- | --- | --- |
 | `successful_run` | `S`; one effect; modeled result reference released | Exact match |
 | `pre_dispatch_safe_retry` | Initial `N`; one admitted attempt and effect | Exact match |
 | `lost_before_effect` | `U`; zero effects; ambiguous replay refused | Exact match |
@@ -200,7 +200,7 @@ For every scenario, the runner compares the complete observed and frozen expecte
 The initial source matched all 20 frozen cases. Subsequent author review constructed three counterexamples outside that set: reconciliation against a substituted target incorrectly authorized a duplicate on the original target; lookup proceeded without lookup permission; and a failure outcome was accepted as success despite zero effects. The corrected model checks adapter identity/profile before lookup, gates lookup on its permission, and validates positive terminal outcomes during dispatch and reconciliation. The original expectations were unchanged.
 
 | Evidence set | Initial model | Corrected model |
-|---|---|---|
+| --- | --- | --- |
 | 20 preregistered scenarios | 20/20 exact matches; exit 0 | 20/20 exact matches; exit 0 |
 | 3 post-first-run author controls | 0/3 safe expectations matched; exit 1 | 3/3 exact matches; exit 0 |
 
@@ -223,7 +223,7 @@ The original 20-scenario inputs, three later author controls, source hashes and 
 The subsequent C642 extension declares four finite author controls. The original declaration has the safe original content digest SHA-256 `fc7ae01930b111f35d007f8c2035855aa53ae10427e8e0f24e179a8284304c78`. That declaration was committed and read back (retained internal record) before its first execution; the historical-source preservation manifest was committed earlier (retained internal record). The published [closure-scenarios.json](evidence/c642/closure-scenarios.json), SHA-256 `bae3850a0f89483dd825a0c1581688467c3b23491efe6fc17c6b94f114fbbabe`, is a public derivative made after the run: it sets one private review identifier to null and is not itself the pre-execution declaration. The separate [probe runner](evidence/c642/run_closure_probe.py) exercises the following histories:
 
 | C642 control | Observed protected effects | Interpretation |
-|---|---|---|
+| --- | --- | --- |
 | Zero read; old attempt acts; closure; unsafe new attempt | 2 | Adverse history: zero before closure cannot justify `Z`. |
 | Closure; terminal zero; late old attempt refused; new attempt | 1 | The declared closure-first construction excludes the old attempt. |
 | Old attempt acts; closure; success retained without retry | 1 | Closing an already completed attempt cannot justify historical zero. |
@@ -237,9 +237,9 @@ These are four separate finite author controls, including two deliberately retai
 
 External sources were consulted on 2026-12-09 without direct quotation. The AWS article is living; its dated announcement is supplied separately. The programme is pinned to a commit.
 
-1. **Custodium and Code A: research and engineering programme.** Updated 2026-12-03, commit `54f5026e2b3669bd96b1a62b9892adf1177a67a1`, H3 and engineering output 5. https://github.com/Arcanada-one/knowledge-contract/blob/54f5026e2b3669bd96b1a62b9892adf1177a67a1/roadmap/custodium-code-a/PROGRAMME.md
-2. **Fielding, R.; Nottingham, M.; Reschke, J., editors. HTTP Semantics.** RFC 9110, STD 97, June 2022, §9.2.2. https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2
-3. **Featonby, Malcolm. Making retries safe with idempotent APIs.** Amazon Builders' Library; sections on identifiers, semantic equivalence, late requests and changed intent. https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/ . Publication announcement dated 2021-01-15: https://aws.amazon.com/about-aws/whats-new/2021/01/new-abl-article-making-retries-safe-with-idempotent-APIs/ . PDF edition carries copyright 2020: https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf
-4. **Birrell, Andrew D.; Nelson, Bruce Jay. Implementing Remote Procedure Calls.** ACM Transactions on Computer Systems 2(1), February 1984, pp. 39–59. DOI: https://doi.org/10.1145/2080.357392 . Full paper consulted through the CMU-hosted copy, especially §3.1–3.3, pp. 49–52: https://www.cs.cmu.edu/afs/cs/academic/class/15712-f08/www/readings/birrell842.pdf . Author publication record: https://www.microsoft.com/en-us/research/publication/implementing-remote-procedure-calls/ .
-5. **Herlihy, Maurice P.; Wing, Jeannette M. Linearizability: A Correctness Condition for Concurrent Objects.** ACM Transactions on Programming Languages and Systems 12(3), July 1990, pp. 463–492; especially the abstract, §1.2 and §2. Author-hosted original paper: https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf . Author publication record: https://www.cs.columbia.edu/~wing/publications/index.html . Used for the general concurrency concept, not as evidence for this study's recovery contracts or a target implementation.
+1. **Custodium and Code A: research and engineering programme.** Updated 2026-12-03, commit `54f5026e2b3669bd96b1a62b9892adf1177a67a1`, H3 and engineering output 5. <https://github.com/Arcanada-one/knowledge-contract/blob/54f5026e2b3669bd96b1a62b9892adf1177a67a1/roadmap/custodium-code-a/PROGRAMME.md>
+2. **Fielding, R.; Nottingham, M.; Reschke, J., editors. HTTP Semantics.** RFC 9110, STD 97, June 2022, §9.2.2. <https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2>
+3. **Featonby, Malcolm. Making retries safe with idempotent APIs.** Amazon Builders' Library; sections on identifiers, semantic equivalence, late requests and changed intent. <https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/> . Publication announcement dated 2021-01-15: <https://aws.amazon.com/about-aws/whats-new/2021/01/new-abl-article-making-retries-safe-with-idempotent-APIs/> . PDF edition carries copyright 2020: <https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf>
+4. **Birrell, Andrew D.; Nelson, Bruce Jay. Implementing Remote Procedure Calls.** ACM Transactions on Computer Systems 2(1), February 1984, pp. 39–59. DOI: <https://doi.org/10.1145/2080.357392> . Full paper consulted through the CMU-hosted copy, especially §3.1–3.3, pp. 49–52: <https://www.cs.cmu.edu/afs/cs/academic/class/15712-f08/www/readings/birrell842.pdf> . Author publication record: <https://www.microsoft.com/en-us/research/publication/implementing-remote-procedure-calls/> .
+5. **Herlihy, Maurice P.; Wing, Jeannette M. Linearizability: A Correctness Condition for Concurrent Objects.** ACM Transactions on Programming Languages and Systems 12(3), July 1990, pp. 463–492; especially the abstract, §1.2 and §2. Author-hosted original paper: <https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf> . Author publication record: <https://www.cs.columbia.edu/~wing/publications/index.html> . Used for the general concurrency concept, not as evidence for this study's recovery contracts or a target implementation.
 6. Agent-Brain. C634 — H3 semantic review and K11 reviewer scope. 2026-12-09; only the H3 section is used here. Internal source-review record; not a public reproduction input. Non-author source review, not an experiment replay or protected runtime qualification.

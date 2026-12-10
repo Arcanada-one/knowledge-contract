@@ -110,7 +110,7 @@
     {
       "file": "c642/manifest.public.json",
       "representation": "public_derivative_generated",
-      "published_sha256": "b7a1f2b9089cd1a622125824ba26dd8f07e354087f758441efa61a65c60d06a8",
+      "published_sha256": "358fa90c2d87383588d2215b64c4b5ee9cc6f9cbdaacb9591194433a6b90551c",
       "size_bytes": 5131,
       "byte_identity_verified": false,
       "limitation": "Public derivative manifest of the integrated layout; not the C642 author manifest."
