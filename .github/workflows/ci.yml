@@ -147,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           cd tools
-          "$RUNNER_TEMP/bp-venv/bin/python" -B -m unittest test_book_package test_build_book_package test_book_package_review test_contract_profile test_index_release_receipt test_pipeline_receipts test_document_classification test_private_retention_readback test_package_tree_verification test_kc_admission_observation -v
+          "$RUNNER_TEMP/bp-venv/bin/python" -B -m unittest test_book_package test_build_book_package test_book_package_review test_contract_profile test_index_release_receipt test_pipeline_receipts test_document_classification test_private_retention_readback test_package_tree_verification test_kc_admission_observation test_kc2_tools_profile -v
       - name: Valid fixture package passes the validator
         run: |
           set -euo pipefail
@@ -161,6 +161,7 @@ jobs:
           "$RUNNER_TEMP/bp-venv/bin/python" -B tools/book_package_fixture.py write
           "$RUNNER_TEMP/bp-venv/bin/python" -B tools/pipeline_fixture.py write
           "$RUNNER_TEMP/bp-venv/bin/python" -B tools/document_classification_fixture.py write
+          "$RUNNER_TEMP/bp-venv/bin/python" -B tools/kc2_tools_profile_fixture.py write
           git diff --exit-code -- schemas/fixtures
 
   publication-integrity:

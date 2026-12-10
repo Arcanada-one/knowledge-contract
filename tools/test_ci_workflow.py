@@ -103,6 +103,11 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertIn('pip" install --quiet jsonschema==4.23.0', job)
         self.assertRegex(job, r'bp-venv/bin/python" -B -m unittest [^\n]*\btest_private_retention_readback\b')
 
+    def test_kc2_tools_profile_tests_and_vectors_run_in_book_package(self):
+        job = self.jobs["book-package"]
+        self.assertRegex(job, r'bp-venv/bin/python" -B -m unittest [^\n]*\btest_kc2_tools_profile\b')
+        self.assertIn('bp-venv/bin/python" -B tools/kc2_tools_profile_fixture.py write', job)
+
     def test_security_audit_keeps_its_filter(self):
         self.assertIn("head.repo.full_name == github.repository", self.jobs["security-audit"])
 
