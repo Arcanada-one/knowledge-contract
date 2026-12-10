@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "declaration": "Three post-initial-run source-review regression controls. Expected outcomes declared before their first local execution. These are not part of the preregistered 20 scenarios.",
+  "controls": [
+    {"id":"wrong_target_reconciliation_refused","expected":{"state_after_lookup":"dispatched-unknown","lookup":"refused-adapter-change","wrong_target_lookup_calls":0,"retry":"refused-ambiguous-replay","original_target_effects":1}},
+    {"id":"lookup_authorization_refused","expected":{"state":"dispatched-unknown","lookup":"refused-lookup-authorization","lookup_calls":0,"effects":0}},
+    {"id":"non_success_terminal_evidence_refused","expected":{"dispatch_state":"dispatched-unknown","dispatch":"untrusted-result-outcome","reconcile_state":"dispatched-unknown","lookup":"reconcile-inconclusive","dispatch_effects":0,"lookup_effects":0}}
+  ]
+}

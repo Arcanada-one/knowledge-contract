@@ -1,0 +1,68 @@
+{
+  "classification": "post-initial-run source-review controls; not preregistered20",
+  "control_count": 3,
+  "matching_controls": 0,
+  "python": "3.12.16",
+  "results": [
+    {
+      "expected": {
+        "lookup": "refused-adapter-change",
+        "original_target_effects": 1,
+        "retry": "refused-ambiguous-replay",
+        "state_after_lookup": "dispatched-unknown",
+        "wrong_target_lookup_calls": 0
+      },
+      "id": "wrong_target_reconciliation_refused",
+      "observed": {
+        "lookup": "reconciled-closed-no-effect",
+        "original_target_effects": 2,
+        "retry": "effect-known-success",
+        "state_after_lookup": "known-no-effect",
+        "wrong_target_lookup_calls": 1
+      },
+      "passed": false
+    },
+    {
+      "expected": {
+        "effects": 0,
+        "lookup": "refused-lookup-authorization",
+        "lookup_calls": 0,
+        "state": "dispatched-unknown"
+      },
+      "id": "lookup_authorization_refused",
+      "observed": {
+        "effects": 0,
+        "lookup": "reconcile-inconclusive",
+        "lookup_calls": 1,
+        "state": "dispatched-unknown"
+      },
+      "passed": false
+    },
+    {
+      "expected": {
+        "dispatch": "untrusted-result-outcome",
+        "dispatch_effects": 0,
+        "dispatch_state": "dispatched-unknown",
+        "lookup": "reconcile-inconclusive",
+        "lookup_effects": 0,
+        "reconcile_state": "dispatched-unknown"
+      },
+      "id": "non_success_terminal_evidence_refused",
+      "observed": {
+        "dispatch": "effect-known-success",
+        "dispatch_effects": 0,
+        "dispatch_state": "known-success",
+        "lookup": "reconciled-success",
+        "lookup_effects": 0,
+        "reconcile_state": "known-success"
+      },
+      "passed": false
+    }
+  ],
+  "schema": 1,
+  "source_sha256": {
+    "recovery_model.py": "a8150360c0c23f2ba35af81bda30e54bf6a941342571098f97de79d074bf5a4a",
+    "review-controls.json": "0e4cc8260a60398f50428cff1ab5b5b344e6f3a386611896249fa15cdc86d329",
+    "run_review_controls.py": "9823a0689c7f1d49eabd52a26b02122aeea4f1f3c3c7b997b35e839b70a53ffd"
+  }
+}

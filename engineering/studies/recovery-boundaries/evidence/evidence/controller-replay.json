@@ -1,0 +1,30 @@
+{
+  "preregistration": [
+    {
+      "name": "scenarios.json",
+      "blob": "9128a15a664b9e49327da9cfdeaa3752769bc821",
+      "commit": null,
+      "exact_match": true
+    },
+    {
+      "name": "PROTOCOL.md",
+      "blob": "d4de54299647813221de3a20bd6e6487a39c2285",
+      "commit": null,
+      "exact_match": true
+    }
+  ],
+  "observed_replay_completed_by": "2026-12-09 18:15:32 UTC",
+  "commands": [
+    {
+      "command": "python3 -B run_experiments.py",
+      "exit": 0,
+      "stdout": "{\"matching_scenarios\": 20, \"output\": \"model-results.json\", \"scenario_count\": 20}"
+    },
+    {
+      "command": "python3 -B run_review_controls.py",
+      "exit": 0,
+      "stdout": "{\"control_count\": 3, \"matching_controls\": 3, \"output\": \"review-results.json\"}"
+    }
+  ]
+}
+

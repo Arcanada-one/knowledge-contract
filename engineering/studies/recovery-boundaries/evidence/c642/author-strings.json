@@ -1,0 +1,237 @@
+{
+  "schema": "kc-brain.c642-author-strings/1",
+  "author_role": "KC-Brain",
+  "date": "2026-12-09",
+  "h3_native_task_id": "NOT_MEASURED",
+  "status": "author-prepared; localization cards unreviewed",
+  "source_pins": {
+    "repository": "Arcanada-one/knowledge-contract",
+    "commit": "8c49c74b2a759156a857c9d3061a1f96fbb9f0d6",
+    "english_roadmap": {
+      "path": "ROADMAP.md",
+      "blob_sha": "b085127caa33f0df960669018c05769a07da73eb",
+      "url": "https://github.com/Arcanada-one/knowledge-contract/blob/8c49c74b2a759156a857c9d3061a1f96fbb9f0d6/ROADMAP.md"
+    },
+    "russian_roadmap": {
+      "path": "roadmap/ROADMAP.full.ru.md",
+      "blob_sha": "65765ceb3f259b44c8755353c5b7a44678586cd7",
+      "url": "https://github.com/Arcanada-one/knowledge-contract/blob/8c49c74b2a759156a857c9d3061a1f96fbb9f0d6/roadmap/ROADMAP.full.ru.md"
+    },
+    "chinese_roadmap": {
+      "path": "roadmap/ROADMAP.full.zh-Hans.md",
+      "blob_sha": "0840c25fcbd52ea4cdd44cfce00d34eac2988e11",
+      "url": "https://github.com/Arcanada-one/knowledge-contract/blob/8c49c74b2a759156a857c9d3061a1f96fbb9f0d6/roadmap/ROADMAP.full.zh-Hans.md"
+    },
+    "requested_english_path_correction": "roadmap/ROADMAP.md returned 404 and is absent from the pinned roadmap tree; actual English source is repository-root ROADMAP.md, verified from the root tree and file read.",
+    "names": {
+      "path": "reference/document-naming/names.json",
+      "blob_sha": "5f54d5488939e32b24f11efc64c370b43be55bd6"
+    },
+    "localization": {
+      "path": "publication-localization.json",
+      "blob_sha": "3d4b43ee45acdc34c3d29ecd5dc58eefb728e91b"
+    },
+    "checker": {
+      "repository": "Arcanada-one/contract-place-site",
+      "commit": "1ad22f919e59e877b02670e1adff431dcb51696f",
+      "path": "scripts/roadmap_localization.py",
+      "blob_sha": "feab5ce186ba9a36c3bcf92a89a819f43bbd4a31",
+      "read_lines": "90–190",
+      "observation": "numeric_facts documents literal Arabic numeral comparison; parity compares numeric Counters. Read only; never imported, copied into scratch as code, or executed."
+    },
+    "study": {
+      "observed_sha256": "cb98092a800739e87558b74421046e0ea233a0277dc1fd578fec9271f79f807b",
+      "observed_bytes": 26509,
+      "revision_caveat": "Concurrent author revision is expected; this is a read-time source pin, not the integrated catalogue source hash."
+    }
+  },
+  "roadmap_correction": {
+    "target_path": "roadmap/ROADMAP.full.zh-Hans.md",
+    "source_blob_sha": "0840c25fcbd52ea4cdd44cfce00d34eac2988e11",
+    "expected_occurrences": 1,
+    "old_sentence": "工程进展：六项产出中已有一项通过验收。",
+    "new_sentence": "工程进展：6 项产出中已有 1 项通过验收。",
+    "exact_before_paragraph": "**2026-12-09.** 工程进展：六项产出中已有一项通过验收。两个代理通过 Custodium 读取各自在 Mailbox 中身份的有限试点，已有脱敏的请求与结果证据、实现版本引用及预期行为检查。其余五项工程产出和全部五项科学假设仍未完成。这并不证明 Mailbox 的完整功能，也不证明已达到模型参与运行比例为 5% 的目标。",
+    "exact_after_paragraph": "**2026-12-09.** 工程进展：6 项产出中已有 1 项通过验收。两个代理通过 Custodium 读取各自在 Mailbox 中身份的有限试点，已有脱敏的请求与结果证据、实现版本引用及预期行为检查。其余五项工程产出和全部五项科学假设仍未完成。这并不证明 Mailbox 的完整功能，也不证明已达到模型参与运行比例为 5% 的目标。",
+    "paragraph_encoding": "UTF-8; exact strings exclude the paragraph line terminator",
+    "source_comparison": {
+      "en": "**2026-12-09.** Engineering progress: 1 of 6 outputs accepted. The bounded two-agent Mailbox identity pilot through Custodium has sanitized request/outcome evidence, implementation references and expected-behavior checks. Five engineering outputs and all five scientific hypotheses remain open. This does not establish complete Mailbox functionality or the 5% model-participation target.",
+      "ru": "**2026-12-09.** Инженерный прогресс: принят 1 из 6 результатов. Для ограниченного пилота чтения собственной идентичности в Mailbox двумя агентами через Custodium имеются обезличенные свидетельства запросов и результатов, ссылки на версии реализации и проверки ожидаемого поведения. Пять инженерных результатов и все пять научных гипотез остаются открытыми. Это не подтверждает полноту функциональности Mailbox или достижение целевого показателя участия модели в 5% запусков."
+    },
+    "changed_content": "Only six/one numeral representation and adjacent spacing in the first status sentence; existing date, remainder, programme definitions, links, metadata and other paragraphs stay byte-identical.",
+    "semantic_review": [
+      "All three status paragraphs report one accepted engineering output out of six, for the bounded two-agent Mailbox identity pilot through Custodium.",
+      "All three retain sanitized request/outcome evidence, implementation references and expected-behavior checks.",
+      "Five engineering outputs and all five scientific hypotheses remain open; the accepted pilot does not close H3 or the rest of the programme.",
+      "All three disclaim complete Mailbox functionality and attainment of the 5% model-participation target.",
+      "Chinese 其余五项 and 全部五项 preserve the English Five and all five and require no digit conversion.",
+      "This is an author semantic comparison of the status paragraph, not a full-translation review or independent acceptance."
+    ],
+    "native_check": "NOT_RUN",
+    "finite_comparison_label": "newly authored paragraph-only Arabic numeral comparison; not a native check and not an end-to-end build",
+    "before_utf8_bytes": 406,
+    "before_sha256": "38b552136c1e5d434dd8352dada9903e48fe24c53fa9030e361c9fc17b46c24e",
+    "after_utf8_bytes": 405,
+    "after_sha256": "9b024837ce5b4b57b6df344f9d9416fa947114e050046ff42fa158da00a53750",
+    "finite_arabic_comparison": {
+      "method": "Independently authored comparison of [0-9]+ tokens in these four literal paragraph strings; no product import or execution, no Pandoc/AST/build check. The common ISO date is also reported separately from the status numbers.",
+      "all_tokens": {
+        "en": {
+          "09": 1,
+          "1": 1,
+          "12": 1,
+          "2026": 1,
+          "5": 1,
+          "6": 1
+        },
+        "ru": {
+          "09": 1,
+          "1": 1,
+          "12": 1,
+          "2026": 1,
+          "5": 1,
+          "6": 1
+        },
+        "zh_Hans_before": {
+          "09": 1,
+          "12": 1,
+          "2026": 1,
+          "5": 1
+        },
+        "zh_Hans_after": {
+          "09": 1,
+          "1": 1,
+          "12": 1,
+          "2026": 1,
+          "5": 1,
+          "6": 1
+        }
+      },
+      "status_only_tokens": {
+        "en": {
+          "1": 1,
+          "5": 1,
+          "6": 1
+        },
+        "ru": {
+          "1": 1,
+          "5": 1,
+          "6": 1
+        },
+        "zh_Hans_before": {
+          "5": 1
+        },
+        "zh_Hans_after": {
+          "1": 1,
+          "5": 1,
+          "6": 1
+        }
+      },
+      "en_equals_ru": true,
+      "en_equals_zh_before": false,
+      "en_equals_zh_after": true,
+      "missing_in_zh_before": {
+        "1": 1,
+        "6": 1
+      }
+    },
+    "unified_paragraph_diff": "--- roadmap/ROADMAP.full.zh-Hans.md (before)\n+++ roadmap/ROADMAP.full.zh-Hans.md (proposed after)\n@@ -1 +1 @@\n-**2026-12-09.** 工程进展：六项产出中已有一项通过验收。两个代理通过 Custodium 读取各自在 Mailbox 中身份的有限试点，已有脱敏的请求与结果证据、实现版本引用及预期行为检查。其余五项工程产出和全部五项科学假设仍未完成。这并不证明 Mailbox 的完整功能，也不证明已达到模型参与运行比例为 5% 的目标。\n+**2026-12-09.** 工程进展：6 项产出中已有 1 项通过验收。两个代理通过 Custodium 读取各自在 Mailbox 中身份的有限试点，已有脱敏的请求与结果证据、实现版本引用及预期行为检查。其余五项工程产出和全部五项科学假设仍未完成。这并不证明 Mailbox 的完整功能，也不证明已达到模型参与运行比例为 5% 的目标。\n"
+  },
+  "h3_cards": {
+    "slug": "recovery-boundaries",
+    "cards": {
+      "en": {
+        "short_title": "Recovery Boundaries",
+        "subtitle": "evidence-guided retries after uncertain external effects",
+        "summary": "This study describes a conditional recovery model that admits retries under explicit idempotency guarantees or evidence of no effect with closure of every prior attempt, applies current authority separately to action, lookup and result release, and reports bounded author observations without claiming production validation or independent acceptance.",
+        "title": "Recovery Boundaries: evidence-guided retries after uncertain external effects"
+      },
+      "ru": {
+        "short_title": "Границы восстановления",
+        "subtitle": "Повторные попытки на основании свидетельств при неизвестном исходе внешних действий",
+        "summary": "Исследование описывает условную модель восстановления, допускающую повторы при явных гарантиях идемпотентности либо при подтверждённом отсутствии эффекта и невозможности позднего выполнения всех предыдущих попыток, отдельно учитывает текущие полномочия на действие, сверку состояния и выдачу результата и приводит ограниченные авторские наблюдения без заявления о производственной проверке или независимой приёмке.",
+        "title": "Границы восстановления: Повторные попытки на основании свидетельств при неизвестном исходе внешних действий"
+      },
+      "zh-Hans": {
+        "short_title": "恢复边界",
+        "subtitle": "外部操作结果不确定时基于证据的重试",
+        "summary": "本研究提出有条件的恢复模型：重试须有明确的幂等保证，或有证据证明此前所有尝试均未产生效果且不可能在之后执行，同时分别检查操作、状态核查和结果交付的当前权限；证据限于作者开展的有限检查，不构成生产验证或独立验收。",
+        "title": "恢复边界：外部操作结果不确定时基于证据的重试"
+      }
+    },
+    "names_json_columns": [
+      "slug",
+      "short_en",
+      "short_ru",
+      "subtitle_ru",
+      "short_zh_Hans",
+      "subtitle_zh_Hans"
+    ],
+    "names_json_row": [
+      "recovery-boundaries",
+      "Recovery Boundaries",
+      "Границы восстановления",
+      "Повторные попытки на основании свидетельств при неизвестном исходе внешних действий",
+      "恢复边界",
+      "外部操作结果不确定时基于证据的重试"
+    ],
+    "english_subtitle_integration": "The existing names registry has no subtitle_en column; retain the supplied English subtitle in canonical title/catalogue metadata according to its established schema.",
+    "publication_localization_entries": [
+      {
+        "work": "recovery-boundaries",
+        "language": "ru",
+        "source_path": "engineering/studies/recovery-boundaries/STUDY.md",
+        "title": "Границы восстановления: Повторные попытки на основании свидетельств при неизвестном исходе внешних действий",
+        "summary": "Исследование описывает условную модель восстановления, допускающую повторы при явных гарантиях идемпотентности либо при подтверждённом отсутствии эффекта и невозможности позднего выполнения всех предыдущих попыток, отдельно учитывает текущие полномочия на действие, сверку состояния и выдачу результата и приводит ограниченные авторские наблюдения без заявления о производственной проверке или независимой приёмке.",
+        "status": "unreviewed"
+      },
+      {
+        "work": "recovery-boundaries",
+        "language": "zh-Hans",
+        "source_path": "engineering/studies/recovery-boundaries/STUDY.md",
+        "title": "恢复边界：外部操作结果不确定时基于证据的重试",
+        "summary": "本研究提出有条件的恢复模型：重试须有明确的幂等保证，或有证据证明此前所有尝试均未产生效果且不可能在之后执行，同时分别检查操作、状态核查和结果交付的当前权限；证据限于作者开展的有限检查，不构成生产验证或独立验收。",
+        "status": "unreviewed"
+      }
+    ],
+    "source_binding_requirement": "KC-SWE must add source_sha256 computed from the exact final integrated STUDY.md, including the final catalogue front matter and author revision; these entries are string payloads, not complete schema-valid registry replacements.",
+    "translation_scope": {
+      "ru": "Localized title/subtitle/card summary; existing Russian abstract only, not a full-body rendition.",
+      "zh-Hans": "Localized title/subtitle/card summary only; no translated full body or abstract claimed."
+    },
+    "limitations": [
+      "No numerical scenario/control count in any card because C642 additional probe is pending.",
+      "Conditional model/study and finite author evidence only.",
+      "Closure covers every previous attempt; a single rejected retry or momentary negative lookup is insufficient.",
+      "Current action, lookup and result-release authority remain separate conditions.",
+      "Production validation and independent acceptance are not claimed.",
+      "Unreviewed localization status must remain explicit."
+    ]
+  },
+  "expected_integration": [
+    "Replace the one exact Chinese roadmap status paragraph against the pinned source blob; preserve all other bytes and existing programme definitions.",
+    "Add names_json_row to the existing naming registry under the selected slug; no new naming schema.",
+    "Integrate RU and zh-Hans card strings under existing publication-localization.json with status unreviewed and the final source hash.",
+    "Retain the Russian abstract as evidence, not a full rendition, and retain Chinese as a card only.",
+    "Run the native localization/build checks in the authorized KC-SWE environment after integration; the finite comparison here does not replace them."
+  ],
+  "actions": {
+    "product_files_written": false,
+    "product_code_executed": false,
+    "github_writes": false,
+    "mail_sent": false,
+    "new_tasks_created": false,
+    "published": false,
+    "deployed": false,
+    "cost": "NOT_MEASURED"
+  },
+  "checks": {
+    "all_requested_strings_present": true,
+    "exact_single_sentence_replacement": true,
+    "arabic_numeric_parity_after": true,
+    "cards_have_no_numeric_evaluation_claim": true,
+    "localization_status_unreviewed": true,
+    "full_body_translation_claim": false,
+    "scope": "New author data and finite paragraph comparison only; no native checks or integration acceptance."
+  }
+}

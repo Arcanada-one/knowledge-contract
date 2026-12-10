@@ -14,7 +14,7 @@
     "language": "evidence-language-index.json records representation languages and English summary locations.",
     "historical_recovery": "historical-recovery-gaps.json records exact missing identities, a recovered matching schema, and a rejected nonmatching implementation candidate."
   },
-  "claim_count": 29,
+  "claim_count": 32,
   "studies": [
     {
       "name": "contract-profile-conformance",
@@ -55,6 +55,11 @@
       "name": "semantic-bridge-conformance",
       "report": "semantic-bridge-conformance/STUDY.md",
       "origin": "semantic-bridge-conformance/evidence/origin.json"
+    },
+    {
+      "name": "recovery-boundaries",
+      "report": "recovery-boundaries/STUDY.md",
+      "origin": "recovery-boundaries/evidence/origin.json"
     }
   ],
   "claims": [
@@ -1125,6 +1130,124 @@
         "same_world_differences_with_zero_global_distance": 2,
         "empty_images_in_partial_composite": 7
       }
+    },
+    {
+      "study": "recovery-boundaries/STUDY.md",
+      "scientific_context": [
+        "../../papers/constrained-transformations/PAPER.md",
+        "../../papers/semantic-objects-and-context/PAPER.md"
+      ],
+      "claim_id": "recovery-timeout-indistinguishability",
+      "statement": "For an arbitrary non-idempotent target under the stated loss/delay model, local timeout alone cannot guarantee both eventual completion and at most one protected effect.",
+      "claim_kind": "conditional_argument",
+      "model": "H3 Proposition 1: identical durable caller histories for lost request and lost response after one effect.",
+      "test_or_argument": "Two indistinguishable histories with a retry continuation that creates a second effect versus a no-retry continuation with zero effects; no additional authoritative observation.",
+      "evidence": [
+        {
+          "path": "recovery-boundaries/evidence/ENGINEERING.md"
+        },
+        {
+          "path": "recovery-boundaries/evidence/scenarios.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/model-results.json"
+        }
+      ],
+      "counterexample_or_rival": "A target with a shared durable idempotency namespace or authoritative reconciliation may admit recovery under additional premises; timeout is not itself either premise.",
+      "result": {
+        "conditional_argument": "Proposition 1",
+        "production_validation": "NOT_MEASURED"
+      },
+      "limits": [
+        "Arbitrary delay/loss and non-idempotent target without authoritative reconciliation; conditional proof, not an empirical frequency.",
+        "Does not claim exactly-once transport, eventual success or runtime enforcement."
+      ],
+      "public_reproduction": "From engineering/studies/recovery-boundaries/evidence, run c642/run_closure_probe.py first with a new output basename; replay run_experiments.py and run_review_controls.py only on isolated generated experiment inputs/outputs, never overwrite retained canonical evidence. Compare all fields except explicitly differing python version; check original hashes before and after. No second editable product checkout."
+    },
+    {
+      "study": "recovery-boundaries/STUDY.md",
+      "scientific_context": [
+        "../../papers/constrained-transformations/PAPER.md",
+        "../../papers/semantic-objects-and-context/PAPER.md"
+      ],
+      "claim_id": "recovery-finite-model-controls",
+      "statement": "The corrected reference model matched 20 preregistered deterministic scenarios and separately three post-first-run author controls; the retained initial implementation matched zero of the three later controls.",
+      "claim_kind": "recorded_finite_implementation_observation",
+      "model": "Deterministic finite recovery reference model; protected-effect counts and result-reference redelivery.",
+      "test_or_argument": "Compare each declared expectation against recorded output; preserve initial and corrected controls as distinct populations.",
+      "evidence": [
+        {
+          "path": "recovery-boundaries/evidence/scenarios.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/model-results.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/review-controls.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/review-results.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/evidence/baseline-review-results.json"
+        }
+      ],
+      "counterexample_or_rival": "The initial model missed target binding, lookup authorization and success-outcome validation. Reference delivery does not establish actual result payload delivery.",
+      "result": {
+        "preregistered_scenarios": 20,
+        "matched_preregistered": 20,
+        "later_author_controls": 3,
+        "initial_matched_later": 0,
+        "corrected_matched_later": 3,
+        "independent_experimental_validation": "NOT_MEASURED"
+      },
+      "limits": [
+        "Separate finite control sets, not statistical trials or independent empirical validation.",
+        "Actual payload, arbitrary concurrency, production, cost and model participation NOT_MEASURED."
+      ],
+      "public_reproduction": "From engineering/studies/recovery-boundaries/evidence, run c642/run_closure_probe.py first with a new output basename; replay run_experiments.py and run_review_controls.py only on isolated generated experiment inputs/outputs, never overwrite retained canonical evidence. Compare all fields except explicitly differing python version; check original hashes before and after. No second editable product checkout."
+    },
+    {
+      "study": "recovery-boundaries/STUDY.md",
+      "scientific_context": [
+        "../../papers/constrained-transformations/PAPER.md",
+        "../../papers/semantic-objects-and-context/PAPER.md"
+      ],
+      "claim_id": "recovery-coherent-zero-and-closure",
+      "statement": "Negative reconciliation permits known-no-effect only with complete persistent closure and authoritative historical zero at one coherent point, or closure of all prior attempts before a terminal historical-zero read. Observation-only authorization does not grant closure authority.",
+      "claim_kind": "conditional_argument",
+      "model": "H3 corrected Propositions 3 and 5, all previously admitted attempts including hidden retries, persistent closure and separate current authority.",
+      "test_or_argument": "Conditional argument with four separately declared C642 finite controls. The two adverse duplicate-effect histories are stale zero before closure (P3) and equal declared binding after empty-cache replacement (P2); the other two controls exercise closure-first zero and post-closure success.",
+      "evidence": [
+        {
+          "path": "recovery-boundaries/evidence/c642/closure-scenarios.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/c642/closure-results.first.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/c642/closure-results.root-replay.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/c642/preserved-sources.json"
+        },
+        {
+          "path": "recovery-boundaries/evidence/ENGINEERING.md"
+        }
+      ],
+      "counterexample_or_rival": "Zero read before closure permits a prior attempt to commit between read and fence; closure is not retroactive. Equal key/target/scope text with a replacement empty cache yields two effects across instances, violating P2's shared durable namespace premise. Missing coverage or absent authority requires U, not Z; these latter conditions are formal limits, not separate C642 executed histories.",
+      "result": {
+        "declared_controls": 4,
+        "matching_complete_objects": 4,
+        "adverse_duplicate_effect_histories": 2,
+        "first_and_author_replay_byte_identical": true,
+        "independent_experimental_validation": "NOT_MEASURED"
+      },
+      "limits": [
+        "Finite author-team controls, not exhaustive concurrency or real grants.",
+        "Conditional safety assumes authoritative history, complete coverage, persistent fencing and target contract; actual payload/production NOT_MEASURED."
+      ],
+      "public_reproduction": "From engineering/studies/recovery-boundaries/evidence, run c642/run_closure_probe.py first with a new output basename; replay run_experiments.py and run_review_controls.py only on isolated generated experiment inputs/outputs, never overwrite retained canonical evidence. Compare all fields except explicitly differing python version; check original hashes before and after. No second editable product checkout."
     }
   ],
   "review_scopes": [
@@ -1164,6 +1287,15 @@
       ],
       "review_state": "author-draft",
       "basis": "New finite demonstration with bounded same-controller non-author review. Actual independence, empirical agent benefit and native admission NOT_VERIFIED."
+    },
+    {
+      "claims": [
+        "recovery-timeout-indistinguishability",
+        "recovery-finite-model-controls",
+        "recovery-coherent-zero-and-closure"
+      ],
+      "review_state": "author-draft",
+      "basis": "C636 non-author corrected-source rereview PASS in bounded scope; exact integrated revision, independent experiment and programme acceptance not established."
     }
   ]
 }

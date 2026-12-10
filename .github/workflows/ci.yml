@@ -248,6 +248,29 @@ jobs:
           cd "$kc_situation_tmp"
           python3 -B -m unittest discover -s engineering/studies/agent-situation-controls/checks -p test_inventory.py -v
           python3 -B engineering/studies/agent-situation-controls/checks/check_agent_situation.py --evidence "$kc_situation_tmp/finite-run.json"
+      - name: Replay the recovery-boundaries public evidence in an isolated study copy
+        run: |
+          set -euo pipefail
+          kc_h3_tmp="$(mktemp -d)"
+          cp -R engineering/studies/recovery-boundaries/evidence "$kc_h3_tmp/evidence"
+          cd "$kc_h3_tmp/evidence"
+          python3 -B c642/run_closure_probe.py --output ci-replay.json
+          python3 -B run_experiments.py
+          python3 -B run_review_controls.py
+          python3 -B - "$GITHUB_WORKSPACE/engineering/studies/recovery-boundaries/evidence" <<'PY'
+          import hashlib, json, pathlib, sys
+          kept = pathlib.Path(sys.argv[1])
+          first = json.loads((kept / "c642/closure-results.first.json").read_text())
+          replay = json.loads(pathlib.Path("c642/ci-replay.json").read_text())
+          assert replay["passed"] and replay["preservation"]["all_unchanged"], "probe failed or protected files changed"
+          assert [(r["id"], r["observed"], r["passed"]) for r in replay["results"]] == \
+                 [(r["id"], r["observed"], r["passed"]) for r in first["results"]], "closure observations differ"
+          for name in ("model-results.json", "review-results.json"):
+              old, new = (json.loads((d / name).read_text()) for d in (kept, pathlib.Path(".")))
+              old.pop("python"); new.pop("python")
+              assert old == new, name + " differs beyond the python version"
+          print("recovery-boundaries replay: 4/4 closure observations, 20+3 results equal except python version")
+          PY
       - name: Check the offline repository observation adapter
         run: python3 -B -m unittest tools.test_repository_observer -v
       - name: Check repository session restart and fresh preflight

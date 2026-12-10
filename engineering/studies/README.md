@@ -4,9 +4,9 @@ sources: none
 
 # Engineering Studies and Evidence
 
-Eight studies connect the scientific claims to actual finite checks, counterexamples, comparisons and analytical results. Each identifies its materials, unit of observation, available reproduction procedure and limits. The machine-readable [claim–evidence index](evidence-index.json) provides 29 explicit bindings; per-study origin records identify exact evidence bytes.
+Nine studies (eight catalogue reading works and one evidence-only study) connect the scientific claims to actual finite checks, counterexamples, comparisons and analytical results. Each identifies its materials, unit of observation, available reproduction procedure and limits. The machine-readable [claim–evidence index](evidence-index.json) provides 32 explicit bindings; per-study origin records identify exact evidence bytes.
 
-**Historical validation scope.** The [preserved mechanical `validation-report.json`](validation-report.json) (Git blob `c02b44d69a0cd7b704b10323389a56c563b1b62d`, **present at source `main` commit** `d5e684e201f6d41498c4fbd8c2a3497eed2bb30e`) reports **24 claims**. It was **not regenerated** for this **29-claim** candidate index. The precise source revision and execution procedure that generated the earlier report are **NOT_VERIFIED**. Its internal phrase `Current integrated edition` describes the pinned source snapshot, not the current candidate. This report is not independent scientific review, a current 29-claim validation, or native admission.
+**Historical validation scope.** The [preserved mechanical `validation-report.json`](validation-report.json) (Git blob `c02b44d69a0cd7b704b10323389a56c563b1b62d`, **present at source `main` commit** `d5e684e201f6d41498c4fbd8c2a3497eed2bb30e`) reports **24 claims**. It was **not regenerated** for this **32-claim** candidate index. The precise source revision and execution procedure that generated the earlier report are **NOT_VERIFIED**. Its internal phrase `Current integrated edition` describes the pinned source snapshot, not the current candidate. This report is not independent scientific review, a current 32-claim validation, or native admission.
 
 | Document | Subject |
 | --- | --- |
@@ -18,8 +18,9 @@ Eight studies connect the scientific claims to actual finite checks, counterexam
 | [Editorial Pilot](editorial-skill-pilot/STUDY.md) | One preregistered editorial comparison, hash-pinned retained outputs, masked review and an observed tie. |
 | [Context Controls](agent-situation-controls/STUDY.md) | Authored finite state/projection controls and explicit disabled-guard cases; no LLM or live effects. |
 | [Source Rule Checks](semantic-bridge-conformance/STUDY.md) | Complete finite Boolean families, source/JSON refusal controls, retained decoder failure and algebra/geometry integration. |
+| [Recovery Boundaries](recovery-boundaries/STUDY.md) | Conditional retry rules after uncertain external effects, 20 preregistered scenarios, 3 later author controls and 4 closure controls; public evidence is a labelled derivative. Evidence-only: indexed here, not a catalogue reading work. |
 
-The retained `validation-report.json` (linked above) describes the earlier 24-claim snapshot. It is not a validation report for the current 29-claim index; its generating source/procedure remains NOT_VERIFIED. New finite results are bound by the Semantic Bridge study and its own records.
+The retained `validation-report.json` (linked above) describes the earlier 24-claim snapshot. It is not a validation report for the current 32-claim index; its generating source/procedure remains NOT_VERIFIED. New finite results are bound by the Semantic Bridge and Recovery Boundaries studies and their own records.
 
 ## Counting and interpretation
 

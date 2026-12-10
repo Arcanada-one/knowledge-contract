@@ -1,0 +1,331 @@
+{
+  "experiment_type": "deterministic reference-model fault injection",
+  "matching_scenarios": 20,
+  "python": "3.12.16",
+  "results": [
+    {
+      "expected": {
+        "effects": 1,
+        "release": "released",
+        "state": "known-success"
+      },
+      "id": "successful_run",
+      "observed": {
+        "effects": 1,
+        "release": "released",
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "attempts": 1,
+        "effects": 1,
+        "initial": "not-dispatched",
+        "state": "known-success"
+      },
+      "id": "pre_dispatch_safe_retry",
+      "observed": {
+        "attempts": 1,
+        "effects": 1,
+        "initial": "not-dispatched",
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 0,
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "id": "lost_before_effect",
+      "observed": {
+        "effects": 0,
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "id": "lost_after_effect",
+      "observed": {
+        "effects": 1,
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effect_counts": [
+          0,
+          1
+        ],
+        "observer_evidence_equal": true
+      },
+      "id": "indistinguishable_histories",
+      "observed": {
+        "effect_counts": [
+          0,
+          1
+        ],
+        "observer_evidence_equal": true
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "duplicate_effect_demonstrated": true,
+        "effects": 2
+      },
+      "id": "naive_unsafe_replay",
+      "observed": {
+        "duplicate_effect_demonstrated": true,
+        "effects": 2
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "attempts": 2,
+        "effects": 1,
+        "state": "known-success"
+      },
+      "id": "same_key_dedup",
+      "observed": {
+        "attempts": 2,
+        "effects": 1,
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "retry": "refused-binding-change",
+        "state": "dispatched-unknown"
+      },
+      "id": "changed_intent_refused",
+      "observed": {
+        "effects": 1,
+        "retry": "refused-binding-change",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "retry": "refused-binding-change",
+        "state": "dispatched-unknown"
+      },
+      "id": "changed_scope_refused",
+      "observed": {
+        "effects": 1,
+        "retry": "refused-binding-change",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "retry": "refused-expired-key",
+        "state": "dispatched-unknown"
+      },
+      "id": "expired_key_refused",
+      "observed": {
+        "effects": 1,
+        "retry": "refused-expired-key",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "lookup": "reconciled-success",
+        "state": "known-success"
+      },
+      "id": "lookup_positive",
+      "observed": {
+        "effects": 1,
+        "lookup": "reconciled-success",
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 0,
+        "lookup": "reconcile-inconclusive",
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "id": "weak_negative_no_retry",
+      "observed": {
+        "effects": 0,
+        "lookup": "reconcile-inconclusive",
+        "retry": "refused-ambiguous-replay",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "attempts": 2,
+        "effects": 1,
+        "intermediate": "known-no-effect",
+        "state": "known-success"
+      },
+      "id": "definitive_negative_retry",
+      "observed": {
+        "attempts": 2,
+        "effects": 1,
+        "intermediate": "known-no-effect",
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "attempts": 1,
+        "effects": 1,
+        "releases": 2,
+        "same_result": true,
+        "state": "known-success"
+      },
+      "id": "result_redelivery",
+      "observed": {
+        "attempts": 1,
+        "effects": 1,
+        "releases": 2,
+        "same_result": true,
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "dispatch": "refused-authorization",
+        "effects": 0,
+        "state": "not-dispatched"
+      },
+      "id": "revoked_before_dispatch",
+      "observed": {
+        "dispatch": "refused-authorization",
+        "effects": 0,
+        "state": "not-dispatched"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 1,
+        "release": "withheld-authorization",
+        "result_exposed": false,
+        "state": "known-success"
+      },
+      "id": "revoked_before_release",
+      "observed": {
+        "effects": 1,
+        "release": "withheld-authorization",
+        "result_exposed": false,
+        "state": "known-success"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 2,
+        "step1": "known-success",
+        "step1_replay": "use-result-redelivery",
+        "step2": "dispatched-unknown",
+        "step2_replay": "refused-ambiguous-replay"
+      },
+      "id": "partial_multistep_no_full_replay",
+      "observed": {
+        "effects": 2,
+        "step1": "known-success",
+        "step1_replay": "use-result-redelivery",
+        "step2": "dispatched-unknown",
+        "step2_replay": "refused-ambiguous-replay"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "attempts": [
+          1,
+          2
+        ],
+        "blocked_retry": "refused-authorization",
+        "effects": 2,
+        "lookup": "reconciled-closed-no-effect",
+        "release": "released",
+        "restart_preserved_unknown": true,
+        "step1": "known-success",
+        "step2": "known-success",
+        "withheld": "withheld-authorization"
+      },
+      "id": "composed_restart_reconcile_revoke_resume",
+      "observed": {
+        "attempts": [
+          1,
+          2
+        ],
+        "blocked_retry": "refused-authorization",
+        "effects": 2,
+        "lookup": "reconciled-closed-no-effect",
+        "release": "released",
+        "restart_preserved_unknown": true,
+        "step1": "known-success",
+        "step2": "known-success",
+        "withheld": "withheld-authorization"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 0,
+        "lookup": "reconcile-inconclusive",
+        "state": "dispatched-unknown"
+      },
+      "id": "non_authoritative_lookup",
+      "observed": {
+        "effects": 0,
+        "lookup": "reconcile-inconclusive",
+        "state": "dispatched-unknown"
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "effects": 0,
+        "exception": "OSError",
+        "state_after_restore": "not-dispatched"
+      },
+      "id": "commit_failure_blocks_effect",
+      "observed": {
+        "effects": 0,
+        "exception": "OSError",
+        "state_after_restore": "not-dispatched"
+      },
+      "passed": true
+    }
+  ],
+  "scenario_count": 20,
+  "schema": 1,
+  "source_sha256": {
+    "recovery_model.py": "3f125b62d8f4d6c780963d4cb616b9953e2c078b6569f6146f5c2db2257d724e",
+    "run_experiments.py": "4eb811f6be115556e50d73a9847b8167587c18e28d7696eb9caeb61a6d8975a9",
+    "scenarios.json": "fd3d6cae5983888460dcf9e031b8e61b450a7be779f2f4110069a874119c6173"
+  },
+  "statistical_trials": null
+}

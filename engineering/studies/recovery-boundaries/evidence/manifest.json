@@ -1,0 +1,107 @@
+{
+  "accepted_counters": {
+    "engineering": {
+      "accepted": 1,
+      "total": 6
+    },
+    "science": {
+      "accepted": 0,
+      "total": 5
+    }
+  },
+  "corrected_matches": {
+    "original_scenarios": 20,
+    "review_controls": 3
+  },
+  "cycle": "C640",
+  "date": "2026-12-09",
+  "execution_record": "evidence/controller-replay.json",
+  "files": {
+    "ENGINEERING.md": {
+      "bytes": 22094,
+      "sha256": "8d5076659d747d9100d6840d7da3bf0ee73914a63d149d2957003a18bdf36629"
+    },
+    "H3-ABSTRACT.ru.md": {
+      "bytes": 5694,
+      "sha256": "b4a782dafee59798ba403a294e75441a76cede173577fb72d5a4ecc6653828f2"
+    },
+    "H3-STUDY.md": {
+      "bytes": 26509,
+      "sha256": "cb98092a800739e87558b74421046e0ea233a0277dc1fd578fec9271f79f807b"
+    },
+    "INVENTORY-DRAFT.md": {
+      "bytes": 16716,
+      "sha256": "bdfdabada8d3a4d47876d8428356ed7be6263cde11e2787f019b99fd588a7c8b"
+    },
+    "PROTOCOL.md": {
+      "bytes": 4218,
+      "sha256": "d47b418d85a0a787d3a3ee35efabbc68013ba6ac569758421a162d845671834d"
+    },
+    "README.md": {
+      "bytes": 5911,
+      "sha256": "ed0d6b1f8f474ca1554752862ec10d454eb07452048cdcf50cbeed9619773e4b"
+    },
+    "evidence/baseline-review-results.json": {
+      "bytes": 2111,
+      "sha256": "9b93c5b09bc6fb7747af49b5bcf850c9168410c725213935677075aa58a036b3"
+    },
+    "evidence/controller-replay.json": {
+      "bytes": 862,
+      "sha256": "185de5c77e1b6c4a203cba900ecea2f63cbc30ba88045fd5289d5637d7b2678b"
+    },
+    "evidence/model-results.initial.json": {
+      "bytes": 8040,
+      "sha256": "0c721d2bf74484b7810eaa66b3eca91948a266b2125ee849b507436515b020d7"
+    },
+    "evidence/recovery_model.initial.py": {
+      "bytes": 10935,
+      "sha256": "a8150360c0c23f2ba35af81bda30e54bf6a941342571098f97de79d074bf5a4a"
+    },
+    "model-results.json": {
+      "bytes": 8040,
+      "sha256": "b2f432dd75326d1847ae0b02066adc384ed8e86f4616162ef2fa62b9e93b867d"
+    },
+    "recovery_model.py": {
+      "bytes": 11369,
+      "sha256": "3f125b62d8f4d6c780963d4cb616b9953e2c078b6569f6146f5c2db2257d724e"
+    },
+    "review-controls.json": {
+      "bytes": 873,
+      "sha256": "0e4cc8260a60398f50428cff1ab5b5b344e6f3a386611896249fa15cdc86d329"
+    },
+    "review-results.json": {
+      "bytes": 2134,
+      "sha256": "5664b2d79c0741fc6f6d87423b81b96ff559633545abac0f16f8dbbd59761824"
+    },
+    "run_experiments.py": {
+      "bytes": 9170,
+      "sha256": "4eb811f6be115556e50d73a9847b8167587c18e28d7696eb9caeb61a6d8975a9"
+    },
+    "run_review_controls.py": {
+      "bytes": 4347,
+      "sha256": "9823a0689c7f1d49eabd52a26b02122aeea4f1f3c3c7b997b35e839b70a53ffd"
+    },
+    "scenarios.json": {
+      "bytes": 2900,
+      "sha256": "fd3d6cae5983888460dcf9e031b8e61b450a7be779f2f4110069a874119c6173"
+    }
+  },
+  "full_chain_cost": "NOT_MEASURED",
+  "independent_validation": "NOT_MEASURED",
+  "initial_matches": {
+    "original_scenarios": 20,
+    "review_controls": 0
+  },
+  "native_task_id": "NOT_MEASURED",
+  "owner": "KC-Brain",
+  "post_first_run_author_controls": 3,
+  "preregistered_scenarios": 20,
+  "production_validation": "NOT_MEASURED",
+  "programme_commit": "54f5026e2b3669bd96b1a62b9892adf1177a67a1",
+  "programme_items": [
+    "H3",
+    "engineering output 5 recovery subset"
+  ],
+  "schema": 1,
+  "status": "authored study and reference implementation; independent acceptance and product integration not measured"
+}

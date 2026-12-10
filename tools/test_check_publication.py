@@ -8,11 +8,17 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest import mock
+from tools import check_publication
 from tools.check_publication import check, PublicationCheck, EXPECTED_COUNTS, KINDS
 
 
 class PublicationMutations(unittest.TestCase):
     def setUp(self):
+        # Fixtures contain no live evidence-only study; tests that need one patch it in.
+        patcher = mock.patch.object(check_publication, "EVIDENCE_ONLY_STUDIES", {})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.documents = []
@@ -160,6 +166,46 @@ class PublicationMutations(unittest.TestCase):
         path = self.root / "engineering/studies/study-0/evidence/unlisted.json"
         path.write_text('{"result": true}')
         self.assert_rejected("origin must cover every evidence file")
+
+
+    # Evidence-only studies: indexed, deliberately outside the catalogue, declared in code.
+    def add_evidence_only_study(self, name="extra", index=True):
+        directory = self.root / "engineering/studies" / name / "evidence"
+        directory.mkdir(parents=True)
+        (directory.parent / "STUDY.md").write_text("# Extra\n", encoding="utf-8")
+        (directory / "observation.json").write_text('{"result": true}')
+        raw = (directory / "observation.json").read_bytes()
+        (directory / "origin.json").write_text(json.dumps({"schema": "knowledge-contract.study-evidence-origin/1", "study": name, "files": [{"file": "observation.json", "representation": "test_fixture", "published_sha256": sha256(raw).hexdigest(), "size_bytes": len(raw)}]}))
+        if index:
+            self.index["studies"].append({"name": name, "report": name + "/STUDY.md", "origin": name + "/evidence/origin.json"})
+            self.write_index()
+
+    def allow(self, path="engineering/studies/extra/STUDY.md", name="extra"):
+        return mock.patch.object(check_publication, "EVIDENCE_ONLY_STUDIES", {path: name})
+
+    def test_declared_evidence_only_study_is_accepted(self):
+        self.add_evidence_only_study()
+        with self.allow():
+            self.assertEqual(check(self.root), [])
+
+    def test_undeclared_non_catalog_study_is_rejected(self):
+        self.add_evidence_only_study()
+        with mock.patch.object(check_publication, "EVIDENCE_ONLY_STUDIES", {}):
+            self.assert_rejected("study report/name does not match catalog")
+
+    def test_evidence_only_study_inside_catalog_is_rejected(self):
+        with self.allow("engineering/studies/study-0/STUDY.md", "study-0"):
+            self.assert_rejected("evidence-only study must stay outside the catalog")
+
+    def test_declared_evidence_only_study_missing_from_index_is_rejected(self):
+        self.add_evidence_only_study(index=False)
+        with self.allow():
+            self.assert_rejected("evidence index must cover exactly")
+
+    def test_evidence_only_study_name_mismatch_is_rejected(self):
+        self.add_evidence_only_study()
+        with self.allow(name="other"):
+            self.assert_rejected("evidence-only study must stay outside the catalog under its declared name")
 
 
 if __name__ == "__main__":

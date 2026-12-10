@@ -20,6 +20,10 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 EXPECTED_COUNTS = {"paper": 11, "specification": 13, "study": 8, "glossary": 1, "bibliography": 1, "appendix": 2}
+# Studies indexed as engineering evidence but deliberately outside the reading
+# catalogue (KC-Brain H3 disposition B, 2026-12-10). Exact path -> index name;
+# a study may not declare itself evidence-only from data.
+EVIDENCE_ONLY_STUDIES = {"engineering/studies/recovery-boundaries/STUDY.md": "recovery-boundaries"}
 KINDS = {
     "paper": ("papers", "PAPER.md", "scientific-paper"),
     "specification": ("engineering/specifications", "SPECIFICATION.md", "engineering-specification"),
@@ -302,12 +306,15 @@ class PublicationCheck:
             if report:
                 relative = self.relative(report[0])
                 indexed_studies.add(relative)
-                if relative not in expected_studies or self.catalog_by_path.get(relative, {}).get("slug") != study["name"]:
+                if relative in EVIDENCE_ONLY_STUDIES:
+                    if relative in self.catalog_by_path or EVIDENCE_ONLY_STUDIES[relative] != study["name"]:
+                        self.fail(EVIDENCE_INDEX, "evidence-only study must stay outside the catalog under its declared name: " + study["report"])
+                elif relative not in expected_studies or self.catalog_by_path.get(relative, {}).get("slug") != study["name"]:
                     self.fail(EVIDENCE_INDEX, "study report/name does not match catalog: " + study["report"])
             if evidence_origin:
                 self.check_evidence_origin(evidence_origin[0], study["name"])
-        if indexed_studies != expected_studies:
-            self.fail(EVIDENCE_INDEX, "evidence index must cover exactly the catalog studies")
+        if indexed_studies != expected_studies | set(EVIDENCE_ONLY_STUDIES):
+            self.fail(EVIDENCE_INDEX, "evidence index must cover exactly the catalog studies and the declared evidence-only studies")
         claim_ids = set()
         required = ("claim_id", "study", "statement", "claim_kind", "model", "test_or_argument", "evidence", "counterexample_or_rival", "result", "limits", "scientific_context", "public_reproduction")
         for claim in claims:

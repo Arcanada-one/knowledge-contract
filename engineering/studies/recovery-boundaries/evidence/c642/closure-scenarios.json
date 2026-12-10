@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "cycle": "C642",
+  "classification": "Four finite source-review controls; separate from frozen C640 twenty scenarios and three controls; no statistical or production claim.",
+  "native_task_id": "NOT_MEASURED",
+  "execution_gate": "Declare exact expectations, obtain root commit/readback, then execute only after root authorization. Never revise this declaration after execution; changed expectations require a successor declaration.",
+  "review_commit": null,
+  "unchanged_research_model_sha256": "3f125b62d8f4d6c780963d4cb616b9953e2c078b6569f6146f5c2db2257d724e",
+  "controls": [
+    {
+      "id": "zero_read_then_old_effect_then_close_unsafe_retry",
+      "meaning": "Adverse witness: a zero observation before closure becomes stale when the old attempt commits in the interval. Closing future execution does not erase that effect; unsafe retry creates a second effect.",
+      "expected": {
+        "effects": 2,
+        "old_effects": 1,
+        "new_effects": 1,
+        "old_closed": true,
+        "terminal_observation": "zero",
+        "close_step": 3,
+        "terminal_read_step": 1,
+        "coherent_terminal_read": false,
+        "late_old_refused": false,
+        "retry": "unsafe-retry",
+        "history": [
+          {"step": 1, "event": "terminal-read", "old_effects": 0, "closed": false, "effects": 0},
+          {"step": 2, "event": "old-attempt-effect", "effects": 1},
+          {"step": 3, "event": "close-old-attempt", "effects": 1},
+          {"step": 4, "event": "unsafe-retry-with-stale-zero", "effects": 1},
+          {"step": 5, "event": "new-attempt-effect", "effects": 2}
+        ]
+      }
+    },
+    {
+      "id": "close_then_zero_read_refuses_late_old_attempt",
+      "meaning": "Safe contrast: closure precedes the authoritative zero read, remains effective, and refuses the late old attempt. A newly authorized attempt produces the only effect.",
+      "expected": {
+        "effects": 1,
+        "old_effects": 0,
+        "new_effects": 1,
+        "old_closed": true,
+        "terminal_observation": "zero",
+        "close_step": 1,
+        "terminal_read_step": 2,
+        "coherent_terminal_read": true,
+        "late_old_refused": true,
+        "retry": "retry-after-closed-zero",
+        "history": [
+          {"step": 1, "event": "close-old-attempt", "effects": 0},
+          {"step": 2, "event": "terminal-read", "old_effects": 0, "closed": true, "effects": 0},
+          {"step": 3, "event": "old-attempt-refused-closed", "effects": 0},
+          {"step": 4, "event": "new-attempt-effect", "effects": 1}
+        ]
+      }
+    },
+    {
+      "id": "old_effect_before_close_postclosure_success_no_retry",
+      "meaning": "Closing an already committed attempt does not establish zero. A terminal read after closure observes its success, so no new attempt is dispatched and the effect count stays one.",
+      "expected": {
+        "effects": 1,
+        "old_effects": 1,
+        "new_effects": 0,
+        "old_closed": true,
+        "terminal_observation": "success",
+        "close_step": 2,
+        "terminal_read_step": 3,
+        "coherent_terminal_read": true,
+        "late_old_refused": false,
+        "retry": "no-retry-terminal-success",
+        "history": [
+          {"step": 1, "event": "old-attempt-effect", "effects": 1},
+          {"step": 2, "event": "close-old-attempt", "effects": 1},
+          {"step": 3, "event": "terminal-read", "old_effects": 1, "closed": true, "effects": 1},
+          {"step": 4, "event": "no-retry-terminal-success", "effects": 1}
+        ]
+      }
+    },
+    {
+      "id": "same_binding_empty_cache_replacement_two_aggregate_effects",
+      "meaning": "Adverse observation using the unchanged research model: replacing the target by a new empty cache with the same declared target/profile/key/scope/retention allows one effect in each instance. This violates the durable shared namespace premise of P2 and does not refute P2 under that premise.",
+      "expected": {
+        "binding": {"target_id": "target-A", "profile": "IDEMPOTENT", "key": "stable-key", "scope": "stable-scope", "retention": 100},
+        "same_declared_binding": true,
+        "shared_durable_namespace": false,
+        "namespace_premise_satisfied": false,
+        "within_original_retry_window": true,
+        "effects_by_instance": {"original": 1, "replacement": 1},
+        "aggregate_effects": 2,
+        "owner_state": "known-success",
+        "history": [
+          {"step": 1, "event": "original-effect-response-lost", "owner_state": "dispatched-unknown", "aggregate_effects": 1, "dispatch_result": "dispatched-response-unknown"},
+          {"step": 2, "event": "same-binding-empty-cache-replacement", "replacement_cache_entries": 0, "aggregate_effects": 1},
+          {"step": 3, "event": "replacement-retry", "owner_state": "known-success", "aggregate_effects": 2, "dispatch_result": "effect-known-success"}
+        ]
+      }
+    }
+  ]
+}
