@@ -19,6 +19,12 @@ Scope, and what stays NOT_MEASURED:
 - Integers: the canonical domain is unbounded. The reader's integer capability is a separate, declared
   range (default [-2**63, 2**64 - 1]); a canonical body outside it is CONTRACT_READER_UNSUPPORTED, never
   relabelled canonical-invalid and never rounded.
+- Reader capacity is declared, not inherited from the interpreter. In order: at most MAX_BODY_BYTES bytes;
+  UTF-8; then, on the raw text outside strings, at most MAX_INT_DIGITS consecutive digits and at most
+  MAX_DEPTH nested arrays/objects. A body over any capacity is CONTRACT_READER_UNSUPPORTED with a reason and
+  is not parsed, so whether it is canonical is NOT_MEASURED. MAX_INT_DIGITS is 640, the lowest value Python's
+  integer-string limit can be set to, and MAX_DEPTH is far below the parser's recursion depth, so the
+  refusal code does not depend on PYTHONINTMAXSTRDIGITS, the recursion limit or the interpreter version.
 Refusal codes are the KC-Brain proposed labels; using them here is not a claim that any runtime enforces them.
 """
 from __future__ import annotations
@@ -43,6 +49,8 @@ POLICY_SOURCE_UNRESOLVED = "CONTRACT_POLICY_SOURCE_UNRESOLVED"
 READER_UNSUPPORTED = "CONTRACT_READER_UNSUPPORTED"
 REFUSAL_CODES = (PROFILE_REQUIRED, PROFILE_INVALID, CANONICAL_INVALID, POLICY_SOURCE_UNRESOLVED, READER_UNSUPPORTED)
 MAX_BODY_BYTES = 1 << 20
+MAX_INT_DIGITS = 640
+MAX_DEPTH = 64
 
 
 class Refusal(Exception):
@@ -81,26 +89,67 @@ def canonical_bytes(value) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("ascii")
 
 
+def _check_capacity(text: str) -> None:
+    """Digit runs and nesting depth outside strings, measured on the raw text before any parsing."""
+    depth = run = 0
+    in_string = escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if "0" <= ch <= "9":
+            run += 1
+            if run > MAX_INT_DIGITS:
+                raise Refusal(READER_UNSUPPORTED, f"a number has more than {MAX_INT_DIGITS} digits; this reader does not read it",
+                              reason="integer_digits_over_capacity")
+            continue
+        run = 0
+        if ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > MAX_DEPTH:
+                raise Refusal(READER_UNSUPPORTED, f"nesting is deeper than {MAX_DEPTH}; this reader does not read it",
+                              reason="depth_over_capacity")
+        elif ch in "]}":
+            depth -= 1
+
+
+def _check_int_range(int_range):
+    low, high = int_range
+    if not all(isinstance(b, int) and len(str(abs(b))) <= MAX_INT_DIGITS for b in (low, high)) or low > high:
+        raise ValueError(f"int_range bounds must be integers of at most {MAX_INT_DIGITS} digits with low <= high")
+    return low, high
+
+
 def parse_canonical(raw: bytes, *, int_range=None):
-    """Parse bytes that must already be canonical; then apply the reader's integer capability."""
+    """Parse bytes that must already be canonical, within the declared reader capacity and integer range."""
+    low, high = _check_int_range(DEFAULT_INT_RANGE if int_range is None else int_range)
     if not isinstance(raw, (bytes, bytearray)):
         raise Refusal(CANONICAL_INVALID, "body is not bytes")
     if len(raw) > MAX_BODY_BYTES:
-        raise Refusal(READER_UNSUPPORTED, f"body is {len(raw)} bytes; this reader reads at most {MAX_BODY_BYTES}")
+        raise Refusal(READER_UNSUPPORTED, f"body is {len(raw)} bytes; this reader reads at most {MAX_BODY_BYTES}",
+                      reason="body_over_capacity")
     try:
         text = bytes(raw).decode("utf-8")
     except UnicodeDecodeError as exc:
         raise Refusal(CANONICAL_INVALID, f"body is not UTF-8: {exc.reason}") from exc
+    _check_capacity(text)
     try:
         value = cbp.strict_json(text, "body")
     except (cbp.PackageError, ValueError, RecursionError) as exc:
         raise Refusal(CANONICAL_INVALID, f"body is not strict JSON: {str(exc)[:120]}") from exc
     if canonical_bytes(value) != bytes(raw):
         raise Refusal(CANONICAL_INVALID, "body bytes are not in canonical form")
-    low, high = DEFAULT_INT_RANGE if int_range is None else int_range
     for path, item in _walk(value):
         if isinstance(item, int) and not isinstance(item, bool) and not low <= item <= high:
-            raise Refusal(READER_UNSUPPORTED, f"integer at {path} is outside this reader's range [{low}, {high}]")
+            raise Refusal(READER_UNSUPPORTED, f"integer at {path} is outside this reader's range [{low}, {high}]",
+                          reason="integer_out_of_range")
     return value
 
 
@@ -148,12 +197,24 @@ def read_tools(body_raw: bytes, *, envelope=None, int_range=None) -> dict:
 POLICY_REF_KEYS = frozenset({"digest", "revision", "subject"})
 
 
+class PolicySourceUnavailable(Exception):
+    """Raised by a resolver adapter when the policy source cannot be reached or answered too late."""
+
+
+# Declared adapter boundary: these mean "the source is unavailable" and become a typed refusal. Any other
+# exception from a resolver is a programmer defect and propagates unchanged; it is never caught and never
+# grants anything.
+RESOLVER_UNAVAILABLE = (PolicySourceUnavailable, TimeoutError)
+
+
 def _check_policy(subject, policy_ref, resolver) -> None:
     """A non-empty allow-list needs a policy reference that resolves to the same subject, digest and current revision.
 
-    `resolver(policy_ref)` returns the resolved record `{subject, revision, digest, current_revision}` or None.
-    Every failure is CONTRACT_POLICY_SOURCE_UNRESOLVED; `reason` names which check failed. A reference that
-    cannot be resolved and validated fails closed.
+    Local checks run first, so a missing subject or a reference to another subject never reaches the resolver.
+    `resolver(policy_ref)` returns the resolved record `{subject, revision, digest, current_revision}`, or None
+    when the reference does not resolve, or raises one of RESOLVER_UNAVAILABLE. Every failure is
+    CONTRACT_POLICY_SOURCE_UNRESOLVED; `reason` names which check failed. The detail never carries the
+    resolver's own error text.
     """
     def refuse(reason, detail):
         raise Refusal(POLICY_SOURCE_UNRESOLVED, detail, reason=reason)
@@ -162,15 +223,20 @@ def _check_policy(subject, policy_ref, resolver) -> None:
         refuse("policy_missing", "allow is non-empty but no policy reference is given")
     if not isinstance(policy_ref, dict) or set(policy_ref) != POLICY_REF_KEYS or not all(isinstance(v, str) and v for v in policy_ref.values()):
         refuse("policy_reference_invalid", "the policy reference is not {subject, revision, digest} with non-empty strings")
-    if resolver is None:
-        refuse("policy_reference_unresolved", "no resolver for the policy reference")
-    resolved = resolver(dict(policy_ref))
-    if not isinstance(resolved, dict):
-        refuse("policy_reference_unresolved", "the policy reference does not resolve")
     if not isinstance(subject, str) or not subject:
         refuse("subject_missing", "no subject to bind the policy to")
-    if resolved.get("subject") != subject or policy_ref["subject"] != subject:
-        refuse("policy_foreign", "the policy is bound to another subject")
+    if policy_ref["subject"] != subject:
+        refuse("policy_foreign", "the policy reference names another subject")
+    if resolver is None:
+        refuse("policy_reference_unresolved", "no resolver for the policy reference")
+    try:
+        resolved = resolver(dict(policy_ref))
+    except RESOLVER_UNAVAILABLE:
+        refuse("policy_reference_unresolved", "the policy source is unavailable")
+    if not isinstance(resolved, dict):
+        refuse("policy_reference_unresolved", "the policy reference does not resolve")
+    if resolved.get("subject") != subject:
+        refuse("policy_foreign", "the resolved policy is bound to another subject")
     if resolved.get("digest") != policy_ref["digest"] or resolved.get("revision") != policy_ref["revision"]:
         refuse("policy_digest_mismatch", "the resolved policy revision or digest differs from the reference")
     if resolved.get("current_revision") != policy_ref["revision"]:
@@ -195,8 +261,8 @@ def emit_tools_member(allow, closure_revisions, *, mode: str = "live", subject=N
         raise Refusal(PROFILE_INVALID, f"allow names tools outside the vocabulary: {unknown}")
     if len(set(allow)) != len(allow):
         raise Refusal(PROFILE_INVALID, "allow repeats a tool")
-    if not isinstance(closure_revisions, list):
-        raise Refusal(PROFILE_INVALID, "closure_revisions is not a list")
+    if not isinstance(closure_revisions, list) or not all(isinstance(r, str) and r for r in closure_revisions):
+        raise Refusal(PROFILE_INVALID, "closure_revisions is not a list of non-empty strings")
     if allow and not closure_revisions:
         raise Refusal(POLICY_SOURCE_UNRESOLVED, "allow is non-empty but the closure has no source revision", reason="closure_empty")
     if allow:
@@ -209,7 +275,7 @@ def emit_tools_member(allow, closure_revisions, *, mode: str = "live", subject=N
     member = {"allow": sorted(allow), "profile": PROFILE}
     raw = canonical_bytes(member)
     return {"member": member, "member_bytes": raw, "member_sha256": hashlib.sha256(raw).hexdigest(),
-            "provenance": "synthetic" if allow else "live", "authority": "NOT_MEASURED"}
+            "provenance": mode, "authority": "NOT_MEASURED"}
 
 
 def main(argv=None) -> int:

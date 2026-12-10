@@ -35,6 +35,8 @@ SYNTHETIC_REVISIONS = ["synthetic-policy@r2", "synthetic-source@r1"]
 SYNTHETIC_POLICIES = {
     "synthetic-policy@r1": {"subject": SUBJECT, "revision": "synthetic-policy@r1", "digest": D1, "current_revision": "synthetic-policy@r2"},
     "synthetic-policy@r2": {"subject": SUBJECT, "revision": "synthetic-policy@r2", "digest": D2, "current_revision": "synthetic-policy@r2"},
+    # Resolves to the r2 record under another revision name: only the revision half of the mismatch check refuses it.
+    "synthetic-policy@alias": {"subject": SUBJECT, "revision": "synthetic-policy@r2", "digest": D2, "current_revision": "synthetic-policy@r2"},
     "foreign-policy@r9": {"subject": "foreign-subject", "revision": "foreign-policy@r9", "digest": D9, "current_revision": "foreign-policy@r9"},
 }
 GOOD = {"digest": D2, "revision": "synthetic-policy@r2", "subject": SUBJECT}
@@ -52,6 +54,10 @@ PRODUCER_CASES = [
     ("live_rw_policy_missing", ["read", "write"], SYNTHETIC_REVISIONS, "live", None, False),
     ("live_rw_no_resolver", ["read", "write"], SYNTHETIC_REVISIONS, "live", GOOD, False),
     ("live_rw_synthetic_resolver", ["read", "write"], SYNTHETIC_REVISIONS, "live", GOOD, True),
+    ("synthetic_deny_all", [], [], "synthetic", None, False),
+    ("synthetic_rw_closure_entry_null", ["read", "write"], [None, "synthetic-policy@r2"], "synthetic", GOOD, True),
+    ("synthetic_rw_policy_revision_mismatch", ["read", "write"], SYNTHETIC_REVISIONS + ["synthetic-policy@alias"], "synthetic",
+     dict(GOOD, revision="synthetic-policy@alias"), True),
     ("synthetic_all_four", ["edit", "grep", "read", "write"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
     ("synthetic_rw", ["read", "write"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
     ("synthetic_rw_unsorted_input", ["write", "read"], SYNTHETIC_REVISIONS, "synthetic", GOOD, True),
@@ -117,7 +123,24 @@ def reader_cases():
         ("tools_allow_alias_case", c(0, _tools(["Read"])), None),
         ("tools_allow_duplicate", c(0, _tools(["read", "read"])), None),
         ("tools_allow_unsorted", c(0, _tools(["write", "read"])), None),
+        # Declared reader capacity (MAX_INT_DIGITS, MAX_DEPTH), measured before parsing.
+        ("int_640_digits", c(int("9" * k.MAX_INT_DIGITS)), None),
+        ("int_641_digits", c(int("9" * (k.MAX_INT_DIGITS + 1))), None),
+        ("int_5000_digits", b'{"other":' + b"9" * 5000 + b',"tools":{"allow":[],"profile":"arcanada-kc2-tools/v1"}}', None),
+        ("int_641_digits_not_canonical", b'{"other": ' + b"9" * 641 + b',"tools":{"allow":[],"profile":"arcanada-kc2-tools/v1"}}', None),
+        ("string_5000_digits", c("9" * 5000), None),
+        ("depth_64", c(_nest(k.MAX_DEPTH - 1)), None),
+        ("depth_65", c(_nest(k.MAX_DEPTH)), None),
+        ("depth_3000", c(_nest(2999)), None),
+        ("brackets_and_escapes_in_string", c('[[[{{{"\\' * 100 + "9" * 700), None),
     ]
+
+
+def _nest(levels):
+    value = 0
+    for _ in range(levels):
+        value = [value]
+    return value
 
 
 def build() -> dict:
@@ -143,12 +166,15 @@ def build() -> dict:
             entry["expect"] = {"allow": out["allow"], "body_sha256": out["body_sha256"]}
         except k.Refusal as exc:
             entry["expect"] = {"refusal": exc.code}
+            if exc.reason:
+                entry["expect"]["reason"] = exc.reason
         vectors.append(entry)
     return {
         "profile": k.PROFILE,
         "status": "CANDIDATE",
         "canonical_rule": "json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True); integers only",
         "reader_int_range": list(k.DEFAULT_INT_RANGE),
+        "reader_capacity": {"max_body_bytes": k.MAX_BODY_BYTES, "max_depth": k.MAX_DEPTH, "max_int_digits": k.MAX_INT_DIGITS},
         "synthetic_policies": SYNTHETIC_POLICIES,
         "not_measured": ["body members other than tools", "closure manifest", "contract digest", "admitted Constraint/Policy source", "grant"],
         "vectors": vectors,

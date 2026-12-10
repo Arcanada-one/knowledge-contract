@@ -3,7 +3,9 @@
 """arcanada-kc2-tools/v1 tools member (CANDIDATE): reader, producer, schema and committed vectors.
 
 The expected outcome of every vector is written out below by hand, so a change in the reader or producer
-cannot silently rewrite its own expectations. Each guard is also switched off once to show a vector turns red.
+cannot silently rewrite its own expectations. Each reader guard is also switched off once to show a vector turns
+red. Each policy refusal has a vector that only that check refuses; a single-guard removal sweep over the policy
+and capacity checks is recorded with the review evidence, not run here.
 """
 from __future__ import annotations
 
@@ -25,6 +27,9 @@ RW, U = ["read", "write"], k.POLICY_SOURCE_UNRESOLVED
 PRODUCER_EXPECT = {
     # name: (provenance, allow-list or refusal code, refusal reason)
     "live_deny_all": ("live", [], None),
+    "synthetic_deny_all": ("synthetic", [], None),
+    "synthetic_rw_closure_entry_null": ("synthetic", k.PROFILE_INVALID, None),
+    "synthetic_rw_policy_revision_mismatch": ("synthetic", U, "policy_digest_mismatch"),
     "live_deny_all_with_revisions": ("live", [], None),
     "live_rw_no_revisions": ("live", U, "closure_empty"),
     "live_rw_policy_missing": ("live", U, "policy_missing"),
@@ -80,6 +85,26 @@ READER_EXPECT = {
     "tools_allow_alias_case": k.PROFILE_INVALID,
     "tools_allow_duplicate": k.PROFILE_INVALID,
     "tools_allow_unsorted": k.PROFILE_INVALID,
+    "int_640_digits": k.READER_UNSUPPORTED,
+    "int_641_digits": k.READER_UNSUPPORTED,
+    "int_5000_digits": k.READER_UNSUPPORTED,
+    "int_641_digits_not_canonical": k.READER_UNSUPPORTED,
+    "string_5000_digits": ["read", "write"],
+    "depth_64": ["read", "write"],
+    "depth_65": k.READER_UNSUPPORTED,
+    "depth_3000": k.READER_UNSUPPORTED,
+    "brackets_and_escapes_in_string": ["read", "write"],
+}
+READER_REASON = {
+    "int_i64_min_minus_1": "integer_out_of_range",
+    "int_u64_max_plus_1": "integer_out_of_range",
+    "int_pow2_200": "integer_out_of_range",
+    "int_640_digits": "integer_out_of_range",
+    "int_641_digits": "integer_digits_over_capacity",
+    "int_5000_digits": "integer_digits_over_capacity",
+    "int_641_digits_not_canonical": "integer_digits_over_capacity",
+    "depth_65": "depth_over_capacity",
+    "depth_3000": "depth_over_capacity",
 }
 
 
@@ -116,12 +141,14 @@ class VectorTests(unittest.TestCase):
         for name, expected in READER_EXPECT.items():
             with self.subTest(name):
                 self.assertEqual(outcome(self.vectors[name]), expected)
+                self.assertEqual(self.vectors[name]["expect"].get("reason"), READER_REASON.get(name))
 
     def test_non_empty_allow_is_never_live(self):
         for v in self.vectors.values():
             if v["kind"] == "producer" and "member" in v["expect"]:
                 allow = json.loads(v["expect"]["member"])["allow"]
-                self.assertEqual(v["provenance"], "synthetic" if allow else "live", v["name"])
+                self.assertEqual(v["provenance"], v["input"]["mode"], v["name"])
+                self.assertTrue(v["provenance"] == "synthetic" or not allow, v["name"])
 
     def test_produced_members_are_read_back(self):
         for v in self.vectors.values():
@@ -178,6 +205,55 @@ class GuardTests(unittest.TestCase):
             except k.Refusal as exc:
                 self.fail(f"{name} still refused with the guard off: {exc}")
 
+    def test_capacity_guard(self):
+        body, _ = self.body("int_641_digits")
+        with mock.patch.object(k, "_check_capacity", lambda text: None), self.assertRaises(k.Refusal) as ctx:
+            k.read_tools(body)
+        self.assertEqual(ctx.exception.reason, "integer_out_of_range")
+        self.assert_turns("depth_65", "_check_capacity", lambda text: None)
+
+    def test_body_size_guard(self):
+        body, _ = self.body("rw")
+        self.assertEqual(k.read_tools(body)["allow"], ["read", "write"])
+        with mock.patch.object(k, "MAX_BODY_BYTES", len(body) - 1), self.assertRaises(k.Refusal) as ctx:
+            k.read_tools(body)
+        self.assertEqual((ctx.exception.code, ctx.exception.reason), (k.READER_UNSUPPORTED, "body_over_capacity"))
+        with mock.patch.object(k, "MAX_BODY_BYTES", len(body)):
+            self.assertEqual(k.read_tools(body)["allow"], ["read", "write"])
+
+    def test_digit_capacity_at_the_cap_with_a_wide_range(self):
+        wide = (-(10**k.MAX_INT_DIGITS - 1), 10**k.MAX_INT_DIGITS - 1)
+        body, _ = self.body("int_640_digits")
+        self.assertEqual(k.read_tools(body, int_range=wide)["allow"], ["read", "write"])
+        with self.assertRaises(ValueError):
+            k.read_tools(body, int_range=(0, 10**k.MAX_INT_DIGITS))
+
+    def test_capacity_codes_do_not_depend_on_the_runtime(self):
+        """Same codes with the lowest integer-string limit and a low recursion limit, in a separate interpreter."""
+        import os
+        import subprocess
+        names = ["int_640_digits", "int_641_digits", "int_5000_digits", "depth_64", "depth_65", "depth_3000", "string_5000_digits"]
+        probe = (
+            "import base64,json,sys; sys.setrecursionlimit(250); sys.path.insert(0, sys.argv[1])\n"
+            "import kc2_tools_profile as k\n"
+            "out = {}\n"
+            "for name, body in json.load(sys.stdin).items():\n"
+            "    try:\n"
+            "        out[name] = k.read_tools(base64.b64decode(body))['allow']\n"
+            "    except k.Refusal as exc:\n"
+            "        out[name] = [exc.code, exc.reason]\n"
+            "print(json.dumps(out))\n"
+        )
+        env = dict(os.environ, PYTHONINTMAXSTRDIGITS="640")
+        bodies = {n: base64.b64encode(b).decode("ascii") for n, b, e in fx.reader_cases() if n in names}
+        run = subprocess.run([sys.executable, "-B", "-c", probe, str(Path(__file__).resolve().parent)], input=json.dumps(bodies),
+                             capture_output=True, text=True, env=env, check=True)
+        here, vectors = {}, {v["name"]: v for v in fx.build()["vectors"]}
+        for name in names:
+            vector = vectors[name]["expect"]
+            here[name] = vector["allow"] if "allow" in vector else [vector["refusal"], vector.get("reason")]
+        self.assertEqual(json.loads(run.stdout), here)
+
     def test_canonical_form_guard(self):
         self.assert_turns("whitespace", "canonical_bytes", lambda v: self.body("whitespace")[0])
 
@@ -221,6 +297,65 @@ class GuardTests(unittest.TestCase):
             k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", policy_ref=fx.GOOD, subject=None,
                                 resolver=fx.synthetic_resolver)
         self.assertEqual(ctx.exception.reason, "subject_missing")
+
+    def test_local_checks_precede_lookup(self):
+        """A missing subject, a foreign or invalid reference and a missing reference never reach the resolver."""
+        calls = []
+        spy = lambda ref: calls.append(ref) or fx.synthetic_resolver(ref)  # noqa: E731
+        cases = [
+            (fx.GOOD, None, "subject_missing"),
+            (fx.GOOD, "", "subject_missing"),
+            (dict(fx.GOOD, subject="foreign-subject"), fx.SUBJECT, "policy_foreign"),
+            (dict(fx.GOOD, scope="all"), fx.SUBJECT, "policy_reference_invalid"),
+            (None, fx.SUBJECT, "policy_missing"),
+        ]
+        for ref, subject, reason in cases:
+            with self.subTest(reason), self.assertRaises(k.Refusal) as ctx:
+                k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", subject=subject, policy_ref=ref, resolver=spy)
+            self.assertEqual((ctx.exception.code, ctx.exception.reason), (k.POLICY_SOURCE_UNRESOLVED, reason))
+        self.assertEqual(calls, [])
+        out = k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", subject=fx.SUBJECT, policy_ref=fx.GOOD, resolver=spy)
+        self.assertEqual((out["member"]["allow"], len(calls)), (["read"], 1))
+
+    def test_unavailable_resolver_is_a_typed_refusal(self):
+        """Declared unavailability maps to policy_reference_unresolved without the error text; defects propagate."""
+        for exc in (k.PolicySourceUnavailable("secret-host:5432 refused"), TimeoutError("secret-host timed out")):
+            def resolver(ref, exc=exc):
+                raise exc
+            with self.subTest(type(exc).__name__), self.assertRaises(k.Refusal) as ctx:
+                k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", subject=fx.SUBJECT, policy_ref=fx.GOOD,
+                                    resolver=resolver)
+            self.assertEqual((ctx.exception.code, ctx.exception.reason), (k.POLICY_SOURCE_UNRESOLVED, "policy_reference_unresolved"))
+            self.assertNotIn("secret-host", str(ctx.exception))
+            self.assertNotIn("secret-host", json.dumps(ctx.exception.as_dict()))
+
+        def defect(ref):
+            raise RuntimeError("programmer defect")
+        with self.assertRaises(RuntimeError):
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="synthetic", subject=fx.SUBJECT, policy_ref=fx.GOOD, resolver=defect)
+        with self.assertRaises(k.Refusal) as ctx:
+            k.emit_tools_member(["read"], fx.SYNTHETIC_REVISIONS, mode="live", subject=fx.SUBJECT, policy_ref=fx.GOOD,
+                                resolver=fx.synthetic_resolver)
+        self.assertEqual(ctx.exception.reason, "no_admitted_policy_source")
+
+    def test_input_type_guards(self):
+        """Programmer-API inputs of the wrong type are refused, not coerced."""
+        for value in ({1: 0}, {"a": "x\ud800"}):
+            with self.subTest(value=repr(value)), self.assertRaises(k.Refusal) as ctx:
+                k.canonical_bytes(value)
+            self.assertEqual(ctx.exception.code, k.CANONICAL_INVALID)
+        with self.assertRaises(k.Refusal) as ctx:
+            k.read_tools('{"tools":{"allow":[],"profile":"arcanada-kc2-tools/v1"}}')
+        self.assertEqual(ctx.exception.code, k.CANONICAL_INVALID)
+        with self.assertRaises(k.Refusal) as ctx:
+            k.check_member({"allow": {"read": 1}, "profile": k.PROFILE})
+        self.assertIn("not a list of strings", ctx.exception.detail)
+        good = dict(subject=fx.SUBJECT, policy_ref=fx.GOOD, resolver=fx.synthetic_resolver)
+        with self.assertRaises(k.Refusal) as ctx:
+            k.emit_tools_member(("read",), fx.SYNTHETIC_REVISIONS, mode="synthetic", **good)
+        self.assertEqual(ctx.exception.code, k.PROFILE_INVALID)
+        with self.assertRaises(ValueError):
+            k.emit_tools_member([], [], mode="production")
 
     def test_deny_all_needs_no_policy_and_grants_nothing(self):
         out = k.emit_tools_member([], [], mode="live")
