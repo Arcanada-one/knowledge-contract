@@ -346,7 +346,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - name: Lint Markdown
@@ -367,7 +367,7 @@ jobs:
 
   security-audit:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: Arcanada-one/datarim/.github/workflows/reusable-security-audit.yml@5a204199acd5b708ea63d99f6d642848f532bead
+    uses: Arcanada-one/datarim/.github/workflows/reusable-security-audit.yml@f20640ee602637bd3213ff85915a3678c8e1511e
     with:
       stack: framework
       datarim_ref: 5a204199acd5b708ea63d99f6d642848f532bead
