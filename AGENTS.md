@@ -2,6 +2,8 @@
 
 Project canon: [PROJECT-CANON.md](PROJECT-CANON.md) — read it before work; goals, autonomy and the reporting contract live there.
 
+Galaxy canon: [Arcanada galaxy canon](https://github.com/Arcanada-one/collective-mailbox/blob/main/docs/knowledge-collective/galaxy/CANON.md) — rules for every Arcanada repository; read it before work. The canon is in a private repository; outside contributors follow this file and CONTRIBUTING.md.
+
 ## Canonical reading structure
 
 Read [README.md](README.md) and [publication-catalog.json](publication-catalog.json) first. Scientific arguments are in `papers/<topic>/PAPER.md`; normative requirements are in `engineering/specifications/<topic>/SPECIFICATION.md`; actual evaluations are in `engineering/studies/<topic>/STUDY.md`. Shared terms and primary references are in `reference/`; supporting migration and API material is in `appendices/`.
