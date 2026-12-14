@@ -1,7 +1,7 @@
 ---
 language: zh-Hans
 source_path: PROGRAMME.md
-source_sha256: 656bd9fd3724ee6a9b8b06b6de230a8a2093893ae0f0fc281cc8932d4dbbdccb
+source_sha256: 86b3561ad79717f6971dfed17e4a9f6b4333728a00cd80209ac144385966a5a7
 translation_status: author-prepared
 independent_fidelity_review: not_recorded
 ---
@@ -79,7 +79,7 @@ flowchart TD
 5. **符合条件的真实使用。** 绑定真实的 Arcanada 任务与实现，收集影子证据，再开展另行获准的有界干预和留出迁移评估。
 6. **按论断发布。** 经评审的来源图谱、条件证明与组织因果效应具有不同证据义务。文献或形式化结果不必等待全局实地试验；因果效应论断仍须具有适当的识别设计与实际数据。
 
-[依赖关系决策](https://github.com/Arcanada-one/knowledge-contract/blob/1e9aba657a580535cea4487c87fede13dff28c92/roadmap/coordinated-work/plan/DEPENDENCY-DECISIONS.md)保留原始边的历史并解释修订。原始最长依赖链为 64 个任务节点，提议图为 17 个节点。这是拓扑节点数量，不是天数、工作量估计或已证明的提速。原生核对时还须明确产能、评审人员可用时间与持续时间。复用现有六角色集体；任务行不会创建额外智能体。
+[依赖关系决策](DEPENDENCY-DECISIONS.md)保留原始边的历史并解释修订。原始最长依赖链为 64 个任务节点，提议图为 17 个节点。这是拓扑节点数量，不是天数、工作量估计或已证明的提速。原生核对时还须明确产能、评审人员可用时间与持续时间。复用现有六角色集体；任务行不会创建额外智能体。
 
 ## 史诗级任务登记表
 
@@ -289,7 +289,7 @@ CW-P09、CW-P13 所声明的组织效应，以及 CW-P15 中观测干预结果�
 
 ## 执行与证据条件
 
-[Muneral 登记流程](https://github.com/Arcanada-one/knowledge-contract/blob/1e9aba657a580535cea4487c87fede13dff28c92/roadmap/coordinated-work/MUNERAL-REGISTRATION.md)规定范围核对、真实父任务与负责方绑定、通过核对已有记录避免重复创建，以及精确依赖读回。离线准备工具只生成模板，不发送 HTTP 请求。部分可见性不能证明工作不存在。
+[Muneral 登记流程](../MUNERAL-REGISTRATION.md)规定范围核对、真实父任务与负责方绑定、通过核对已有记录避免重复创建，以及精确依赖读回。离线准备工具只生成模板，不发送 HTTP 请求。部分可见性不能证明工作不存在。
 
 - 文献与综述论断需要实际全文批判性评价和经评审的来源覆盖；导入的参考文献库尚不满足这一要求。
 - 形式化论断需要明确假设与证明；有限示例不能证明不受限制的定理。

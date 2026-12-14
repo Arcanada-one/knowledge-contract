@@ -58,7 +58,7 @@ flowchart TD
 5. **Eligible real use.** Bind an actual Arcanada task and implementation, collect shadow evidence, then evaluate a separately authorized bounded intervention and held-out transfer.
 6. **Release by claim.** A reviewed source map, a conditional proof and an organizational causal claim have different evidence obligations. A literature or formal result does not wait for a global field trial; a causal-effect claim still requires one or another justified identification design.
 
-The [dependency decisions](https://github.com/Arcanada-one/knowledge-contract/blob/1e9aba657a580535cea4487c87fede13dff28c92/roadmap/coordinated-work/plan/DEPENDENCY-DECISIONS.md) retain the source edge history and justify each revision. The original dependency chain reaches 64 tasks; the proposed graph reaches 17. These are topological node counts, not days, effort estimates or demonstrated speedup. Capacity, review availability and duration estimates must be bound during native reconciliation. The existing six-role collective is reused; task rows do not create additional agents.
+The [dependency decisions](DEPENDENCY-DECISIONS.md) retain the source edge history and justify each revision. The original dependency chain reaches 64 tasks; the proposed graph reaches 17. These are topological node counts, not days, effort estimates or demonstrated speedup. Capacity, review availability and duration estimates must be bound during native reconciliation. The existing six-role collective is reused; task rows do not create additional agents.
 
 ## Epic register
 
@@ -272,7 +272,7 @@ Each hypothesis maps to H01 preregistration and N20 statistical design plus the 
 
 ## Execution and evidence gates
 
-Use [Muneral registration](https://github.com/Arcanada-one/knowledge-contract/blob/1e9aba657a580535cea4487c87fede13dff28c92/roadmap/coordinated-work/MUNERAL-REGISTRATION.md) for scope reconciliation, actual parent/owner binding, idempotent-by-reconciliation creation and exact dependency readback. The offline preparation tool emits templates, never HTTP requests. Partial visibility cannot establish that work is absent.
+Use [Muneral registration](../MUNERAL-REGISTRATION.md) for scope reconciliation, actual parent/owner binding, idempotent-by-reconciliation creation and exact dependency readback. The offline preparation tool emits templates, never HTTP requests. Partial visibility cannot establish that work is absent.
 
 Keep source/data/code versions, attempts, claims, verdicts and execution events separately identified. Preserve contradictory evidence; validate empty possible-world sets, insufficient authority, unavailable resources and failed/partial effects explicitly. A knowledge packet describing a permission does not grant it. Current task admission, applicable data rights and experiment budgets are checked before use.
 
