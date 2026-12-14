@@ -403,7 +403,8 @@ jobs:
 
   pinned-link-reachability:
     # Warn-only (C658, KC-Brain ruling 2026-12-14): reports commit-pinned links whose commit is not on main.
-    # Promotion to blocking needs a KC-Brain ruling after 10 green pushes.
+    # Baseline ruled by KC-Brain (service message 12578). Promotion to blocking needs a KC-Brain ruling after
+    # 10 consecutive pushes with zero non-baseline findings and zero stale entries.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -411,23 +412,32 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Test the baseline comparison
+        run: python3 -B -m unittest tools.test_check_pinned_link_baseline -v
       - name: Report commit-pinned self-links that are not on main (warn-only)
         continue-on-error: true
         run: |
           echo "5ac0ccb9d7ed7d988e75b0e6ff5c25ac2b5b38de09f49abc9a18222d1c847be7  tools/pinned_link_reachability.py" | sha256sum -c -
           rc=0
           python3 tools/pinned_link_reachability.py . Arcanada-one/knowledge-contract HEAD > "$RUNNER_TEMP/reach.json" || rc=$?
+          if [ "$rc" = 2 ]; then exit 2; fi
+          brc=0
+          python3 tools/check_pinned_link_baseline.py "$RUNNER_TEMP/reach.json" tools/pinned_link_baseline.json . > "$RUNNER_TEMP/baseline.txt" || brc=$?
+          cat "$RUNNER_TEMP/baseline.txt"
           {
-            echo "### Pinned-link reachability (warn-only, exit $rc)"
+            echo "### Pinned-link reachability (warn-only; report exit $rc, baseline exit $brc)"
+            echo '```text'
+            cat "$RUNNER_TEMP/baseline.txt"
+            echo '```'
             echo '```json'
             cat "$RUNNER_TEMP/reach.json"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" = 1 ]; then
-            echo "::warning title=Pinned-link reachability::commit-pinned links whose commit is not on main; see the step summary"
+          if [ "$brc" = 1 ]; then
+            echo "::warning title=Pinned-link reachability::findings outside the ruled baseline or stale baseline entries; see the step summary"
             exit 0
           fi
-          exit "$rc"
+          exit "$brc"
 
   security-audit:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

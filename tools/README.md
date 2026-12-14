@@ -269,15 +269,17 @@ This file is a vendored copy, byte for byte, of the KC-Brain tool in the collect
 a new pinned copy.
 
 CI runs it on every push to main in the job `pinned-link-reachability`. The job is warn-only (C658): the JSON goes to
-the step summary, and a non-empty result raises a warning, not a failure. It never calls the GitHub API (`--pulls` is
-not used). Promotion to blocking needs a KC-Brain ruling after 10 green pushes.
+the step summary, and a result outside the baseline (below) raises a warning, not a failure. It never calls the GitHub API (`--pulls` is
+not used).
 
-Known result on main 2f26aee3: 29 linked commits, 26 on main. Three are not on main, and all are pre-squash commits of
-merged pull requests kept as history:
+The baseline `tools/pinned_link_baseline.json` lists the accepted links (KC-Brain ruling, collective mailbox service
+message 12578). `check_pinned_link_baseline.py` compares each report with it. It warns on a finding outside the baseline,
+on a new citing path or a changed state for a listed commit, and on a stale entry: a listed commit that is on main now,
+or that no tracked file links to any more. An entry is added only by a KC-Brain ruling cited in `ruled_by`. Anyone may
+remove an entry, in the same commit that makes it stale. The baseline is refused if any entry lacks a full 40-hex sha,
+state, citing paths, reason, pull request number, merge commit or ruling.
 
-- `dec63e46` (off main), linked from `reviews/reader-inventory-20261114/REVIEW.md`;
-- `1fa1d1d5` (absent), linked from `reviews/renditions/k8-author-structural-corrections-20261109.md`;
-- `fc881987` (absent), linked from `reviews/renditions/k8-translator-link-depth-and-anchor-fix-20261109.md`.
-
-Because of these three, every push shows the warning today. A blocking mode would need a reviewed baseline of accepted
-links first.
+Baseline on 7657ff5b: three pre-squash commits of merged pull requests #113 (`dec63e46`, off main) and #86 (two absent
+commits). The pull request of each commit was checked through the GitHub commits API before the entry was written.
+Promotion to blocking needs a KC-Brain ruling after 10 consecutive pushes with no finding outside the baseline and no
+stale entry.

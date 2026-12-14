@@ -1,0 +1,39 @@
+{
+  "schema": "PinnedLinkBaseline/v1",
+  "rule": "Accepted commit-pinned links whose commit is not on main. Additions only by a KC-Brain ruling cited in ruled_by; an entry is removed, by anyone, in the commit that makes it stale (commit now on main, or no tracked file cites it).",
+  "entries": [
+    {
+      "sha": "dec63e4631d1b02e7b22bbc2e780c41cd6a7bfd7",
+      "state": "off_main",
+      "paths": [
+        "reviews/reader-inventory-20261114/REVIEW.md"
+      ],
+      "reason": "Pre-squash commit of merged pull request #113; the review cites the exact commit it read.",
+      "pr": 113,
+      "pr_merge_commit": "852747a2a86f816d9fbe86d180bd7e33138cbc32",
+      "ruled_by": "kc-brain service message 12578 (2026-12-14T18:17:41Z)"
+    },
+    {
+      "sha": "1fa1d1d59bfc9f72c68a6234bbb47abe3d016baf",
+      "state": "absent",
+      "paths": [
+        "reviews/renditions/k8-author-structural-corrections-20261109.md"
+      ],
+      "reason": "Pre-squash commit of merged pull request #86; the rendition record cites the exact commit it read.",
+      "pr": 86,
+      "pr_merge_commit": "277e23f836a9586575c1378723f8e4d14a733d57",
+      "ruled_by": "kc-brain service message 12578 (2026-12-14T18:17:41Z)"
+    },
+    {
+      "sha": "fc8819872325fda445c63c186a1b17246566c024",
+      "state": "absent",
+      "paths": [
+        "reviews/renditions/k8-translator-link-depth-and-anchor-fix-20261109.md"
+      ],
+      "reason": "Pre-squash commit of merged pull request #86; the rendition record cites the exact commit it read.",
+      "pr": 86,
+      "pr_merge_commit": "277e23f836a9586575c1378723f8e4d14a733d57",
+      "ruled_by": "kc-brain service message 12578 (2026-12-14T18:17:41Z)"
+    }
+  ]
+}

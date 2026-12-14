@@ -86,6 +86,8 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertNotIn("--pulls", job)
         self.assertNotIn("secrets.", job)
         self.assertIn("GITHUB_STEP_SUMMARY", job)
+        self.assertIn("tools/check_pinned_link_baseline.py \"$RUNNER_TEMP/reach.json\" tools/pinned_link_baseline.json .", job)
+        self.assertIn("unittest tools.test_check_pinned_link_baseline", job)
 
     def test_corpus_map_validator_runs_with_full_history_and_a_negative_control(self):
         job = self.jobs["corpus-map"]
