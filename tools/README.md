@@ -255,3 +255,29 @@ python3 -B tools/verify_retrieval_context.py \
   --title-only-against 9311c0d157d5a926e3c08f6a087a53866064f4e0
 python3 -B -m unittest tools.test_verify_retrieval_context -v
 ```
+
+## Pinned-link reachability (warn-only)
+
+`pinned_link_reachability.py` lists every `https://github.com/<owner>/<repo>/(blob|tree|commit)/<sha>` link in the
+tracked tree. For each linked commit it reports whether the commit is on main, is present but off main, is ambiguous,
+or is absent. With `--against <dir> <owner/repo>[@ref]` it checks links that point into another repository. Exit codes:
+0 when every link is on main, 1 when any link is not, 2 on a usage error.
+
+This file is a vendored copy, byte for byte, of the KC-Brain tool in the collective mailbox
+(`docs/knowledge-collective/roles/KC-Brain/topics/legacy-pr-disposition/pinned_link_reachability.py`, git blob
+`21c6f427258bbbd9195b80bd3082db6e5059ffbd`). Its sha256 is checked in CI. A change reaches this repository only through
+a new pinned copy.
+
+CI runs it on every push to main in the job `pinned-link-reachability`. The job is warn-only (C658): the JSON goes to
+the step summary, and a non-empty result raises a warning, not a failure. It never calls the GitHub API (`--pulls` is
+not used). Promotion to blocking needs a KC-Brain ruling after 10 green pushes.
+
+Known result on main 2f26aee3: 29 linked commits, 26 on main. Three are not on main, and all are pre-squash commits of
+merged pull requests kept as history:
+
+- `dec63e46` (off main), linked from `reviews/reader-inventory-20261114/REVIEW.md`;
+- `1fa1d1d5` (absent), linked from `reviews/renditions/k8-author-structural-corrections-20261109.md`;
+- `fc881987` (absent), linked from `reviews/renditions/k8-translator-link-depth-and-anchor-fix-20261109.md`.
+
+Because of these three, every push shows the warning today. A blocking mode would need a reviewed baseline of accepted
+links first.

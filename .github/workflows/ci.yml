@@ -401,6 +401,34 @@ jobs:
           fail: true
           failIfEmpty: true
 
+  pinned-link-reachability:
+    # Warn-only (C658, KC-Brain ruling 2026-12-14): reports commit-pinned links whose commit is not on main.
+    # Promotion to blocking needs a KC-Brain ruling after 10 green pushes.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Report commit-pinned self-links that are not on main (warn-only)
+        continue-on-error: true
+        run: |
+          echo "5ac0ccb9d7ed7d988e75b0e6ff5c25ac2b5b38de09f49abc9a18222d1c847be7  tools/pinned_link_reachability.py" | sha256sum -c -
+          rc=0
+          python3 tools/pinned_link_reachability.py . Arcanada-one/knowledge-contract HEAD > "$RUNNER_TEMP/reach.json" || rc=$?
+          {
+            echo "### Pinned-link reachability (warn-only, exit $rc)"
+            echo '```json'
+            cat "$RUNNER_TEMP/reach.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" = 1 ]; then
+            echo "::warning title=Pinned-link reachability::commit-pinned links whose commit is not on main; see the step summary"
+            exit 0
+          fi
+          exit "$rc"
+
   security-audit:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     uses: Arcanada-one/datarim/.github/workflows/reusable-security-audit.yml@5a204199acd5b708ea63d99f6d642848f532bead

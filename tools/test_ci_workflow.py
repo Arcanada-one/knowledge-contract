@@ -1,4 +1,5 @@
 import ast
+import hashlib
 import re
 import types
 import unittest
@@ -73,6 +74,18 @@ class CiWorkflowTests(unittest.TestCase):
         self.assertIn("candidate-export", runners)
         for name in runners:
             self.assertIn("fetch-depth: 0", self.jobs[name], name)
+
+    def test_pinned_link_reachability_is_warn_only_pinned_and_tokenless(self):
+        # C658: warn-only until a KC-Brain ruling; vendored copy checked by sha256; no GitHub API calls
+        job = self.jobs["pinned-link-reachability"]
+        self.assertIn("if: github.event_name == 'push'\n", job)
+        self.assertIn("fetch-depth: 0", job)
+        self.assertIn("continue-on-error: true", job)
+        digest = hashlib.sha256((CI.parent.parent.parent / "tools" / "pinned_link_reachability.py").read_bytes()).hexdigest()
+        self.assertIn(f"{digest}  tools/pinned_link_reachability.py\" | sha256sum -c -", job)
+        self.assertNotIn("--pulls", job)
+        self.assertNotIn("secrets.", job)
+        self.assertIn("GITHUB_STEP_SUMMARY", job)
 
     def test_corpus_map_validator_runs_with_full_history_and_a_negative_control(self):
         job = self.jobs["corpus-map"]
