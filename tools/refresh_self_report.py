@@ -11,8 +11,8 @@ Only metrics whose canon definition this tool implements are refreshed:
   tests_on_main                           push workflows on the HEAD commit (canon: "all push workflows on the main head")
   time_to_restore                         red push run on main -> next green run of the same workflow, minutes
   open_defects, dependency_alerts         GitHub API
-  lead_time                               stays NOT_MEASURED: the canon endpoint is the served reading page; a
-                                          commit-to-site-commit figure from --lead-time-json goes into the reason only
+  lead_time                               from --lead-time-json: collector v2 gives the served-leg median over
+                                          forward repins; a v1 file (commit-to-site-commit only) stays NOT_MEASURED
 change_failure_rate is never written here: the canon defines it as main pushes followed by a revert or fix commit
 within 24 h, which no collector implements yet. Every other metric, goal, incident, link and the autonomy block is
 copied unchanged; the tool refuses to write if any of them would change.
@@ -108,10 +108,41 @@ def time_to_restore(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
+def lead_time_v2(lead_json: Dict[str, Any]) -> Dict[str, Any]:
+    """Served-leg median over forward repins (KC-SWE assessment of H-KC-Brain-20261216-2).
+
+    A forward repin is a pin-changing site commit whose newest source commit is newer than every source commit
+    pinned before it. Other rows are first citations of an older source by a new page, not a handoff delay.
+    Rows without a successful Deploy run stay out of the median (published outside Actions, not slow).
+    """
+    rows = sorted((lead_json.get("kc_source_to_served_deploy") or {}).get("handoffs") or [],
+                  key=lambda r: parse_ts(r["site_committed_at"]))
+    forward, first_citation, newest = [], 0, None
+    for r in rows:
+        kc_at = parse_ts(r["kc_committed_at"])
+        if newest is None or kc_at > newest:
+            forward.append(r)
+            newest = kc_at
+        else:
+            first_citation += 1
+    served = sorted(r["commit_to_deploy_hours"] for r in forward if r.get("commit_to_deploy_hours") is not None)
+    collected = lead_json.get("collected_at", "NOT_MEASURED")
+    if not served:
+        return not_measured(f"no forward repin has a successful Deploy run (collector v2, collected {collected})")
+    mid = len(served) // 2
+    median = served[mid] if len(served) % 2 else (served[mid - 1] + served[mid]) / 2.0
+    rec = measured(round(median, 2), "lead_time collector v2: source commit on main to contract-place-site Deploy run")
+    rec["reason"] = (f"median served lead time, n={len(served)} of {len(forward)} forward repins with a Deploy run; "
+                     f"{first_citation} first-citation rows excluded; collected {collected}")
+    return rec
+
+
 def lead_time(lead_json: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     base = "canon endpoint is the served reading page; the site deploy leg has no collector"
     if not lead_json:
         return not_measured(base)
+    if lead_json.get("schema") == "kc-lead-time-collector/v2":
+        return lead_time_v2(lead_json)
     series = lead_json.get("kc_source_to_site_pin") or {}
     median = series.get("median_lead_time_hours")
     n = series.get("sample_size")

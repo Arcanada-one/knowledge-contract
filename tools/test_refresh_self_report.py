@@ -69,6 +69,31 @@ class LeadTime(unittest.TestCase):
         self.assertIn("0.97", rec["reason"])
 
 
+    def test_v2_served_median_over_forward_repins(self):
+        def h(site, site_at, kc_at, served):
+            return {"site_commit": site, "site_committed_at": site_at, "kc_committed_at": kc_at,
+                    "commit_to_deploy_hours": served}
+        lead = {"schema": "kc-lead-time-collector/v2", "collected_at": "2026-12-16T10:40:00Z",
+                "kc_source_to_served_deploy": {"handoffs": [
+                    h("a", "2026-11-04T16:00:00Z", "2026-11-04T15:00:00Z", 1.0),
+                    h("b", "2026-11-05T16:00:00Z", "2026-11-05T15:00:00Z", None),
+                    h("c", "2026-12-03T23:00:00Z", "2026-12-03T21:00:00Z", 3.0),
+                    # first citation: its pin is older than one already published; excluded
+                    h("d", "2026-12-14T10:00:00Z", "2026-11-20T10:00:00Z", 500.0),
+                ]}}
+        rec = rsr.lead_time(lead)
+        self.assertEqual((rec["value"], rec["verdict"]), (2.0, "MEASURED"))
+        self.assertIn("n=2 of 3 forward repins", rec["reason"])
+        self.assertIn("1 first-citation", rec["reason"])
+
+    def test_v2_without_any_served_leg_stays_not_measured(self):
+        lead = {"schema": "kc-lead-time-collector/v2", "kc_source_to_served_deploy": {"handoffs": [
+            {"site_commit": "a", "site_committed_at": "2026-11-04T16:00:00Z",
+             "kc_committed_at": "2026-11-04T15:00:00Z", "commit_to_deploy_hours": None}]}}
+        rec = rsr.lead_time(lead)
+        self.assertEqual((rec["value"], rec["verdict"]), (None, "NOT_MEASURED"))
+
+
 class Merge(unittest.TestCase):
     def test_everything_outside_refreshed_fields_is_preserved(self):
         base = base_report()

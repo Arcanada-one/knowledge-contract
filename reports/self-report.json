@@ -2,8 +2,8 @@
   "schema": "ProjectSelfReport/v1",
   "project": "knowledge-contract",
   "canon_revision": "r1",
-  "generated_at": "2026-12-16T02:40:36Z",
-  "commit": "fc64817f0cb0a8e9fb8b6f94ce1192e5d4118417",
+  "generated_at": "2026-12-16T10:38:11Z",
+  "commit": "240dc294c7de8a2883b20dfd703f3213ef8c9650",
   "status": "building",
   "autonomy": {
     "target_level": "L3 (proposed, steward review pending)",
@@ -19,7 +19,7 @@
       "metric": "tests_on_main",
       "target": "pass on 100% of main heads",
       "horizon": "continuous",
-      "progress": "pass at fc64817f"
+      "progress": "pass at 240dc294"
     },
     {
       "id": "G2",
@@ -54,7 +54,7 @@
       "value": 32,
       "verdict": "MEASURED",
       "source": "engineering/studies/evidence-index.json claim_count",
-      "measured_at": "2026-12-16T02:40:36Z",
+      "measured_at": "2026-12-16T10:38:11Z",
       "target": "NOT_DECIDED (KC-Brain)"
     },
     {
@@ -64,7 +64,7 @@
       "value": 36,
       "verdict": "MEASURED",
       "source": "publication-catalog.json documents",
-      "measured_at": "2026-12-16T02:40:36Z",
+      "measured_at": "2026-12-16T10:38:11Z",
       "target": "NOT_DECIDED (KC-Brain)"
     },
     {
@@ -103,12 +103,12 @@
       "id": "lead_time",
       "group": "delivery",
       "unit": "hours",
-      "value": null,
-      "verdict": "NOT_MEASURED",
-      "source": "site handoff records",
-      "measured_at": null,
-      "target": "NOT_DECIDED (KC-SWE)",
-      "reason": "canon endpoint is the served reading page; the site deploy leg has no collector; commit-to-site-commit only: median 0.97 h over the latest 10 pinned source SHAs (KC-Brain collector H-KC-Brain-20261215-5, collected 2026-12-16T02:35:51Z)"
+      "value": 0.99,
+      "verdict": "MEASURED",
+      "source": "lead_time collector v2: source commit on main to contract-place-site Deploy run",
+      "measured_at": "2026-12-16T10:38:11Z",
+      "target": "<= 2 h served median over the latest 10 forward repins (KC-SWE, 2026-12-16)",
+      "reason": "median served lead time, n=5 of 22 forward repins with a Deploy run; 3 first-citation rows excluded; collected 2026-12-16T10:35:48Z"
     },
     {
       "id": "change_failure_rate",
@@ -130,7 +130,7 @@
       "source": "GitHub Actions runs on main",
       "measured_at": null,
       "target": "NOT_DECIDED (KC-SWE)",
-      "reason": "no red-to-green recovery in the last 82 completed push runs on main (nothing to restore)"
+      "reason": "no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)"
     },
     {
       "id": "availability",
@@ -150,7 +150,7 @@
       "value": 1,
       "verdict": "MEASURED",
       "source": "GitHub Actions push runs on the main head: C03 finite controls, CI, Rendition source and structure checks",
-      "measured_at": "2026-12-16T02:40:36Z",
+      "measured_at": "2026-12-16T10:38:11Z",
       "target": "1"
     },
     {
@@ -160,7 +160,7 @@
       "value": 0,
       "verdict": "MEASURED",
       "source": "GitHub Dependabot API",
-      "measured_at": "2026-12-16T02:40:36Z",
+      "measured_at": "2026-12-16T10:38:11Z",
       "target": "0"
     },
     {
@@ -181,7 +181,7 @@
       "value": 1,
       "verdict": "MEASURED",
       "source": "GitHub issues API, pull requests excluded",
-      "measured_at": "2026-12-16T02:40:36Z",
+      "measured_at": "2026-12-16T10:38:11Z",
       "target": "NOT_DECIDED (KC-SWE)"
     },
     {
@@ -221,9 +221,8 @@
   "incidents": [],
   "not_measured": [
     "llm_share_familiar_runs: programme proposed 2026-12-03; no preregistered runs yet",
-    "lead_time: canon endpoint is the served reading page; the site deploy leg has no collector; commit-to-site-commit only: median 0.97 h over the latest 10 pinned source SHAs (KC-Brain collector H-KC-Brain-20261215-5, collected 2026-12-16T02:35:51Z)",
     "change_failure_rate: no collector",
-    "time_to_restore: no red-to-green recovery in the last 82 completed push runs on main (nothing to restore)",
+    "time_to_restore: no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)",
     "secret_scan_alerts: secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead",
     "autonomy_share: no collector; commits are authored by agent roles but human intervention is not recorded per change",
     "self_heal_events: not queried from this role yet",
