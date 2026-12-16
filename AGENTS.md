@@ -51,6 +51,10 @@ python3 -B engineering/studies/reuse-admission-and-cost-controls/checks/check_ad
 
 These programs use Python's standard library. Run relevant old and corrected programs when their inputs or claims change. Retained evidence and origin manifests must not be rewritten to improve a result; a corrected check gets its own identified file and scope. Do not pretend that a new synthetic example reruns a historical model experiment. See [the current review record](reviews/edition-corrections/REVIEW.md) for exact correction dispositions and any missing historical inputs.
 
+## Commit subjects
+
+A commit that corrects or undoes an earlier commit on `main` starts its subject with `fix:` or `revert:`, with an optional scope such as `fix(roadmap):`. A wrong translation, a lint failure, a broken link and a wrong number all count. Planned second steps of the same change, such as binding renditions to the source commit just pushed, do not count. The `change_failure_rate` metric in [PROJECT-CANON.md](PROJECT-CANON.md) counts these subjects, so a correction without the label hides a failure.
+
 ## Publication boundaries
 
 Preserve the existing separation between content changes, publication decisions and corpus allowlist changes. The catalogue organizes reading; it does not authorize indexing. Existing corpus receipts certify their original bytes only. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for review, attribution and DCO. Do not manufacture a human sign-off or a review receipt.
