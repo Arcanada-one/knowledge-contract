@@ -41,6 +41,21 @@ The first planned live test reads each agent’s own Mailbox identity through Cu
 
 **2026-12-09.** Engineering progress: 1 of 6 outputs accepted. The bounded two-agent Mailbox identity pilot through Custodium has sanitized request/outcome evidence, implementation references and expected-behavior checks. Five engineering outputs and all five scientific hypotheses remain open. This does not establish complete Mailbox functionality or the 5% model-participation target.
 
+### Single-MCP hybrid discovery and MCP-vs-A2A efficiency {#custodium-code-a-smcp}
+
+**Question.** Over catalogs of 100 to 10,000+ operations, when does a fixed 3-method Single-MCP gateway (`search`, `describe`, `execute`) backed by hybrid retrieval (BM25/IDF lexical matching, dense embeddings, and bounded capability-graph expansion with authority-first pre-filtering) strictly outperform flat eager MCP and vector-only Tool-RAG on context tokens, tool-selection accuracy, prerequisite-chain closure, latency, and least-privilege security — and how does vertical Single-MCP compare against horizontal Agent-to-Agent (`A2A` v1.0) delegation?
+
+**Planned hypotheses (`S1`–`S6`).**
+
+- **S1 (Token economics and break-even $N^*$):** Derive and test the catalog size $N^*$ above which fixed 3-method progressive disclosure saves context tokens and preserves prompt prefix-cache stability over flat schema injection.
+- **S2 (Hybrid retrieval scaling):** Compare flat MCP, lexical-only gateway search, vector-only Tool-RAG, and hybrid lexical + embedding + graph retrieval across 100 to 10,000 tools on `Recall@k`, `MRR`, and tie-induced ambiguity.
+- **S3 (Graph prerequisite closure):** Test whether bounded 1-hop typed dependency expansion (`requires`, `precedes`) recovers mandatory prerequisite clusters while preserving H4's separation of semantic similarity from compatibility and authority.
+- **S4 (Least-privilege discovery):** Verify that authority-first pre-filtering and on-demand `describe` reduce unauthorized tool exposure and tool-poisoning surface.
+- **S5 (Latency and conditional `describe`):** Quantify the trade-off between lower LLM prefill latency and extra discovery round-trips, including H2-fenced conditional `describe` caching.
+- **S6 (Single-MCP vs. A2A v1.0):** Characterize the efficiency crossover between vertical Single-MCP (deterministic tool/script calls), horizontal A2A v1.0 (multi-domain stateful delegation), and their orthogonal hybrid composition.
+
+**Status (`NOT_MEASURED`).** Planned and in active formalization; live LLM tool-selection accuracy, real neural embeddings on public API catalogs, production gateway latency, real token billing, and live A2A v1.0 vs. Single-MCP workload traces are `NOT_MEASURED`. No production efficiency gains are claimed yet.
+
 ### How the 5% target will be evaluated {#custodium-code-a-measurement}
 
 LLM participation in approximately 5% of familiar task runs is a **target, not an achieved result**. The metric divides runs with a model call anywhere in the complete chain by **all prespecified familiar, eligible runs**. Accounting includes request interpretation, the resolver, workers, retries and model-based validation. **Failed runs remain in the denominator and report.** Incomplete traces mean unknown participation, not zero; forbidden tasks are not added to improve the metric.
