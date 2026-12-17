@@ -31,6 +31,8 @@ jobs:
         run: |
           python3 -B -m unittest tools.test_refresh_self_report -v
           python3 -O -B -m unittest tools.test_refresh_self_report -v
+      - name: KC-1 conformance pack (CATCH 24 pairs, WorkMem 30 cases, C399 hardening)
+        run: python3 -I -B tools/kc1_conformance/test_kc1_conformance_hardening.py
       - name: Verify complete human-readable work contracts
         run: python3 -B tools/render_cw_programme.py --check
       - name: Prepare only offline registration templates from this exact checkout

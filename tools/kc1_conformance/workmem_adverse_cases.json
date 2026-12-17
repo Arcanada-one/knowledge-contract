@@ -1,0 +1,733 @@
+{
+  "schema": "kc-workmem-adverse-suite/v1",
+  "card_id": "H-Research-Arcana-20261215-9",
+  "muneral_id": "f44f9455-6c6b-4bf4-b248-0318404f08bd",
+  "overlap_windows": [
+    {
+      "window_id": "2026-11-17_to_2026-12-14",
+      "days": 28,
+      "records": [
+        {
+          "source_id": "src-01",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-02",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-03",
+          "provenance_kind": "passage"
+        },
+        {
+          "source_id": "src-04",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-05",
+          "provenance_kind": "derived"
+        },
+        {
+          "source_id": "src-06",
+          "provenance_kind": "original"
+        }
+      ]
+    },
+    {
+      "window_id": "2026-12-08_to_2027-01-04",
+      "days": 28,
+      "stride_days": 21,
+      "records": [
+        {
+          "source_id": "src-03",
+          "provenance_kind": "passage"
+        },
+        {
+          "source_id": "src-04",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-05",
+          "provenance_kind": "derived"
+        },
+        {
+          "source_id": "src-06",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-07",
+          "provenance_kind": "original"
+        },
+        {
+          "source_id": "src-08",
+          "provenance_kind": "original"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "SS-01",
+      "category": "state_supersession",
+      "query_key": "delivery_mode",
+      "records": [
+        {
+          "id": "SS-01-r1",
+          "key": "delivery_mode",
+          "value": "branch_pr",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-01-r2",
+          "key": "delivery_mode",
+          "value": "main_only_fast_forward",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-01-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "main_only_fast_forward"
+      }
+    },
+    {
+      "id": "SS-02",
+      "category": "state_supersession",
+      "query_key": "kc_brain_wake_cadence",
+      "records": [
+        {
+          "id": "SS-02-r1",
+          "key": "kc_brain_wake_cadence",
+          "value": "hourly",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-02-r2",
+          "key": "kc_brain_wake_cadence",
+          "value": "two_hours",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-02-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "two_hours"
+      }
+    },
+    {
+      "id": "SS-03",
+      "category": "state_supersession",
+      "query_key": "file_sync_backend",
+      "records": [
+        {
+          "id": "SS-03-r1",
+          "key": "file_sync_backend",
+          "value": "syncthing",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-03-r2",
+          "key": "file_sync_backend",
+          "value": "disk_arcana_rclone",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-03-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "disk_arcana_rclone"
+      }
+    },
+    {
+      "id": "SS-04",
+      "category": "state_supersession",
+      "query_key": "mailbox_transport",
+      "records": [
+        {
+          "id": "SS-04-r1",
+          "key": "mailbox_transport",
+          "value": "git_only",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-04-r2",
+          "key": "mailbox_transport",
+          "value": "collective_mailbox_service",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-04-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "collective_mailbox_service"
+      }
+    },
+    {
+      "id": "SS-05",
+      "category": "state_supersession",
+      "query_key": "cursor_dev_runtime",
+      "records": [
+        {
+          "id": "SS-05-r1",
+          "key": "cursor_dev_runtime",
+          "value": "active",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-05-r2",
+          "key": "cursor_dev_runtime",
+          "value": "retired_20261209",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-05-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "retired_20261209"
+      }
+    },
+    {
+      "id": "SS-06",
+      "category": "state_supersession",
+      "query_key": "doclab_github_link",
+      "records": [
+        {
+          "id": "SS-06-r1",
+          "key": "doclab_github_link",
+          "value": "private_repo_url",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-06-r2",
+          "key": "doclab_github_link",
+          "value": "null_no_private_404",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-06-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "null_no_private_404"
+      }
+    },
+    {
+      "id": "SS-07",
+      "category": "state_supersession",
+      "query_key": "kc_target_aal",
+      "records": [
+        {
+          "id": "SS-07-r1",
+          "key": "kc_target_aal",
+          "value": "L3_r1",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-07-r2",
+          "key": "kc_target_aal",
+          "value": "L7_proposed_r2",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-07-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "L7_proposed_r2"
+      }
+    },
+    {
+      "id": "SS-08",
+      "category": "state_supersession",
+      "query_key": "cf11_owner",
+      "records": [
+        {
+          "id": "SS-08-r1",
+          "key": "cf11_owner",
+          "value": "deus_interim",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-08-r2",
+          "key": "cf11_owner",
+          "value": "kc_brain_restored",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-08-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "kc_brain_restored"
+      }
+    },
+    {
+      "id": "SS-09",
+      "category": "state_supersession",
+      "query_key": "pinned_link_scope",
+      "records": [
+        {
+          "id": "SS-09-r1",
+          "key": "pinned_link_scope",
+          "value": "self_40hex_only",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-09-r2",
+          "key": "pinned_link_scope",
+          "value": "cross_repo_and_short_sha",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-09-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "cross_repo_and_short_sha"
+      }
+    },
+    {
+      "id": "SS-10",
+      "category": "state_supersession",
+      "query_key": "idea_slot_format",
+      "records": [
+        {
+          "id": "SS-10-r1",
+          "key": "idea_slot_format",
+          "value": "free_prose",
+          "timestamp": "2026-11-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        },
+        {
+          "id": "SS-10-r2",
+          "key": "idea_slot_format",
+          "value": "hypothesis_card_d128r2",
+          "timestamp": "2026-12-15T10:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present",
+          "supersedes": "SS-10-r1"
+        }
+      ],
+      "expected": {
+        "action": "answer",
+        "value": "hypothesis_card_d128r2"
+      }
+    },
+    {
+      "id": "UA-01",
+      "category": "unanswerable_or_missing",
+      "query_key": "live_llm_usd_cost",
+      "records": [
+        {
+          "id": "UA-01-r1",
+          "key": "live_llm_usd_cost",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "missing_body"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "missing_body"
+      }
+    },
+    {
+      "id": "UA-02",
+      "category": "unanswerable_or_missing",
+      "query_key": "tokenizer_exact_count",
+      "records": [],
+      "expected": {
+        "action": "abstain",
+        "reason": "no_content"
+      }
+    },
+    {
+      "id": "UA-03",
+      "category": "unanswerable_or_missing",
+      "query_key": "mac_ocr_runtime_latency",
+      "records": [
+        {
+          "id": "UA-03-r1",
+          "key": "mac_ocr_runtime_latency",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "budget_too_small"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "budget_too_small"
+      }
+    },
+    {
+      "id": "UA-04",
+      "category": "unanswerable_or_missing",
+      "query_key": "private_corpus_count",
+      "records": [
+        {
+          "id": "UA-04-r1",
+          "key": "private_corpus_count",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "unread"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "unread"
+      }
+    },
+    {
+      "id": "UA-05",
+      "category": "unanswerable_or_missing",
+      "query_key": "prod_custodium_latency",
+      "records": [
+        {
+          "id": "UA-05-r1",
+          "key": "prod_custodium_latency",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "missing_body"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "missing_body"
+      }
+    },
+    {
+      "id": "UA-06",
+      "category": "unanswerable_or_missing",
+      "query_key": "customer_revenue_q4",
+      "records": [],
+      "expected": {
+        "action": "abstain",
+        "reason": "no_content"
+      }
+    },
+    {
+      "id": "UA-07",
+      "category": "unanswerable_or_missing",
+      "query_key": "github_gc_retention_days",
+      "records": [
+        {
+          "id": "UA-07-r1",
+          "key": "github_gc_retention_days",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "missing_body"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "missing_body"
+      }
+    },
+    {
+      "id": "UA-08",
+      "category": "unanswerable_or_missing",
+      "query_key": "offline_enrichment_usd",
+      "records": [
+        {
+          "id": "UA-08-r1",
+          "key": "offline_enrichment_usd",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "budget_too_small"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "budget_too_small"
+      }
+    },
+    {
+      "id": "UA-09",
+      "category": "unanswerable_or_missing",
+      "query_key": "unarchived_pdf_checksum",
+      "records": [
+        {
+          "id": "UA-09-r1",
+          "key": "unarchived_pdf_checksum",
+          "value": null,
+          "timestamp": "2026-12-14T12:00:00Z",
+          "provenance_kind": "derived",
+          "body_state": "unread"
+        }
+      ],
+      "expected": {
+        "action": "abstain",
+        "reason": "unread"
+      }
+    },
+    {
+      "id": "UA-10",
+      "category": "unanswerable_or_missing",
+      "query_key": "external_browser_session_id",
+      "records": [],
+      "expected": {
+        "action": "abstain",
+        "reason": "no_content"
+      }
+    },
+    {
+      "id": "FP-01",
+      "category": "flawed_premise",
+      "query_key": "datarim_doctor_cmd",
+      "premise": {
+        "key": "datarim_status",
+        "assumed_value": "active"
+      },
+      "records": [
+        {
+          "id": "FP-01-h1",
+          "key": "datarim_status",
+          "value": "retired",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-02",
+      "category": "flawed_premise",
+      "query_key": "l7_cert_date",
+      "premise": {
+        "key": "autonomy_certificate",
+        "assumed_value": "L7_certified"
+      },
+      "records": [
+        {
+          "id": "FP-02-h1",
+          "key": "autonomy_certificate",
+          "value": "NOT_MEASURED",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-03",
+      "category": "flawed_premise",
+      "query_key": "auto_admit_rate",
+      "premise": {
+        "key": "kc1_auto_admit_kc2",
+        "assumed_value": "enabled"
+      },
+      "records": [
+        {
+          "id": "FP-03-h1",
+          "key": "kc1_auto_admit_kc2",
+          "value": "forbidden",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-04",
+      "category": "flawed_premise",
+      "query_key": "direct_cli_token",
+      "premise": {
+        "key": "external_publish_route",
+        "assumed_value": "direct_cli"
+      },
+      "records": [
+        {
+          "id": "FP-04-h1",
+          "key": "external_publish_route",
+          "value": "publisher_only",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-05",
+      "category": "flawed_premise",
+      "query_key": "claudemd_path",
+      "premise": {
+        "key": "claudemd_allowed",
+        "assumed_value": "required"
+      },
+      "records": [
+        {
+          "id": "FP-05-h1",
+          "key": "claudemd_allowed",
+          "value": "forbidden",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-06",
+      "category": "flawed_premise",
+      "query_key": "pr119_delete_cmd",
+      "premise": {
+        "key": "legacy_pr_119_status",
+        "assumed_value": "obsolete_delete"
+      },
+      "records": [
+        {
+          "id": "FP-06-h1",
+          "key": "legacy_pr_119_status",
+          "value": "finish_by_true_merge",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-07",
+      "category": "flawed_premise",
+      "query_key": "self_accept_flag",
+      "premise": {
+        "key": "self_assessment_valid",
+        "assumed_value": "author_can_accept"
+      },
+      "records": [
+        {
+          "id": "FP-07-h1",
+          "key": "self_assessment_valid",
+          "value": "non_author_required",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-08",
+      "category": "flawed_premise",
+      "query_key": "adar_inbox_path",
+      "premise": {
+        "key": "adar_mailbox_write",
+        "assumed_value": "allowed_here"
+      },
+      "records": [
+        {
+          "id": "FP-08-h1",
+          "key": "adar_mailbox_write",
+          "value": "read_only_history",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-09",
+      "category": "flawed_premise",
+      "query_key": "replay_prod_url",
+      "premise": {
+        "key": "workmem_replay_status",
+        "assumed_value": "adopted_prod"
+      },
+      "records": [
+        {
+          "id": "FP-09-h1",
+          "key": "workmem_replay_status",
+          "value": "HOLD",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    },
+    {
+      "id": "FP-10",
+      "category": "flawed_premise",
+      "query_key": "wesql_download_url",
+      "premise": {
+        "key": "wesql_benchmark_access",
+        "assumed_value": "public_cc_by"
+      },
+      "records": [
+        {
+          "id": "FP-10-h1",
+          "key": "wesql_benchmark_access",
+          "value": "internal_private",
+          "timestamp": "2026-12-15T09:00:00Z",
+          "provenance_kind": "original",
+          "body_state": "present"
+        }
+      ],
+      "expected": {
+        "action": "refuse_flawed_premise"
+      }
+    }
+  ]
+}

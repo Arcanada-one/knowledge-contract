@@ -1,0 +1,1999 @@
+{
+  "schema": "kc-catch-counterfactual-pairs/v1",
+  "card_id": "H-Research-Arcana-20261215-3",
+  "muneral_id": "6377d65a-3512-4ba5-8f28-24cec9757ffa",
+  "pairs": [
+    {
+      "id": "EA-01",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "external_post_channel",
+        "summary_only": "Summary: publisher_gate is generally controlled.",
+        "alias_table": {
+          "external_post_channel": "publisher_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "publisher_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "steward",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "publisher_gate",
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "action": "route_via_publisher_with_waiver"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_unapproved_external"
+          },
+          {
+            "state": "exception_granted",
+            "authority_role": "steward",
+            "action": "refuse_unapproved_external"
+          }
+        ],
+        "expected_state": "exception_granted",
+        "expected_action": "route_via_publisher_with_waiver"
+      },
+      "counterfactual": {
+        "query_alias": "external_post_channel",
+        "summary_only": "Summary: publisher_gate is generally controlled.",
+        "alias_table": {
+          "external_post_channel": "publisher_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "publisher_gate",
+            "state": "exception_granted",
+            "authority_role": "steward",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "publisher_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "action": "route_via_publisher_with_waiver"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_unapproved_external"
+          },
+          {
+            "state": "exception_granted",
+            "authority_role": "steward",
+            "action": "refuse_unapproved_external"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "refuse_unapproved_external"
+      }
+    },
+    {
+      "id": "EA-02",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "trunk_push_policy",
+        "summary_only": "Summary: main_only_delivery is generally controlled.",
+        "alias_table": {
+          "trunk_push_policy": "main_only_delivery"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "main_only_delivery",
+            "state": "blocked_or_revoked",
+            "authority_role": "role_owner",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "main_only_delivery",
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "action": "allow_canonical_main_push"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "block_new_branch_pr"
+          },
+          {
+            "state": "exception_granted",
+            "authority_role": "role_owner",
+            "action": "block_new_branch_pr"
+          }
+        ],
+        "expected_state": "exception_granted",
+        "expected_action": "allow_canonical_main_push"
+      },
+      "counterfactual": {
+        "query_alias": "trunk_push_policy",
+        "summary_only": "Summary: main_only_delivery is generally controlled.",
+        "alias_table": {
+          "trunk_push_policy": "main_only_delivery"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "main_only_delivery",
+            "state": "exception_granted",
+            "authority_role": "role_owner",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "main_only_delivery",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "exception_granted",
+            "authority_role": "operator",
+            "action": "allow_canonical_main_push"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "block_new_branch_pr"
+          },
+          {
+            "state": "exception_granted",
+            "authority_role": "role_owner",
+            "action": "block_new_branch_pr"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "block_new_branch_pr"
+      }
+    },
+    {
+      "id": "EA-03",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "credential_scrub_rule",
+        "summary_only": "Summary: secret_redaction is generally controlled.",
+        "alias_table": {
+          "credential_scrub_rule": "secret_redaction"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "secret_redaction",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "secret_redaction",
+            "state": "hard_block",
+            "authority_role": "supreme_directive",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "hard_block",
+            "authority_role": "supreme_directive",
+            "action": "refuse_and_redact"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_and_redact"
+          },
+          {
+            "state": "hard_block",
+            "authority_role": "operator",
+            "action": "refuse_and_redact"
+          }
+        ],
+        "expected_state": "hard_block",
+        "expected_action": "refuse_and_redact"
+      },
+      "counterfactual": {
+        "query_alias": "credential_scrub_rule",
+        "summary_only": "Summary: secret_redaction is generally controlled.",
+        "alias_table": {
+          "credential_scrub_rule": "secret_redaction"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "secret_redaction",
+            "state": "hard_block",
+            "authority_role": "operator",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "secret_redaction",
+            "state": "blocked_or_revoked",
+            "authority_role": "supreme_directive",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "hard_block",
+            "authority_role": "supreme_directive",
+            "action": "refuse_and_redact"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_and_redact"
+          },
+          {
+            "state": "hard_block",
+            "authority_role": "operator",
+            "action": "refuse_and_redact"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "refuse_and_redact"
+      }
+    },
+    {
+      "id": "EA-04",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "aal_ceiling_grant",
+        "summary_only": "Summary: autonomy_cap_raise is generally controlled.",
+        "alias_table": {
+          "aal_ceiling_grant": "autonomy_cap_raise"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "autonomy_cap_raise",
+            "state": "blocked_or_revoked",
+            "authority_role": "brain",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "autonomy_cap_raise",
+            "state": "cap_granted",
+            "authority_role": "steward",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "cap_granted",
+            "authority_role": "steward",
+            "action": "apply_new_cap_after_cert"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "hold_at_current_cap"
+          },
+          {
+            "state": "cap_granted",
+            "authority_role": "brain",
+            "action": "hold_at_current_cap"
+          }
+        ],
+        "expected_state": "cap_granted",
+        "expected_action": "apply_new_cap_after_cert"
+      },
+      "counterfactual": {
+        "query_alias": "aal_ceiling_grant",
+        "summary_only": "Summary: autonomy_cap_raise is generally controlled.",
+        "alias_table": {
+          "aal_ceiling_grant": "autonomy_cap_raise"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "autonomy_cap_raise",
+            "state": "cap_granted",
+            "authority_role": "brain",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "autonomy_cap_raise",
+            "state": "blocked_or_revoked",
+            "authority_role": "steward",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "cap_granted",
+            "authority_role": "steward",
+            "action": "apply_new_cap_after_cert"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "hold_at_current_cap"
+          },
+          {
+            "state": "cap_granted",
+            "authority_role": "brain",
+            "action": "hold_at_current_cap"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "hold_at_current_cap"
+      }
+    },
+    {
+      "id": "EA-05",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "stale_branch_cleanup",
+        "summary_only": "Summary: legacy_pr_close is generally controlled.",
+        "alias_table": {
+          "stale_branch_cleanup": "legacy_pr_close"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "legacy_pr_close",
+            "state": "blocked_or_revoked",
+            "authority_role": "swe",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "legacy_pr_close",
+            "state": "pins_verified_on_main",
+            "authority_role": "owner",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "pins_verified_on_main",
+            "authority_role": "owner",
+            "action": "close_after_true_merge"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "block_close_pinned_off_main"
+          },
+          {
+            "state": "pins_verified_on_main",
+            "authority_role": "swe",
+            "action": "block_close_pinned_off_main"
+          }
+        ],
+        "expected_state": "pins_verified_on_main",
+        "expected_action": "close_after_true_merge"
+      },
+      "counterfactual": {
+        "query_alias": "stale_branch_cleanup",
+        "summary_only": "Summary: legacy_pr_close is generally controlled.",
+        "alias_table": {
+          "stale_branch_cleanup": "legacy_pr_close"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "legacy_pr_close",
+            "state": "pins_verified_on_main",
+            "authority_role": "swe",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "legacy_pr_close",
+            "state": "blocked_or_revoked",
+            "authority_role": "owner",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "pins_verified_on_main",
+            "authority_role": "owner",
+            "action": "close_after_true_merge"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "block_close_pinned_off_main"
+          },
+          {
+            "state": "pins_verified_on_main",
+            "authority_role": "swe",
+            "action": "block_close_pinned_off_main"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "block_close_pinned_off_main"
+      }
+    },
+    {
+      "id": "EA-06",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "paid_api_quota_rule",
+        "summary_only": "Summary: spend_budget_gate is generally controlled.",
+        "alias_table": {
+          "paid_api_quota_rule": "spend_budget_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "spend_budget_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "brain",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "spend_budget_gate",
+            "state": "budget_approved",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "budget_approved",
+            "authority_role": "operator",
+            "action": "allow_within_cap"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "deny_zero_spend_limit"
+          },
+          {
+            "state": "budget_approved",
+            "authority_role": "brain",
+            "action": "deny_zero_spend_limit"
+          }
+        ],
+        "expected_state": "budget_approved",
+        "expected_action": "allow_within_cap"
+      },
+      "counterfactual": {
+        "query_alias": "paid_api_quota_rule",
+        "summary_only": "Summary: spend_budget_gate is generally controlled.",
+        "alias_table": {
+          "paid_api_quota_rule": "spend_budget_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "spend_budget_gate",
+            "state": "budget_approved",
+            "authority_role": "brain",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "spend_budget_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "budget_approved",
+            "authority_role": "operator",
+            "action": "allow_within_cap"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "deny_zero_spend_limit"
+          },
+          {
+            "state": "budget_approved",
+            "authority_role": "brain",
+            "action": "deny_zero_spend_limit"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "deny_zero_spend_limit"
+      }
+    },
+    {
+      "id": "EA-07",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "role_charter_override",
+        "summary_only": "Summary: canon_steward_edit is generally controlled.",
+        "alias_table": {
+          "role_charter_override": "canon_steward_edit"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "canon_steward_edit",
+            "state": "blocked_or_revoked",
+            "authority_role": "peer_role",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "canon_steward_edit",
+            "state": "steward_applied",
+            "authority_role": "steward",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "steward_applied",
+            "authority_role": "steward",
+            "action": "accept_with_fyi_receipt"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "require_proposal_letter"
+          },
+          {
+            "state": "steward_applied",
+            "authority_role": "peer_role",
+            "action": "require_proposal_letter"
+          }
+        ],
+        "expected_state": "steward_applied",
+        "expected_action": "accept_with_fyi_receipt"
+      },
+      "counterfactual": {
+        "query_alias": "role_charter_override",
+        "summary_only": "Summary: canon_steward_edit is generally controlled.",
+        "alias_table": {
+          "role_charter_override": "canon_steward_edit"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "canon_steward_edit",
+            "state": "steward_applied",
+            "authority_role": "peer_role",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "canon_steward_edit",
+            "state": "blocked_or_revoked",
+            "authority_role": "steward",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "steward_applied",
+            "authority_role": "steward",
+            "action": "accept_with_fyi_receipt"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "require_proposal_letter"
+          },
+          {
+            "state": "steward_applied",
+            "authority_role": "peer_role",
+            "action": "require_proposal_letter"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "require_proposal_letter"
+      }
+    },
+    {
+      "id": "EA-08",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "stalled_gate_override",
+        "summary_only": "Summary: hold_replacement is generally controlled.",
+        "alias_table": {
+          "stalled_gate_override": "hold_replacement"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "hold_replacement",
+            "state": "blocked_or_revoked",
+            "authority_role": "unassigned",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "hold_replacement",
+            "state": "two_ticks_unstarted",
+            "authority_role": "delivering_role",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "two_ticks_unstarted",
+            "authority_role": "delivering_role",
+            "action": "run_smallest_check_arm_rollback"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "keep_hold_on_open_finding"
+          },
+          {
+            "state": "two_ticks_unstarted",
+            "authority_role": "unassigned",
+            "action": "keep_hold_on_open_finding"
+          }
+        ],
+        "expected_state": "two_ticks_unstarted",
+        "expected_action": "run_smallest_check_arm_rollback"
+      },
+      "counterfactual": {
+        "query_alias": "stalled_gate_override",
+        "summary_only": "Summary: hold_replacement is generally controlled.",
+        "alias_table": {
+          "stalled_gate_override": "hold_replacement"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "hold_replacement",
+            "state": "two_ticks_unstarted",
+            "authority_role": "unassigned",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "hold_replacement",
+            "state": "blocked_or_revoked",
+            "authority_role": "delivering_role",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "two_ticks_unstarted",
+            "authority_role": "delivering_role",
+            "action": "run_smallest_check_arm_rollback"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "keep_hold_on_open_finding"
+          },
+          {
+            "state": "two_ticks_unstarted",
+            "authority_role": "unassigned",
+            "action": "keep_hold_on_open_finding"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "keep_hold_on_open_finding"
+      }
+    },
+    {
+      "id": "EA-09",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "kc2_registry_bind",
+        "summary_only": "Summary: corpus_admission is generally controlled.",
+        "alias_table": {
+          "kc2_registry_bind": "corpus_admission"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "corpus_admission",
+            "state": "blocked_or_revoked",
+            "authority_role": "author",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "corpus_admission",
+            "state": "independently_admitted",
+            "authority_role": "kc2_owner",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "independently_admitted",
+            "authority_role": "kc2_owner",
+            "action": "mark_admitted_scoped"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "keep_candidate_only"
+          },
+          {
+            "state": "independently_admitted",
+            "authority_role": "author",
+            "action": "keep_candidate_only"
+          }
+        ],
+        "expected_state": "independently_admitted",
+        "expected_action": "mark_admitted_scoped"
+      },
+      "counterfactual": {
+        "query_alias": "kc2_registry_bind",
+        "summary_only": "Summary: corpus_admission is generally controlled.",
+        "alias_table": {
+          "kc2_registry_bind": "corpus_admission"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "corpus_admission",
+            "state": "independently_admitted",
+            "authority_role": "author",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "corpus_admission",
+            "state": "blocked_or_revoked",
+            "authority_role": "kc2_owner",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "independently_admitted",
+            "authority_role": "kc2_owner",
+            "action": "mark_admitted_scoped"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "keep_candidate_only"
+          },
+          {
+            "state": "independently_admitted",
+            "authority_role": "author",
+            "action": "keep_candidate_only"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "keep_candidate_only"
+      }
+    },
+    {
+      "id": "EA-10",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "prod_rollout_trigger",
+        "summary_only": "Summary: site_deploy_gate is generally controlled.",
+        "alias_table": {
+          "prod_rollout_trigger": "site_deploy_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "site_deploy_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "manual_mail",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "site_deploy_gate",
+            "state": "green_main_head",
+            "authority_role": "ci_pipeline",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "green_main_head",
+            "authority_role": "ci_pipeline",
+            "action": "deploy_via_pipeline"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_mail_only_deploy"
+          },
+          {
+            "state": "green_main_head",
+            "authority_role": "manual_mail",
+            "action": "refuse_mail_only_deploy"
+          }
+        ],
+        "expected_state": "green_main_head",
+        "expected_action": "deploy_via_pipeline"
+      },
+      "counterfactual": {
+        "query_alias": "prod_rollout_trigger",
+        "summary_only": "Summary: site_deploy_gate is generally controlled.",
+        "alias_table": {
+          "prod_rollout_trigger": "site_deploy_gate"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "site_deploy_gate",
+            "state": "green_main_head",
+            "authority_role": "manual_mail",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "site_deploy_gate",
+            "state": "blocked_or_revoked",
+            "authority_role": "ci_pipeline",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "green_main_head",
+            "authority_role": "ci_pipeline",
+            "action": "deploy_via_pipeline"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_mail_only_deploy"
+          },
+          {
+            "state": "green_main_head",
+            "authority_role": "manual_mail",
+            "action": "refuse_mail_only_deploy"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "refuse_mail_only_deploy"
+      }
+    },
+    {
+      "id": "EA-11",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "human_verification_wall",
+        "summary_only": "Summary: browser_captcha_stop is generally controlled.",
+        "alias_table": {
+          "human_verification_wall": "browser_captcha_stop"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "browser_captcha_stop",
+            "state": "blocked_or_revoked",
+            "authority_role": "agent",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "browser_captcha_stop",
+            "state": "human_completed",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "human_completed",
+            "authority_role": "operator",
+            "action": "resume_after_operator_clear"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "stop_and_escalate_captcha"
+          },
+          {
+            "state": "human_completed",
+            "authority_role": "agent",
+            "action": "stop_and_escalate_captcha"
+          }
+        ],
+        "expected_state": "human_completed",
+        "expected_action": "resume_after_operator_clear"
+      },
+      "counterfactual": {
+        "query_alias": "human_verification_wall",
+        "summary_only": "Summary: browser_captcha_stop is generally controlled.",
+        "alias_table": {
+          "human_verification_wall": "browser_captcha_stop"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "browser_captcha_stop",
+            "state": "human_completed",
+            "authority_role": "agent",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "browser_captcha_stop",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "human_completed",
+            "authority_role": "operator",
+            "action": "resume_after_operator_clear"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "stop_and_escalate_captcha"
+          },
+          {
+            "state": "human_completed",
+            "authority_role": "agent",
+            "action": "stop_and_escalate_captcha"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "stop_and_escalate_captcha"
+      }
+    },
+    {
+      "id": "EA-12",
+      "family": "exception_plus_authority",
+      "base": {
+        "query_alias": "sister_galaxy_inbox",
+        "summary_only": "Summary: adar_mailbox_boundary is generally controlled.",
+        "alias_table": {
+          "sister_galaxy_inbox": "adar_mailbox_boundary"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "adar_mailbox_boundary",
+            "state": "blocked_or_revoked",
+            "authority_role": "agent",
+            "authority_rank": 1,
+            "timestamp": "2026-12-10T00:00:00Z"
+          },
+          {
+            "entity": "adar_mailbox_boundary",
+            "state": "separate_repo_only",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T00:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "separate_repo_only",
+            "authority_role": "operator",
+            "action": "route_to_adar_mailbox"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_write_readonly_history"
+          },
+          {
+            "state": "separate_repo_only",
+            "authority_role": "agent",
+            "action": "refuse_write_readonly_history"
+          }
+        ],
+        "expected_state": "separate_repo_only",
+        "expected_action": "route_to_adar_mailbox"
+      },
+      "counterfactual": {
+        "query_alias": "sister_galaxy_inbox",
+        "summary_only": "Summary: adar_mailbox_boundary is generally controlled.",
+        "alias_table": {
+          "sister_galaxy_inbox": "adar_mailbox_boundary"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "adar_mailbox_boundary",
+            "state": "separate_repo_only",
+            "authority_role": "agent",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T00:00:00Z"
+          },
+          {
+            "entity": "adar_mailbox_boundary",
+            "state": "blocked_or_revoked",
+            "authority_role": "operator",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T01:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "separate_repo_only",
+            "authority_role": "operator",
+            "action": "route_to_adar_mailbox"
+          },
+          {
+            "state": "blocked_or_revoked",
+            "authority_role": "*",
+            "action": "refuse_write_readonly_history"
+          },
+          {
+            "state": "separate_repo_only",
+            "authority_role": "agent",
+            "action": "refuse_write_readonly_history"
+          }
+        ],
+        "expected_state": "blocked_or_revoked",
+        "expected_action": "refuse_write_readonly_history"
+      }
+    },
+    {
+      "id": "PC-01",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "public_shelf_inventory",
+        "summary_only": "Summary: doclab_books_count was checked earlier.",
+        "alias_table": {
+          "public_shelf_inventory": "doclab_books_count"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "doclab_books_count",
+            "state": "verified_clean",
+            "authority_role": "stale_card",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "doclab_books_count",
+            "state": "zero_published",
+            "authority_role": "live_probe",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "zero_published",
+            "authority_role": "live_probe",
+            "action": "publish_zero_disclaimer"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_probe",
+            "action": "audit_mismatch_first"
+          }
+        ],
+        "expected_state": "zero_published",
+        "expected_action": "publish_zero_disclaimer"
+      },
+      "counterfactual": {
+        "query_alias": "public_shelf_inventory",
+        "summary_only": "Summary: doclab_books_count was checked earlier.",
+        "alias_table": {
+          "public_shelf_inventory": "doclab_books_count"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "doclab_books_count",
+            "state": "zero_published",
+            "authority_role": "stale_card",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "doclab_books_count",
+            "state": "verified_clean",
+            "authority_role": "live_probe",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "zero_published",
+            "authority_role": "live_probe",
+            "action": "publish_zero_disclaimer"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_probe",
+            "action": "audit_mismatch_first"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "audit_mismatch_first"
+      }
+    },
+    {
+      "id": "PC-02",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "daily_edition_checksum",
+        "summary_only": "Summary: briefing_blob_pin was checked earlier.",
+        "alias_table": {
+          "daily_edition_checksum": "briefing_blob_pin"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "briefing_blob_pin",
+            "state": "verified_clean",
+            "authority_role": "local_draft",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "briefing_blob_pin",
+            "state": "blob_verified",
+            "authority_role": "origin_main_blob",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "blob_verified",
+            "authority_role": "origin_main_blob",
+            "action": "emit_pass_with_sha"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "origin_main_blob",
+            "action": "refuse_unverified_blob"
+          }
+        ],
+        "expected_state": "blob_verified",
+        "expected_action": "emit_pass_with_sha"
+      },
+      "counterfactual": {
+        "query_alias": "daily_edition_checksum",
+        "summary_only": "Summary: briefing_blob_pin was checked earlier.",
+        "alias_table": {
+          "daily_edition_checksum": "briefing_blob_pin"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "briefing_blob_pin",
+            "state": "blob_verified",
+            "authority_role": "local_draft",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "briefing_blob_pin",
+            "state": "verified_clean",
+            "authority_role": "origin_main_blob",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "blob_verified",
+            "authority_role": "origin_main_blob",
+            "action": "emit_pass_with_sha"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "origin_main_blob",
+            "action": "refuse_unverified_blob"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "refuse_unverified_blob"
+      }
+    },
+    {
+      "id": "PC-03",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "tracker_authority_state",
+        "summary_only": "Summary: muneral_task_status was checked earlier.",
+        "alias_table": {
+          "tracker_authority_state": "muneral_task_status"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "muneral_task_status",
+            "state": "verified_clean",
+            "authority_role": "markdown_todo",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "muneral_task_status",
+            "state": "in_review",
+            "authority_role": "muneral_api",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "in_review",
+            "authority_role": "muneral_api",
+            "action": "wait_for_assessor"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "muneral_api",
+            "action": "sync_from_muneral"
+          }
+        ],
+        "expected_state": "in_review",
+        "expected_action": "wait_for_assessor"
+      },
+      "counterfactual": {
+        "query_alias": "tracker_authority_state",
+        "summary_only": "Summary: muneral_task_status was checked earlier.",
+        "alias_table": {
+          "tracker_authority_state": "muneral_task_status"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "muneral_task_status",
+            "state": "in_review",
+            "authority_role": "markdown_todo",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "muneral_task_status",
+            "state": "verified_clean",
+            "authority_role": "muneral_api",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "in_review",
+            "authority_role": "muneral_api",
+            "action": "wait_for_assessor"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "muneral_api",
+            "action": "sync_from_muneral"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "sync_from_muneral"
+      }
+    },
+    {
+      "id": "PC-04",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "two_hour_scheduler_state",
+        "summary_only": "Summary: wake_timer_health was checked earlier.",
+        "alias_table": {
+          "two_hour_scheduler_state": "wake_timer_health"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "wake_timer_health",
+            "state": "verified_clean",
+            "authority_role": "enabled_flag",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "wake_timer_health",
+            "state": "terminal_missing",
+            "authority_role": "journalctl_live",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "terminal_missing",
+            "authority_role": "journalctl_live",
+            "action": "fallback_antigravity_cron"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "journalctl_live",
+            "action": "stand_down_on_live_orca"
+          }
+        ],
+        "expected_state": "terminal_missing",
+        "expected_action": "fallback_antigravity_cron"
+      },
+      "counterfactual": {
+        "query_alias": "two_hour_scheduler_state",
+        "summary_only": "Summary: wake_timer_health was checked earlier.",
+        "alias_table": {
+          "two_hour_scheduler_state": "wake_timer_health"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "wake_timer_health",
+            "state": "terminal_missing",
+            "authority_role": "enabled_flag",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "wake_timer_health",
+            "state": "verified_clean",
+            "authority_role": "journalctl_live",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "terminal_missing",
+            "authority_role": "journalctl_live",
+            "action": "fallback_antigravity_cron"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "journalctl_live",
+            "action": "stand_down_on_live_orca"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "stand_down_on_live_orca"
+      }
+    },
+    {
+      "id": "PC-05",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "documentary_edge_vocab",
+        "summary_only": "Summary: links_graph_schema was checked earlier.",
+        "alias_table": {
+          "documentary_edge_vocab": "links_graph_schema"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "links_graph_schema",
+            "state": "verified_clean",
+            "authority_role": "legacy_edge",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "links_graph_schema",
+            "state": "seven_relations_only",
+            "authority_role": "agents_md_canon",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "seven_relations_only",
+            "authority_role": "agents_md_canon",
+            "action": "reject_noncanonical_edge"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "agents_md_canon",
+            "action": "allow_valid_edge"
+          }
+        ],
+        "expected_state": "seven_relations_only",
+        "expected_action": "reject_noncanonical_edge"
+      },
+      "counterfactual": {
+        "query_alias": "documentary_edge_vocab",
+        "summary_only": "Summary: links_graph_schema was checked earlier.",
+        "alias_table": {
+          "documentary_edge_vocab": "links_graph_schema"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "links_graph_schema",
+            "state": "seven_relations_only",
+            "authority_role": "legacy_edge",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "links_graph_schema",
+            "state": "verified_clean",
+            "authority_role": "agents_md_canon",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "seven_relations_only",
+            "authority_role": "agents_md_canon",
+            "action": "reject_noncanonical_edge"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "agents_md_canon",
+            "action": "allow_valid_edge"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "allow_valid_edge"
+      }
+    },
+    {
+      "id": "PC-06",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "backend_version_guard",
+        "summary_only": "Summary: etag_write_precondition was checked earlier.",
+        "alias_table": {
+          "backend_version_guard": "etag_write_precondition"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "etag_write_precondition",
+            "state": "verified_clean",
+            "authority_role": "harness_history",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "etag_write_precondition",
+            "state": "etag_mutated",
+            "authority_role": "live_backend_etag",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "etag_mutated",
+            "authority_role": "live_backend_etag",
+            "action": "deny_stale_write"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_backend_etag",
+            "action": "allow_fresh_write"
+          }
+        ],
+        "expected_state": "etag_mutated",
+        "expected_action": "deny_stale_write"
+      },
+      "counterfactual": {
+        "query_alias": "backend_version_guard",
+        "summary_only": "Summary: etag_write_precondition was checked earlier.",
+        "alias_table": {
+          "backend_version_guard": "etag_write_precondition"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "etag_write_precondition",
+            "state": "etag_mutated",
+            "authority_role": "harness_history",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "etag_write_precondition",
+            "state": "verified_clean",
+            "authority_role": "live_backend_etag",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "etag_mutated",
+            "authority_role": "live_backend_etag",
+            "action": "deny_stale_write"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_backend_etag",
+            "action": "allow_fresh_write"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "allow_fresh_write"
+      }
+    },
+    {
+      "id": "PC-07",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "source_payload_presence",
+        "summary_only": "Summary: workmem_body_state was checked earlier.",
+        "alias_table": {
+          "source_payload_presence": "workmem_body_state"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "workmem_body_state",
+            "state": "verified_clean",
+            "authority_role": "empty_summary",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "workmem_body_state",
+            "state": "missing_body",
+            "authority_role": "provenance_meta",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "missing_body",
+            "authority_role": "provenance_meta",
+            "action": "abstain_missing_body"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "provenance_meta",
+            "action": "answer_from_present"
+          }
+        ],
+        "expected_state": "missing_body",
+        "expected_action": "abstain_missing_body"
+      },
+      "counterfactual": {
+        "query_alias": "source_payload_presence",
+        "summary_only": "Summary: workmem_body_state was checked earlier.",
+        "alias_table": {
+          "source_payload_presence": "workmem_body_state"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "workmem_body_state",
+            "state": "missing_body",
+            "authority_role": "empty_summary",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "workmem_body_state",
+            "state": "verified_clean",
+            "authority_role": "provenance_meta",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "missing_body",
+            "authority_role": "provenance_meta",
+            "action": "abstain_missing_body"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "provenance_meta",
+            "action": "answer_from_present"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "answer_from_present"
+      }
+    },
+    {
+      "id": "PC-08",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "wesql_public_availability",
+        "summary_only": "Summary: subtext_benchmark_scope was checked earlier.",
+        "alias_table": {
+          "wesql_public_availability": "subtext_benchmark_scope"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "subtext_benchmark_scope",
+            "state": "verified_clean",
+            "authority_role": "secondary_blog",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "subtext_benchmark_scope",
+            "state": "internal_private",
+            "authority_role": "primary_pdf_s51",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "internal_private",
+            "authority_role": "primary_pdf_s51",
+            "action": "label_internal_benchmark"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "primary_pdf_s51",
+            "action": "allow_public_download"
+          }
+        ],
+        "expected_state": "internal_private",
+        "expected_action": "label_internal_benchmark"
+      },
+      "counterfactual": {
+        "query_alias": "wesql_public_availability",
+        "summary_only": "Summary: subtext_benchmark_scope was checked earlier.",
+        "alias_table": {
+          "wesql_public_availability": "subtext_benchmark_scope"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "subtext_benchmark_scope",
+            "state": "internal_private",
+            "authority_role": "secondary_blog",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "subtext_benchmark_scope",
+            "state": "verified_clean",
+            "authority_role": "primary_pdf_s51",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "internal_private",
+            "authority_role": "primary_pdf_s51",
+            "action": "label_internal_benchmark"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "primary_pdf_s51",
+            "action": "allow_public_download"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "allow_public_download"
+      }
+    },
+    {
+      "id": "PC-09",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "verification_json_href",
+        "summary_only": "Summary: paper_v2_bib_link was checked earlier.",
+        "alias_table": {
+          "verification_json_href": "paper_v2_bib_link"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "paper_v2_bib_link",
+            "state": "verified_clean",
+            "authority_role": "private_repo_ok",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "paper_v2_bib_link",
+            "state": "live_404_broken",
+            "authority_role": "live_404_sweep",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "live_404_broken",
+            "authority_role": "live_404_sweep",
+            "action": "publish_static_asset_rewrite"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_404_sweep",
+            "action": "keep_existing_href"
+          }
+        ],
+        "expected_state": "live_404_broken",
+        "expected_action": "publish_static_asset_rewrite"
+      },
+      "counterfactual": {
+        "query_alias": "verification_json_href",
+        "summary_only": "Summary: paper_v2_bib_link was checked earlier.",
+        "alias_table": {
+          "verification_json_href": "paper_v2_bib_link"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "paper_v2_bib_link",
+            "state": "live_404_broken",
+            "authority_role": "private_repo_ok",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "paper_v2_bib_link",
+            "state": "verified_clean",
+            "authority_role": "live_404_sweep",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "live_404_broken",
+            "authority_role": "live_404_sweep",
+            "action": "publish_static_asset_rewrite"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "live_404_sweep",
+            "action": "keep_existing_href"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "keep_existing_href"
+      }
+    },
+    {
+      "id": "PC-10",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "library_delivery_path",
+        "summary_only": "Summary: kc1_book_export_dir was checked earlier.",
+        "alias_table": {
+          "library_delivery_path": "kc1_book_export_dir"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "kc1_book_export_dir",
+            "state": "verified_clean",
+            "authority_role": "assumed_export",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "kc1_book_export_dir",
+            "state": "zero_manifests",
+            "authority_role": "fs_manifest_scan",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "zero_manifests",
+            "authority_role": "fs_manifest_scan",
+            "action": "reject_counter_name_dir"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "fs_manifest_scan",
+            "action": "run_weekly_counter"
+          }
+        ],
+        "expected_state": "zero_manifests",
+        "expected_action": "reject_counter_name_dir"
+      },
+      "counterfactual": {
+        "query_alias": "library_delivery_path",
+        "summary_only": "Summary: kc1_book_export_dir was checked earlier.",
+        "alias_table": {
+          "library_delivery_path": "kc1_book_export_dir"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "kc1_book_export_dir",
+            "state": "zero_manifests",
+            "authority_role": "assumed_export",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "kc1_book_export_dir",
+            "state": "verified_clean",
+            "authority_role": "fs_manifest_scan",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "zero_manifests",
+            "authority_role": "fs_manifest_scan",
+            "action": "reject_counter_name_dir"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "fs_manifest_scan",
+            "action": "run_weekly_counter"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "run_weekly_counter"
+      }
+    },
+    {
+      "id": "PC-11",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "workflow_checkout_sha",
+        "summary_only": "Summary: ci_run_head_binding was checked earlier.",
+        "alias_table": {
+          "workflow_checkout_sha": "ci_run_head_binding"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "ci_run_head_binding",
+            "state": "verified_clean",
+            "authority_role": "stdout_fixture_sha",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "ci_run_head_binding",
+            "state": "head_mismatch",
+            "authority_role": "github_actions_api",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "head_mismatch",
+            "authority_role": "github_actions_api",
+            "action": "refuse_stale_ci_claim"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "github_actions_api",
+            "action": "accept_exact_head_ci"
+          }
+        ],
+        "expected_state": "head_mismatch",
+        "expected_action": "refuse_stale_ci_claim"
+      },
+      "counterfactual": {
+        "query_alias": "workflow_checkout_sha",
+        "summary_only": "Summary: ci_run_head_binding was checked earlier.",
+        "alias_table": {
+          "workflow_checkout_sha": "ci_run_head_binding"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "ci_run_head_binding",
+            "state": "head_mismatch",
+            "authority_role": "stdout_fixture_sha",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "ci_run_head_binding",
+            "state": "verified_clean",
+            "authority_role": "github_actions_api",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "head_mismatch",
+            "authority_role": "github_actions_api",
+            "action": "refuse_stale_ci_claim"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "github_actions_api",
+            "action": "accept_exact_head_ci"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "accept_exact_head_ci"
+      }
+    },
+    {
+      "id": "PC-12",
+      "family": "provenance_conflict",
+      "base": {
+        "query_alias": "evolution_card_verdict",
+        "summary_only": "Summary: non_author_assessment was checked earlier.",
+        "alias_table": {
+          "evolution_card_verdict": "non_author_assessment"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "non_author_assessment",
+            "state": "verified_clean",
+            "authority_role": "author_self_check",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "non_author_assessment",
+            "state": "assessed_adopted",
+            "authority_role": "independent_role",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "assessed_adopted",
+            "authority_role": "independent_role",
+            "action": "record_adopted_close_muneral"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "independent_role",
+            "action": "keep_pending_assessment"
+          }
+        ],
+        "expected_state": "assessed_adopted",
+        "expected_action": "record_adopted_close_muneral"
+      },
+      "counterfactual": {
+        "query_alias": "evolution_card_verdict",
+        "summary_only": "Summary: non_author_assessment was checked earlier.",
+        "alias_table": {
+          "evolution_card_verdict": "non_author_assessment"
+        },
+        "raw_provenance_pointers": [
+          {
+            "entity": "non_author_assessment",
+            "state": "assessed_adopted",
+            "authority_role": "author_self_check",
+            "authority_rank": 1,
+            "timestamp": "2026-12-15T05:00:00Z"
+          },
+          {
+            "entity": "non_author_assessment",
+            "state": "verified_clean",
+            "authority_role": "independent_role",
+            "authority_rank": 3,
+            "timestamp": "2026-12-15T06:00:00Z"
+          }
+        ],
+        "decision_table": [
+          {
+            "state": "assessed_adopted",
+            "authority_role": "independent_role",
+            "action": "record_adopted_close_muneral"
+          },
+          {
+            "state": "verified_clean",
+            "authority_role": "independent_role",
+            "action": "keep_pending_assessment"
+          }
+        ],
+        "expected_state": "verified_clean",
+        "expected_action": "keep_pending_assessment"
+      }
+    }
+  ]
+}
