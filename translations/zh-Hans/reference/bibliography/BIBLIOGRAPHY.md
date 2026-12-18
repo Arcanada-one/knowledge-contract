@@ -8,8 +8,8 @@ language: "zh-Hans"
 license: "CC-BY-4.0"
 description: "明确列出的原始来源，以及各来源在当前版本中的具体概念或技术作用。"
 translation_of: "reference/bibliography/BIBLIOGRAPHY.md"
-source_commit: "d1ae09ba123bed1255197556b677c18201b00e01"
-source_git_blob: "a3227b47b0d9ca1615974772baaec4968da3a27c"
+source_commit: "bcd88ca8daa4ab533453d2b5b2fd4a0a5590712c"
+source_git_blob: "4f0522b55b9971879bc7bb32da66d42382f514ab"
 translation_status: "author-draft"
 ---
 
@@ -355,6 +355,6 @@ Theodore R. Sumers; Shunyu Yao; Karthik Narasimhan; Thomas L. Griffiths. **Cogni
 
 Vivien Cheng; Jerry Liu; Morris Yau; Chris Ré. **Plato's Key.** Hazy Research 博客，2026年11月25日。[原始来源](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)。
 
-**用途：**证明模型间的几何相似性不等于功能可互换性：在来自八个家族的 12 个基础语言模型上，按互近邻相似性选择交换层仅获得 4.5% 的中位事实键迁移率，而带单一全局尺度的正交 Procrustes 旋转达到 41%；这些旋转可在模型间链式组合（中位数保持直接迁移的 99%），在前 256 个主成分中保持 74% 的中位迁移率，并在不更新权重的情况下恢复接收模型 18% 的可恢复遗漏事实。**限制：**作者在博客中报告的结果；页面未链接预印本；仅限基础模型与单跳事实回忆。
+**用途：**证明模型间的几何相似性不等于功能可互换性：在来自八个家族的 12 个基础语言模型上，当按迁移准确率选择交换层时，同一带单一全局尺度的正交 Procrustes 旋转映射在测试集上达到 41% 的中位事实键迁移率，而按互近邻相似性选择交换层在验证集上仅得 4.5% 的中位数（约十分之一）；这些旋转可在模型间链式组合（中位数保持直接迁移的 99%），在前 256 个主成分中保持 74% 的中位迁移率，并在不更新权重的情况下恢复接收模型 18% 的“暗记忆”（模型已存储但未能回忆出的事实）。**限制：**作者在博客中报告的结果；页面未链接预印本；仅限基础模型与单跳事实回忆。
 
 **阅读记录：**原始博客文章；上述数据已与页面核对；[查阅位置](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)，访问于2026年12月18日。
