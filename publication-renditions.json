@@ -4065,14 +4065,14 @@
       },
       "source": {
         "path": "reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "2e9d3c8c54b49d1a85459ff5ba3193ef88c311f751a1bd62999973a5beb25b72",
-        "revision": "8c7cd3bc1247998cb9554c568da26949da31b749",
+        "sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
+        "revision": "d1ae09ba123bed1255197556b677c18201b00e01",
         "language": "en"
       },
       "rendition": {
         "path": "translations/ru/reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "45109fd612970d15f786639874f6d145172f2b0ccf0986050c5d76281374ca8f",
-        "revision": "7020a5d9bd0cba850c1b3bbdcb1fad5ce4775524"
+        "sha256": "23cc8260c2e54ecfab7dd10adaa402f9005da534ae25a8f20b00870d41b835c9",
+        "revision": "692e85310a3e4c326398c3838d9282e885e00ca7"
       },
       "sections": [
         {
@@ -4254,6 +4254,14 @@
         {
           "source": "sumers-et-al-2024",
           "rendition": "sumers-et-al-2024"
+        },
+        {
+          "source": "meaning-geometry-and-cross-model-representations",
+          "rendition": "meaning-geometry-and-cross-model-representations"
+        },
+        {
+          "source": "cheng-et-al-2026",
+          "rendition": "cheng-et-al-2026"
         }
       ]
     },
@@ -4267,14 +4275,14 @@
       },
       "source": {
         "path": "reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "2e9d3c8c54b49d1a85459ff5ba3193ef88c311f751a1bd62999973a5beb25b72",
-        "revision": "8c7cd3bc1247998cb9554c568da26949da31b749",
+        "sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
+        "revision": "d1ae09ba123bed1255197556b677c18201b00e01",
         "language": "en"
       },
       "rendition": {
         "path": "translations/zh-Hans/reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "9b6e76d68342b700909a6c2f7be559554b0afc0a47e12a266c9f0934291fcbc6",
-        "revision": "7020a5d9bd0cba850c1b3bbdcb1fad5ce4775524"
+        "sha256": "2cd62aa6713a845830d165ed7d17b651c6570a0d172c1ac370a384369ca702d0",
+        "revision": "692e85310a3e4c326398c3838d9282e885e00ca7"
       },
       "sections": [
         {
@@ -4456,6 +4464,14 @@
         {
           "source": "sumers-et-al-2024",
           "rendition": "sumers-et-al-2024"
+        },
+        {
+          "source": "meaning-geometry-and-cross-model-representations",
+          "rendition": "meaning-geometry-and-cross-model-representations"
+        },
+        {
+          "source": "cheng-et-al-2026",
+          "rendition": "cheng-et-al-2026"
         }
       ]
     },

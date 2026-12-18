@@ -39,6 +39,26 @@ LOCALIZATION_SUCCESSOR_FIELDS = frozenset({
     ("agent-situation-controls", "ru", "summary"), ("agent-situation-controls", "zh-Hans", "summary"),
     ("semantic-bridge-conformance", "ru", "title"),
 })
+# Bibliography successor (KC-Brain 15729, KC-SWE 2026-12-18): one new reading
+# record (Cheng et al. 2026) in the English bibliography and its two author-draft
+# renditions. Only these exact bytes may differ from ENGLISH/BASELINE; every
+# other catalogue file, body, entry and review stays frozen as before.
+BIBLIOGRAPHY_PATH = "reference/bibliography/BIBLIOGRAPHY.md"
+BIBLIOGRAPHY_SUCCESSOR_SHA256 = "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b"
+BIBLIOGRAPHY_BODY_SUCCESSORS = {
+    "translations/ru/reference/bibliography/BIBLIOGRAPHY.md":
+        "23cc8260c2e54ecfab7dd10adaa402f9005da534ae25a8f20b00870d41b835c9",
+    "translations/zh-Hans/reference/bibliography/BIBLIOGRAPHY.md":
+        "2cd62aa6713a845830d165ed7d17b651c6570a0d172c1ac370a384369ca702d0",
+}
+BIBLIOGRAPHY_ENTRY_SUCCESSORS = {
+    56: "78f600da815fdb445c807eae57f2a3d06aa2d72a0c666f4e61e4be74bf570858",
+    57: "d827dc9d36796d0dc1869ce5800f291a1bf06890cab7b405596356151f1e8cb5",
+}
+LOCALIZATION_BIBLIOGRAPHY_SHA256 = "1ebbeeda09bee84c22c8a3165741ad2abfdf1cbad97d5009620858bf188f8e04"
+LOCALIZATION_BIBLIOGRAPHY_FIELDS = frozenset({
+    ("bibliography", "ru", "source_sha256"), ("bibliography", "zh-Hans", "source_sha256"),
+})
 HERE = Path(__file__).resolve().parent
 PREDECESSOR = HERE.parent / "source-currency-20261116/check_source_currency.py"
 spec = importlib.util.spec_from_file_location("kc_source_currency_helpers", PREDECESSOR)
@@ -64,13 +84,19 @@ def preserve(root, current, relative):
 
 
 def localization(root, current):
-    """Admit BASELINE metadata bytes or the one pinned C562 successor."""
+    """Admit BASELINE metadata bytes, the pinned C562 successor, or that successor
+    plus the bibliography source digest (bibliography successor)."""
     relative = "publication-localization.json"
     raw = prior.committed(root, current, relative)
     old_raw = at(root, BASELINE, relative)
     if raw == old_raw:
         return raw
-    require(sha256(raw).hexdigest() == LOCALIZATION_SUCCESSOR_SHA256, "HISTORICAL_BYTES_CHANGED", relative)
+    digest = sha256(raw).hexdigest()
+    require(digest in (LOCALIZATION_SUCCESSOR_SHA256, LOCALIZATION_BIBLIOGRAPHY_SHA256),
+            "HISTORICAL_BYTES_CHANGED", relative)
+    expected = set(LOCALIZATION_SUCCESSOR_FIELDS)
+    if digest == LOCALIZATION_BIBLIOGRAPHY_SHA256:
+        expected |= LOCALIZATION_BIBLIOGRAPHY_FIELDS
     new, old = prior.read_json(raw), prior.read_json(old_raw)
     require({k: v for k, v in new.items() if k != "entries"} == {k: v for k, v in old.items() if k != "entries"},
             "LOCALIZATION_BINDING_CHANGED")
@@ -80,9 +106,13 @@ def localization(root, current):
         require(set(before) == set(after), "LOCALIZATION_ROW_CHANGED")
         for field in before:
             if before[field] != after[field]:
-                require(field in ("title", "summary"), "LOCALIZATION_ROW_CHANGED", field)
+                if field == "source_sha256":
+                    require(before["work"] == "bibliography" and after[field] == BIBLIOGRAPHY_SUCCESSOR_SHA256,
+                            "LOCALIZATION_ROW_CHANGED", field)
+                else:
+                    require(field in ("title", "summary"), "LOCALIZATION_ROW_CHANGED", field)
                 changed.add((before["work"], before["language"], field))
-    require(changed == LOCALIZATION_SUCCESSOR_FIELDS, "LOCALIZATION_SUCCESSOR_FIELDS")
+    require(changed == expected, "LOCALIZATION_SUCCESSOR_FIELDS")
     return raw
 
 
@@ -95,7 +125,9 @@ def inventory(root, current, modules):
     require(len(documents) == 36, "WORK_INVENTORY")
     for doc in documents:
         raw = prior.committed(root, current, doc["path"])
-        require(raw == at(root, ENGLISH, doc["path"]), "ENGLISH_CHANGED", doc["path"])
+        if raw != at(root, ENGLISH, doc["path"]):
+            require(doc["path"] == BIBLIOGRAPHY_PATH and sha256(raw).hexdigest() == BIBLIOGRAPHY_SUCCESSOR_SHA256,
+                    "ENGLISH_CHANGED", doc["path"])
         doc["sha256"] = sha256(raw).hexdigest()
         doc["route"] = build.KINDS[doc["type"]][1] + doc["slug"] + "/"
     expected = {(doc["slug"], lang) for doc in documents for lang in ("ru", "zh-Hans")}
@@ -106,8 +138,12 @@ def inventory(root, current, modules):
     exact_pairs(entries, expected)
     require(len(old) == 68 and {key(e) for e in entries} - {key(e) for e in old} == ADDED,
             "ADDED_PAIR_SET")
-    require(prior.entry_bytes(raw, "renditions")[:68] == prior.entry_bytes(old_raw, "renditions"),
-            "HISTORICAL_ENTRY_BYTES")
+    new_bytes, old_bytes = prior.entry_bytes(raw, "renditions")[:68], prior.entry_bytes(old_raw, "renditions")
+    require(len(new_bytes) == len(old_bytes), "HISTORICAL_ENTRY_BYTES")
+    for index, (after, before) in enumerate(zip(new_bytes, old_bytes)):
+        if after != before:
+            require(sha256(after).hexdigest() == BIBLIOGRAPHY_ENTRY_SUCCESSORS.get(index),
+                    "HISTORICAL_ENTRY_BYTES", str(index))
     require([key(e) for e in entries[:68]] == [key(e) for e in old], "HISTORICAL_ORDER")
     reviews = {key(e): e["review"] for e in entries if "review" in e}
     require(reviews == {key(e): e["review"] for e in old if "review" in e} and len(reviews) == 8,
@@ -135,7 +171,9 @@ def inventory(root, current, modules):
             require(entry["source"]["revision"] == ENGLISH, "ADDED_SOURCE_REVISION")
             require(target == at(root, content, entry["rendition"]["path"]), "CONTENT_BYTES")
         else:
-            require(target == at(root, BASELINE, entry["rendition"]["path"]), "RETAINED_BODY_CHANGED", label)
+            if target != at(root, BASELINE, entry["rendition"]["path"]):
+                require(sha256(target).hexdigest() == BIBLIOGRAPHY_BODY_SUCCESSORS.get(entry["rendition"]["path"]),
+                        "RETAINED_BODY_CHANGED", label)
     localization(root, current)
     metadata = modules["catalogue_localization"].compile_localization(root, manifest, documents)
     require(len(metadata["provenance"]["entries"]) == 72, "METADATA_INVENTORY")

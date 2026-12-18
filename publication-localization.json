@@ -515,7 +515,7 @@
       "work": "bibliography",
       "language": "ru",
       "source_path": "reference/bibliography/BIBLIOGRAPHY.md",
-      "source_sha256": "2e9d3c8c54b49d1a85459ff5ba3193ef88c311f751a1bd62999973a5beb25b72",
+      "source_sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
       "title": "Исследовательские основания: Первичная литература и связанные работы",
       "summary": "Названные первичные источники и точная концептуальная или техническая роль каждого из них в текущем издании.",
       "status": "unreviewed"
@@ -524,7 +524,7 @@
       "work": "bibliography",
       "language": "zh-Hans",
       "source_path": "reference/bibliography/BIBLIOGRAPHY.md",
-      "source_sha256": "2e9d3c8c54b49d1a85459ff5ba3193ef88c311f751a1bd62999973a5beb25b72",
+      "source_sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
       "title": "研究基础：原始文献与相关工作",
       "summary": "明确列出的原始来源，以及各来源在当前版本中的具体概念或技术作用。",
       "status": "unreviewed"
