@@ -348,3 +348,15 @@ Johannes Ernst; David Lennart Risch; Peter Lehner; Freek Stulp; Andreas Dömel. 
 Theodore R. Sumers; Shunyu Yao; Karthik Narasimhan; Thomas L. Griffiths. **Cognitive Architectures for Language Agents.** Transactions on Machine Learning Research, 2024; camera-ready [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3), 15 March 2024.
 
 **Used for:** CoALA as direct precedent for the state/projection distinction. **Limit:** no guarantee transferred to the present prototype. See the [reading record](../../papers/agent-situation/LITERATURE.md#sumers-et-al-2024-cognitive-architectures-for-language-agents) for inspection scope and rights.
+
+## Meaning geometry and cross-model representations
+
+Reading records for work on geometric and functional representation alignment. An entry here is not yet cited by the [Meaning Geometry paper](../../papers/geometry-of-semantic-representations/PAPER.md); a later edition of that paper decides whether and how to use it. Only bibliographic facts, links and original concise paraphrases are included; third-party works retain their own terms.
+
+### Cheng et al. 2026
+
+Vivien Cheng; Jerry Liu; Morris Yau; Chris Ré. **Plato's Key.** Hazy Research blog, 25 November 2026. [Primary reference](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key).
+
+**Used for:** Evidence that geometric similarity between models is not functional interchangeability: across 12 base language models from eight families, swap layers chosen by mutual nearest-neighbour similarity give a median 4.5% factual-key transfer, while an orthogonal Procrustes rotation with one global scale gives 41%; the rotations chain across models (median 99% of direct transfer), keep a median 74% of transfer in the top 256 principal components, and recover 18% of the recipient's recoverable missed facts without weight updates. **Limit:** author-reported blog results; the page links no preprint; base models and single-hop factual recall only.
+
+**Reading record:** primary blog post; the figures above were checked against the page; [inspected location](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key), accessed 2026-12-18.
