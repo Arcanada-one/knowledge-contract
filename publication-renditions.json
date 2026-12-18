@@ -4065,14 +4065,14 @@
       },
       "source": {
         "path": "reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
-        "revision": "d1ae09ba123bed1255197556b677c18201b00e01",
+        "sha256": "0e60d961e8603dfb941408f966240bb37a70266b9601a9cb81c6b9e79ce01609",
+        "revision": "bcd88ca8daa4ab533453d2b5b2fd4a0a5590712c",
         "language": "en"
       },
       "rendition": {
         "path": "translations/ru/reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "23cc8260c2e54ecfab7dd10adaa402f9005da534ae25a8f20b00870d41b835c9",
-        "revision": "692e85310a3e4c326398c3838d9282e885e00ca7"
+        "sha256": "94a7f3f2cba2ea6788291d1fe04241a448270235b3bb4a9510e65cdc94147008",
+        "revision": "0021e67ed28e0b4f388156f61a64f809ba1bed7d"
       },
       "sections": [
         {
@@ -4275,14 +4275,14 @@
       },
       "source": {
         "path": "reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b",
-        "revision": "d1ae09ba123bed1255197556b677c18201b00e01",
+        "sha256": "0e60d961e8603dfb941408f966240bb37a70266b9601a9cb81c6b9e79ce01609",
+        "revision": "bcd88ca8daa4ab533453d2b5b2fd4a0a5590712c",
         "language": "en"
       },
       "rendition": {
         "path": "translations/zh-Hans/reference/bibliography/BIBLIOGRAPHY.md",
-        "sha256": "2cd62aa6713a845830d165ed7d17b651c6570a0d172c1ac370a384369ca702d0",
-        "revision": "692e85310a3e4c326398c3838d9282e885e00ca7"
+        "sha256": "78f229e76f5add8f54e4d297a5e1f369d7183fd46de43e81acc53ed9695a5b6f",
+        "revision": "0021e67ed28e0b4f388156f61a64f809ba1bed7d"
       },
       "sections": [
         {

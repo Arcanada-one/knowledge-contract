@@ -44,18 +44,18 @@ LOCALIZATION_SUCCESSOR_FIELDS = frozenset({
 # renditions. Only these exact bytes may differ from ENGLISH/BASELINE; every
 # other catalogue file, body, entry and review stays frozen as before.
 BIBLIOGRAPHY_PATH = "reference/bibliography/BIBLIOGRAPHY.md"
-BIBLIOGRAPHY_SUCCESSOR_SHA256 = "cb32d3bed7653f63b2a17c3ab34dfdbf5307384c774162e02ba137a7e584118b"
+BIBLIOGRAPHY_SUCCESSOR_SHA256 = "0e60d961e8603dfb941408f966240bb37a70266b9601a9cb81c6b9e79ce01609"
 BIBLIOGRAPHY_BODY_SUCCESSORS = {
     "translations/ru/reference/bibliography/BIBLIOGRAPHY.md":
-        "23cc8260c2e54ecfab7dd10adaa402f9005da534ae25a8f20b00870d41b835c9",
+        "94a7f3f2cba2ea6788291d1fe04241a448270235b3bb4a9510e65cdc94147008",
     "translations/zh-Hans/reference/bibliography/BIBLIOGRAPHY.md":
-        "2cd62aa6713a845830d165ed7d17b651c6570a0d172c1ac370a384369ca702d0",
+        "78f229e76f5add8f54e4d297a5e1f369d7183fd46de43e81acc53ed9695a5b6f",
 }
 BIBLIOGRAPHY_ENTRY_SUCCESSORS = {
-    56: "78f600da815fdb445c807eae57f2a3d06aa2d72a0c666f4e61e4be74bf570858",
-    57: "d827dc9d36796d0dc1869ce5800f291a1bf06890cab7b405596356151f1e8cb5",
+    56: "8bc5c0f01043c06ba83c4b0cd7805bfff8dcd1dd8ef46dd6ea917b9532579c1c",
+    57: "edb94348370edd10ec17e1eb36550baf2097dc0cc4358c453f796a8e678976b6",
 }
-LOCALIZATION_BIBLIOGRAPHY_SHA256 = "1ebbeeda09bee84c22c8a3165741ad2abfdf1cbad97d5009620858bf188f8e04"
+LOCALIZATION_BIBLIOGRAPHY_SHA256 = "04165f64ab626ca8b4591fd7a9ea16bcccc418a51d76749e2c0c1baa6806b088"
 LOCALIZATION_BIBLIOGRAPHY_FIELDS = frozenset({
     ("bibliography", "ru", "source_sha256"), ("bibliography", "zh-Hans", "source_sha256"),
 })
