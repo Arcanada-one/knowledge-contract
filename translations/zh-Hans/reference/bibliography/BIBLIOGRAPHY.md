@@ -8,8 +8,8 @@ language: "zh-Hans"
 license: "CC-BY-4.0"
 description: "明确列出的原始来源，以及各来源在当前版本中的具体概念或技术作用。"
 translation_of: "reference/bibliography/BIBLIOGRAPHY.md"
-source_commit: "8c7cd3bc1247998cb9554c568da26949da31b749"
-source_git_blob: "c85714c536f349f184a828716307b65c991574fe"
+source_commit: "d1ae09ba123bed1255197556b677c18201b00e01"
+source_git_blob: "a3227b47b0d9ca1615974772baaec4968da3a27c"
 translation_status: "author-draft"
 ---
 
@@ -346,3 +346,15 @@ Johannes Ernst; David Lennart Risch; Peter Lehner; Freek Stulp; Andreas Dömel. 
 Theodore R. Sumers; Shunyu Yao; Karthik Narasimhan; Thomas L. Griffiths. **Cognitive Architectures for Language Agents.** Transactions on Machine Learning Research, 2024; 定稿版 [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3), 2024年3月15日。
 
 **用途：**将CoALA作为区分状态与投影的直接先例。**限制：**没有把任何保证移用于当前原型。查阅范围与权利见[阅读记录——英文原文](../../../../papers/agent-situation/LITERATURE.md#sumers-et-al-2024-cognitive-architectures-for-language-agents)。
+
+## 语义几何与跨模型表示 {#meaning-geometry-and-cross-model-representations}
+
+关于表示的几何对齐与功能对齐工作的阅读记录。本节条目尚未被[《语义几何》论文](../../papers/geometry-of-semantic-representations/PAPER.md)引用；是否及如何引用将在该论文的后续版本中决定。此处仅包含书目事实、链接和原创简明转述；第三方作品保留其各自条款。
+
+### Cheng 等，2026 {#cheng-et-al-2026}
+
+Vivien Cheng; Jerry Liu; Morris Yau; Chris Ré. **Plato's Key.** Hazy Research 博客，2026年11月25日。[原始来源](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)。
+
+**用途：**证明模型间的几何相似性不等于功能可互换性：在来自八个家族的 12 个基础语言模型上，按互近邻相似性选择交换层仅获得 4.5% 的中位事实键迁移率，而带单一全局尺度的正交 Procrustes 旋转达到 41%；这些旋转可在模型间链式组合（中位数保持直接迁移的 99%），在前 256 个主成分中保持 74% 的中位迁移率，并在不更新权重的情况下恢复接收模型 18% 的可恢复遗漏事实。**限制：**作者在博客中报告的结果；页面未链接预印本；仅限基础模型与单跳事实回忆。
+
+**阅读记录：**原始博客文章；上述数据已与页面核对；[查阅位置](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)，访问于2026年12月18日。
