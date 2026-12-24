@@ -1,7 +1,7 @@
 {
   "schema": "ProjectSelfReport/v1",
   "project": "knowledge-contract",
-  "canon_revision": "r1",
+  "canon_revision": "r2",
   "generated_at": "2026-12-16T10:38:11Z",
   "commit": "240dc294c7de8a2883b20dfd703f3213ef8c9650",
   "status": "building",
@@ -44,6 +44,14 @@
       "target": "NOT_DECIDED",
       "horizon": "2027-Q2",
       "progress": 32
+    },
+    {
+      "id": "G5",
+      "statement": "Decide by a fixed program every decision step where one can do it at the same quality or better",
+      "metric": "fixed_program_share",
+      "target": "NOT_DECIDED",
+      "horizon": "2027-Q2",
+      "progress": "NOT_MEASURED"
     }
   ],
   "metrics": [
@@ -89,6 +97,17 @@
       "target": "0"
     },
     {
+      "id": "fixed_program_share",
+      "group": "research",
+      "unit": "%",
+      "value": null,
+      "verdict": "NOT_MEASURED",
+      "source": "frozen step list and case set, intake log, decision receipts, independent check",
+      "measured_at": null,
+      "target": "NOT_DECIDED (KC-Brain)",
+      "reason": "no frozen step list, case set or intake log yet"
+    },
+    {
       "id": "deployment_frequency",
       "group": "delivery",
       "unit": "count/week",
@@ -118,7 +137,7 @@
       "verdict": "NOT_MEASURED",
       "source": "git history + CI",
       "measured_at": null,
-      "target": "NOT_DECIDED (KC-SWE)",
+      "target": "NOT_DECIDED (Arcana-SWE)",
       "reason": "no collector"
     },
     {
@@ -129,7 +148,7 @@
       "verdict": "NOT_MEASURED",
       "source": "GitHub Actions runs on main",
       "measured_at": null,
-      "target": "NOT_DECIDED (KC-SWE)",
+      "target": "NOT_DECIDED (Arcana-SWE)",
       "reason": "no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)"
     },
     {
@@ -182,7 +201,7 @@
       "verdict": "MEASURED",
       "source": "GitHub issues API, pull requests excluded",
       "measured_at": "2026-12-16T10:38:11Z",
-      "target": "NOT_DECIDED (KC-SWE)"
+      "target": "NOT_DECIDED (Arcana-SWE)"
     },
     {
       "id": "autonomy_share",
@@ -221,6 +240,7 @@
   "incidents": [],
   "not_measured": [
     "llm_share_familiar_runs: programme proposed 2026-12-03; no preregistered runs yet",
+    "fixed_program_share: no frozen step list, case set or intake log yet",
     "change_failure_rate: no collector",
     "time_to_restore: no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)",
     "secret_scan_alerts: secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead",

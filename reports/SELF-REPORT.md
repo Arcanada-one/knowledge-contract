@@ -1,6 +1,6 @@
 # Knowledge Contract Arcana — Self-report
 
-Schema: ProjectSelfReport/v1. Generated 2026-12-16T10:38:11Z for commit `240dc294c7de8a2883b20dfd703f3213ef8c9650` on `main`. Canon: [PROJECT-CANON.md](../PROJECT-CANON.md) r1.
+Schema: ProjectSelfReport/v1. Generated 2026-12-16T10:38:11Z for commit `240dc294c7de8a2883b20dfd703f3213ef8c9650` on `main`. Canon: [PROJECT-CANON.md](../PROJECT-CANON.md) r2.
 Machine-readable copy: [self-report.json](self-report.json).
 
 ## What changed since the last report
@@ -16,6 +16,7 @@ Machine-readable copy: [self-report.json](self-report.json).
 | catalogue_documents | outcome | 36 | MEASURED | 2026-12-16T10:38:11Z | publication-catalog.json documents |
 | llm_share_familiar_runs | research | — | NOT_MEASURED | — | programme run traces |
 | research_hypotheses_open | research | 5 | MEASURED | 2026-12-06T02:38:43Z | ROADMAP.md |
+| fixed_program_share | research | — | NOT_MEASURED | — | frozen step list and case set, intake log, decision receipts, independent check |
 | deployment_frequency | delivery | — | N/A | — | n/a |
 | lead_time | delivery | 0.99 | MEASURED | 2026-12-16T10:38:11Z | lead_time collector v2: source commit on main to contract-place-site Deploy run |
 | change_failure_rate | delivery | — | NOT_MEASURED | — | git history + CI |
@@ -37,6 +38,7 @@ Machine-readable copy: [self-report.json](self-report.json).
 | G2 | 0 | 5 |
 | G3 | about 5 | NOT_MEASURED |
 | G4 | NOT_DECIDED | 32 |
+| G5 | NOT_DECIDED | NOT_MEASURED |
 
 ## Autonomy
 
@@ -55,6 +57,7 @@ None recorded in this period.
 ## NOT_MEASURED
 
 - llm_share_familiar_runs: programme proposed 2026-12-03; no preregistered runs yet
+- fixed_program_share: no frozen step list, case set or intake log yet
 - change_failure_rate: no collector
 - time_to_restore: no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)
 - secret_scan_alerts: secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead

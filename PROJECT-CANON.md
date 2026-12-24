@@ -12,10 +12,10 @@ scientific claim and does not change any specification, study, review or gate.
 | Repository | Arcanada-one/knowledge-contract |
 | Space | arcanada (`spaces/arcanada/space.yml`, project id `contract-place`) |
 | Task prefix / Muneral project | KCP / `knowledge-contract` (5d427422-4a5e-45a7-bc3b-f0aa11579a5b) |
-| Owner role(s) | KC-Brain (science, editorial, translations); KC-SWE (engineering, canon owner under D68) |
-| Integrator | KC-SWE (delivers to `main`) |
+| Owner role(s) | KC-Brain (science, editorial, translations); Arcana-SWE (engineering, canon owner under D68) |
+| Integrator | Arcana-SWE (delivers to `main`) |
 | Status | building |
-| Canon revision | r1, 2026-12-06 |
+| Canon revision | r2, 2026-12-24 |
 | Components | [contract-place-site](https://github.com/Arcanada-one/contract-place-site), [contract-place-api](https://github.com/Arcanada-one/contract-place-api), kc-corpus (private) |
 
 ## 2. Purpose and direction
@@ -26,6 +26,18 @@ scientific claim and does not change any specification, study, review or gate.
   proposal to preregistered studies; deliver engineering checks that run on real agent traffic (runtime conformance,
   current authority, corpus integration); keep the reading surface at contract.place in step with accepted source SHAs.
 - **North-star metric:** `evidenced_claims` (section 5).
+- **Fixed programs first (operator order of 2026-12-24, decision D194):** what a fixed program can decide, a fixed
+  program decides: the same input gives the same result, and anybody can check it. Where no program is good enough, the
+  smallest model that is good enough is used, and it may say "I do not know". A language model is for open work: new
+  text, code, ideas, plans, proof drafts. It proposes; it never grants a right, spends money or accepts its own work.
+  Here this covers admission, scope checks, freshness checks, contradiction checks, receipts, the checking of Lean
+  proofs and the figures in reports. A Lean checker decides whether a proof is correct; whether the Lean statement says
+  what the paper says is judged by a second role and is not a program decision. The project measures which part of its
+  accepted work is decided by a fixed program, at the same quality or better, and moves that part up. New methods
+  enter after an independent check and with a way back.
+- **Autonomy direction:** learning and self-improvement continue, in the direction of levels L6 and L7 as defined in
+  `documentation/architecture/ArcanadaAutonomy-v1.md` (`Arcanada-one/arcanada-workspace`). This is a direction only. It
+  is not the `target_level` of section 3, no level is claimed, and nothing here grants authority.
 - **Goals:**
 
 | Id | Goal | Metric | Target | Horizon |
@@ -34,6 +46,7 @@ scientific claim and does not change any specification, study, review or gate.
 | G2 | Close the Custodium and Code A hypotheses H1-H5 with study reports, negative results included | research_hypotheses_open | 0 open | NOT_DECIDED (KC-Brain) |
 | G3 | Measure model participation on familiar eligible runs under the preregistered protocol | llm_share_familiar_runs | about 5% (a target, not a result) | NOT_DECIDED (KC-Brain) |
 | G4 | Grow the evidence-bound claim set without editing retained raw records | evidenced_claims | NOT_DECIDED (KC-Brain) | 2027-Q2 |
+| G5 | Decide by a fixed program every decision step where one can do it at the same quality or better | fixed_program_share | above the first measured value, with no false admit on the frozen case set (value NOT_DECIDED, KC-Brain) | 2027-Q2 |
 
 - **Non-goals:** no product runtime or user data in this repository; no claim of empirical superiority from a
   document edition; no index admission, deployment or agent permission implied by source inclusion; no external
@@ -66,12 +79,14 @@ scientific claim and does not change any specification, study, review or gate.
 | Milestone | Evidence gate | Horizon | Owner |
 | --- | --- | --- | --- |
 | Canon and first self-report on main | project_canon_check.py CONFORMS | 2026-12-06 | KC-SWE |
-| Delivery metrics collected from Actions | self-report with lead_time and time_to_restore MEASURED | 2026-12-31 | KC-SWE |
+| Delivery metrics collected from Actions | self-report with lead_time and time_to_restore MEASURED | 2026-12-31 | Arcana-SWE |
 | H1-H5 preregistered protocols | protocol files with fixed task boundaries before any run | NOT_DECIDED | KC-Brain |
 | Bounded live pilot (Mailbox identity via Custodium, two agents) | published run evidence with positive and negative controls | NOT_DECIDED | KC-Brain, Custodium-Brain |
+| Frozen step list, decision cases with independently set outcomes, and intake log | files fixed by digest before any run; cases for admit, deny, expired, contradictory, ambiguous and missing input | NOT_DECIDED | KC-Brain |
+| First `fixed_program_share` baseline | receipts and an independent check; a second run of the same inputs gives the same bytes | NOT_DECIDED | KC-Brain, Arcana-SWE |
 
-- **Next three steps:** 1. components conform (contract-place-site, contract-place-api, kc-corpus), KC-SWE.
-  2. a collector for delivery metrics from the Actions API, KC-SWE. 3. steward review of target_level and
+- **Next three steps:** 1. components conform (contract-place-site, contract-place-api, kc-corpus), Arcana-SWE.
+  2. a collector for delivery metrics from the Actions API, Arcana-SWE. 3. steward review of target_level and
   authorized_level_cap, DEUS-Arcana.
 - **Verification policy:** graph-verified change; the repository checks listed in [AGENTS.md](AGENTS.md) and all push
   workflows replayed before a main push; a red main is fixed or reverted first.
@@ -88,15 +103,16 @@ scientific claim and does not change any specification, study, review or gate.
 | catalogue_documents | reading entries in publication-catalog.json | count | publication-catalog.json documents | read the file at the report commit | weekly | NOT_DECIDED (KC-Brain) | 36 | 2026-12-16T10:38:11Z |
 | llm_share_familiar_runs | share of prespecified familiar eligible runs with any model call (Custodium and Code A programme) | % | programme run traces | protocol in roadmap/custodium-code-a/PROGRAMME.md | per study | ~5 | NOT_MEASURED (programme proposed 2026-12-03; no preregistered runs yet) | — |
 | research_hypotheses_open | Custodium and Code A hypotheses H1-H5 without a completed study report (positive, negative or inconclusive) | count | ROADMAP.md | read the roadmap section | monthly | 0 | 5 | 2026-12-06T02:38:43Z |
+| fixed_program_share | step list: admission, scope check, freshness check, contradiction check, receipt, Lean proof check, report figure; it changes only with a new canon revision. Share of one step: distinct offered items whose outcome an independent check accepted and which a fixed program decided with no model and no person, with the same result on a rerun where no model is reachable, divided by all distinct items taken in for that step before anyone chose among them (refused, failed and unknown included). A step counts 0 unless the program gets every frozen case right for every expected outcome, with no false admit; the cases are written by a role that did not write the program and stay closed to its author until the program digest is fixed. A step with no items is NOT_MEASURED. The value is the lowest step share; every step share is reported beside it | % | frozen step list and case set, intake log, decision receipts, independent check | not built | monthly | NOT_DECIDED (KC-Brain) | NOT_MEASURED (no frozen step list, case set or intake log yet) | — |
 | deployment_frequency | deploys to production per week | count/week | n/a | n/a | weekly | n/a | N/A (source repository has no deploy job; the reading surface deploys from contract-place-site, which reports it) | — |
 | lead_time | source commit on main to served reading page | hours | site handoff records | compare source SHA in site pins with commit time | per handoff | <= 2 h served median over the latest 10 forward repins (KC-SWE, 2026-12-16) | 0.99 | 2026-12-16T10:38:11Z |
-| change_failure_rate | main pushes followed by a revert or fix commit within 24 h | % | git history + CI | not built | weekly | NOT_DECIDED (KC-SWE) | NOT_MEASURED (no collector) | — |
-| time_to_restore | red CI on main to green | minutes | GitHub Actions runs on main | not built | per incident | NOT_DECIDED (KC-SWE) | NOT_MEASURED (no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)) | — |
+| change_failure_rate | main pushes followed by a revert or fix commit within 24 h | % | git history + CI | not built | weekly | NOT_DECIDED (Arcana-SWE) | NOT_MEASURED (no collector) | — |
+| time_to_restore | red CI on main to green | minutes | GitHub Actions runs on main | not built | per incident | NOT_DECIDED (Arcana-SWE) | NOT_MEASURED (no red-to-green recovery in the last 85 completed push runs on main (nothing to restore)) | — |
 | availability | probe success of the reading surface | % over 30 days | n/a | n/a | daily | n/a | N/A (no service in this repository; contract-place-site and contract-place-api report) | — |
 | tests_on_main | all push workflows on the main head | 1 = all pass, 0 = any fail | GitHub Actions: CI, C03 finite controls, Rendition source and structure checks | gh run list --branch main | per commit | 1 | 1 | 2026-12-16T10:38:11Z |
 | dependency_alerts | open Dependabot alerts | count | GitHub Dependabot API | gh api dependabot/alerts?state=open | weekly | 0 | 0 | 2026-12-16T10:38:11Z |
 | secret_scan_alerts | open secret-scanning alerts | count | GitHub secret scanning | gh api secret-scanning/alerts | weekly | 0 | NOT_MEASURED (secret scanning is disabled on this repository (API 404); CI runs gitleaks per push instead) | — |
-| open_defects | open GitHub issues (not severity-classified) | count | GitHub issues API | gh api issues?state=open, pull requests excluded | weekly | NOT_DECIDED (KC-SWE) | 1 | 2026-12-16T10:38:11Z |
+| open_defects | open GitHub issues (not severity-classified) | count | GitHub issues API | gh api issues?state=open, pull requests excluded | weekly | NOT_DECIDED (Arcana-SWE) | 1 | 2026-12-16T10:38:11Z |
 | autonomy_share | changes on main delivered without human intervention | % | commit and review records | not built | monthly | NOT_DECIDED (DEUS-Arcana) | NOT_MEASURED (no collector; commits are authored by agent roles but human intervention is not recorded per change) | — |
 | self_heal_events | ops.arcanada.ai/events with category self_heal for this project | count/month | ops.arcanada.ai/events | not queried | monthly | n/a | NOT_MEASURED (not queried from this role yet) | — |
 | monthly_cost | spend by provider attributable to this project | USD/month | billing | none | monthly | NOT_DECIDED (DEUS-Arcana) | NOT_MEASURED (no per-project cost attribution exists) | — |
@@ -113,7 +129,7 @@ Weekly; on every production release of a component; within 24 hours of an incide
 
 ### 5.4 Channels
 
-Commit of both artifacts to `main`; a `report` letter from KC-SWE to DEUS-Arcana and DEVIL-Arcana through the
+Commit of both artifacts to `main`; a `report` letter from Arcana-SWE to DEUS-Arcana and DEVIL-Arcana through the
 collective mailbox; incidents also to `ops.arcanada.ai/events`.
 
 ### 5.5 Honesty
@@ -134,3 +150,4 @@ as an attained value.
 | Revision | Date | Author role | Change |
 | --- | --- | --- | --- |
 | r1 | 2026-12-06 | KC-SWE | First canon under ProjectCanon/v1 |
+| r2 | 2026-12-24 | KC-Brain | Fixed programs first (D194): goal G5, metric fixed_program_share, direction L6 and L7 |
