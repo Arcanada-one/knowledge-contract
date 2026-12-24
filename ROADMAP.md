@@ -100,7 +100,7 @@ This section studies both kinds: what can be proved, what must be measured, and 
 ### Roadmap {#data-compression-roadmap}
 
 | Direction | Work | State |
-|---|---|---|
+| --- | --- | --- |
 | Study | Introduction to lossless and lossy compression | this page |
 | Scientific works | How to compare a learned image codec fairly | planned |
 | Scientific works | Limits of compact image descriptions | planned |
