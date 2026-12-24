@@ -68,8 +68,8 @@ This repository is the third hop of the knowledge-supply chain that carries one 
 
 | Linked repository | Role in the chain |
 | --- | --- |
-| [doclab-arcana](https://github.com/Arcanada-one/doclab-arcana) | Intake, classification, recognition, bundling and `book-package/2` export |
-| [doc-md-html](https://github.com/Arcanada-one/doc-md-html) | Format conversion for inputs Doclab does not read as they are |
+| doclab-arcana (private repository) | Intake, classification, recognition, bundling and `book-package/2` export |
+| doc-md-html (private repository) | Format conversion for inputs Doclab does not read as they are |
 
 This README does not claim that every stage is built or that KC-1 book packages become Knowledge Contract 2.0 revisions automatically. Built versus planned stages stay in the pipeline contract and in measured project receipts.
 
@@ -82,6 +82,12 @@ Constraints are explicit contract obligations, separate from output acceptance c
 The API and MCP surface provides machine access to the project. The [Publication Interfaces](appendices/api-integration/APPENDIX.md) distinguishes the documented read interfaces from the requirements for delivering a ready task-specific contract. Document edition, wire profile, service build and index snapshot have separate identities. The site is built from an exact source commit and shows when a search result belongs to a different indexed revision.
 
 The reading catalogue does not bypass the [corpus publication decisions and allowlist](corpus/README.md). New content, its admission decision and index promotion retain their separate checks. [Publishing instructions](PUBLISHING.md) describe the concrete release sequence and readback requirements.
+
+## About
+
+Knowledge Contract Arcana is a project of the Laboratory of Autonomous Systems and Technologies (LAST), Arcanada: <https://arcanada.ai/en/>. Contact: [mail@arcanada.ai](mailto:mail@arcanada.ai).
+
+Status: Building, as shown on the [project page](https://arcanada.ai/en/ecosystem/contract-place).
 
 ## Use, cite and contribute
 
