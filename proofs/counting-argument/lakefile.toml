@@ -1,0 +1,9 @@
+name = "counting"
+version = "0.1.0"
+defaultTargets = ["Counting", "Bytes"]
+
+[[lean_lib]]
+name = "Counting"
+
+[[lean_lib]]
+name = "Bytes"
