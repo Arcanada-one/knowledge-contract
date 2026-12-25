@@ -41,10 +41,15 @@ def render_prompt(brief: dict[str, Any]) -> str:
         "4. Every Blueprint MUST have \"steps\" with at least 2 steps, EACH with its own (object_id, page, quote) anchor,",
         "   in source order; if the source states order means nothing, set \"order_meaning\": \"unordered\" and include",
         "   \"source_order_note\" citing the source passage (page + quote). Otherwise emit a Skill or record it in \"omitted_items\".",
+        f"   Every Blueprint MUST also set \"steps_complete\" to one of: {', '.join(dc.STEPS_COMPLETE_VALUES)},",
+        "   and \"omitted_steps\" (array of strings naming each left-out step by its number or place when steps_complete=\"no\",",
+        "   or [] when steps_complete=\"yes\"). Never set steps_complete=\"yes\" if a numbered sibling of its steps appears",
+        "   in the same section or in a NEIGHBOUR block.",
         "5. Every item MUST include \"evidence\": a non-empty list of anchors, each with:",
-        "   - \"object_id\": exact object_id from the source objects below",
+        "   - \"object_id\": exact object_id from the Source objects below (NEVER from a NEIGHBOUR block)",
         "   - \"page\": exact page number (or locator) listed for that object_id",
         f"   - \"quote\": verbatim word-for-word excerpt from that object's text, at most {dc.MAX_QUOTE_WORDS} words",
+        "   Blocks marked NEIGHBOUR are read-only boundary context ONLY (DO NOT QUOTE and DO NOT cite neighbour object_ids).",
         "6. Omit any field not stated in the source text; list omitted field names in \"omitted_fields\".",
         "   Never fill missing fields from background knowledge.",
         "7. Return ONLY a JSON object with top-level key \"items\" (array of candidate items) and optional \"omitted_items\".",
@@ -58,11 +63,30 @@ def render_prompt(brief: dict[str, Any]) -> str:
         lines.append(f"Book scope / examples / terminology note (page {book_note.get('page', 'unknown')}):")
         lines.append(book_note["text"])
         lines.append("")
+    neighbour = brief.get("neighbour")
+    prev_n = neighbour.get("previous") if isinstance(neighbour, dict) else None
+    next_n = neighbour.get("next") if isinstance(neighbour, dict) else None
+    if isinstance(prev_n, dict) and isinstance(prev_n.get("excerpt"), str) and prev_n["excerpt"].strip():
+        pages_str = ", ".join(str(p) for p in prev_n.get("pages", []))
+        lines.append(
+            f"NEIGHBOUR PREVIOUS SECTION (read-only context — DO NOT QUOTE; "
+            f"section={prev_n.get('section_id', 'unknown')} | object_id={prev_n.get('object_id', 'unknown')} | pages=[{pages_str}]):"
+        )
+        lines.append(prev_n["excerpt"])
+        lines.append("")
     lines.append("Source objects:")
     for obj in brief.get("objects", []):
         pages_str = ", ".join(str(p) for p in obj.get("pages", []))
         lines.append(f"--- object_id={obj['object_id']} | kind={obj.get('object_kind', 'unknown')} | pages=[{pages_str}] ---")
         lines.append(str(obj.get("text", "")))
+    if isinstance(next_n, dict) and isinstance(next_n.get("excerpt"), str) and next_n["excerpt"].strip():
+        pages_str = ", ".join(str(p) for p in next_n.get("pages", []))
+        lines.append("")
+        lines.append(
+            f"NEIGHBOUR NEXT SECTION (read-only context — DO NOT QUOTE; "
+            f"section={next_n.get('section_id', 'unknown')} | object_id={next_n.get('object_id', 'unknown')} | pages=[{pages_str}]):"
+        )
+        lines.append(next_n["excerpt"])
     return "\n".join(lines) + "\n"
 
 
@@ -117,6 +141,32 @@ def build_extract_envelope(
                 raise dc.DistillError("DISTILL-EXTRACT-JSON", f"item[{idx}].omitted_fields must be a list of strings")
             omitted_total += len(omitted)
 
+    section_object_ids = [
+        o["object_id"]
+        for o in brief.get("objects", [])
+        if isinstance(o, dict) and isinstance(o.get("object_id"), str)
+    ]
+    section_oid_set = set(section_object_ids)
+    neighbour_oids: list[str] = []
+    neighbour_excerpts: list[str] = []
+    neighbour = brief.get("neighbour")
+    if isinstance(neighbour, dict):
+        for side_key in ("previous", "next"):
+            side = neighbour.get(side_key)
+            if not isinstance(side, dict):
+                continue
+            cand_oids: list[str] = []
+            if isinstance(side.get("object_ids"), list):
+                cand_oids.extend(x for x in side["object_ids"] if isinstance(x, str))
+            if isinstance(side.get("object_id"), str):
+                cand_oids.append(side["object_id"])
+            for oid in cand_oids:
+                if oid not in section_oid_set and oid not in neighbour_oids:
+                    neighbour_oids.append(oid)
+            ex = side.get("excerpt")
+            if isinstance(ex, str) and ex.strip():
+                neighbour_excerpts.append(ex)
+
     prompt_bytes = render_prompt(brief).encode("utf-8")
     return {
         "schema": dc.EXTRACT_SCHEMA,
@@ -128,6 +178,9 @@ def build_extract_envelope(
         "section_index": brief["section_index"],
         "section_id": brief["section_id"],
         "brief_sha256": dc.sha256_bytes(dc.canonical_json_bytes(brief)),
+        "section_object_ids": section_object_ids,
+        "neighbour_object_ids": neighbour_oids,
+        "neighbour_excerpts": neighbour_excerpts,
         "usage": {
             "input_bytes": len(prompt_bytes),
             "output_bytes": len(raw_response_bytes),

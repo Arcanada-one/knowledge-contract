@@ -22,7 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_book_package as cbp  # noqa: E402
 
-DISTILL_TOOL_VERSION = "0.2.0"
+DISTILL_TOOL_VERSION = "0.3.0"
 BRIEF_SCHEMA = "KCDistillBrief/v1"
 PREPARE_MANIFEST_SCHEMA = "KCDistillPrepareManifest/v1"
 EXTRACT_SCHEMA = "KCDistillExtract/v1"
@@ -50,6 +50,9 @@ NORMATIVE_RULE_FORCES = frozenset(("required", "recommended"))
 
 ORDER_MEANINGS = ("ordered", "unordered")
 ORDER_MEANING_SET = frozenset(ORDER_MEANINGS)
+
+STEPS_COMPLETE_VALUES = ("yes", "no", "unknown")
+STEPS_COMPLETE_SET = frozenset(STEPS_COMPLETE_VALUES)
 
 MAX_QUOTE_WORDS = 25
 REQUIRED_STATUS = "candidate"

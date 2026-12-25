@@ -143,6 +143,198 @@ def _collect_extract_files(extracts_path: Path) -> list[Path]:
 
 _SHOULD_RE = re.compile(r"\bshould\b", re.IGNORECASE)
 _EXAMPLE_WORD_RE = re.compile(r"\bexample\b", re.IGNORECASE)
+_DOTTED_ALPHA_STEP_RE = re.compile(r"(?<![A-Za-z0-9_.-])([A-Za-z]{1,6}(?:\.\d+)+\.)(\d+)(?!\.\d)\b")
+_DOTTED_NUM_STEP_RE = re.compile(r"(?<![A-Za-z0-9_.-])(\d+(?:\.\d+)+\.)(\d+)(?!\.\d)\b")
+_HYPHEN_STEP_RE = re.compile(r"(?<![A-Za-z0-9_.-])([A-Za-z]{1,6}(?:-\d+)+-)(\d+)(?!-\d)\b")
+_LABEL_STEP_RE = re.compile(r"\b(Step|Task|Stage|Phase)\s+(\d+)\b", re.IGNORECASE)
+_HEADING_LINE_RE = re.compile(r"^\s*#{1,6}\s+\S")
+
+
+def _extract_numbered_tokens(text: str) -> list[tuple[str, str, int, str]]:
+    """Return list of (family, normalized_prefix, number, raw_token) found in `text`."""
+    tokens: list[tuple[str, str, int, str]] = []
+    for fam, pat in (
+        ("dotted_alpha", _DOTTED_ALPHA_STEP_RE),
+        ("dotted_num", _DOTTED_NUM_STEP_RE),
+        ("hyphen", _HYPHEN_STEP_RE),
+    ):
+        for m in pat.finditer(text):
+            prefix = m.group(1).casefold()
+            num = int(m.group(2))
+            tokens.append((fam, prefix, num, m.group(0)))
+    for m in _LABEL_STEP_RE.finditer(text):
+        prefix = m.group(1).casefold() + " "
+        num = int(m.group(2))
+        tokens.append(("label", prefix, num, f"{m.group(1).title()} {num}"))
+    return tokens
+
+
+def _local_source_segment_for_quote(quote: str, src_text: str) -> str:
+    """Return the pipe-table cell or single line in `src_text` containing `quote`."""
+    norm_quote = dc.collapse_whitespace(quote)
+    if not norm_quote:
+        return ""
+    for line in src_text.splitlines():
+        if "|" in line and not dc._TABLE_SEP_RE.match(line):
+            for cell in dc._split_md_table_row(line):
+                if dc.quote_matches_verbatim(quote, cell):
+                    return cell
+        if dc.quote_matches_verbatim(quote, line):
+            return line
+    return ""
+
+
+def _find_missing_numbered_siblings(
+    steps: list[dict[str, Any]],
+    pkg: dc.LoadedPackage,
+    section_object_ids: tuple[str, ...] | None,
+    neighbour_object_ids: tuple[str, ...],
+    neighbour_excerpts: tuple[str, ...],
+) -> list[str]:
+    """Return sorted list of numbered sibling step IDs present in same or neighbouring section but missing from `steps`."""
+    family_nums: dict[tuple[str, str], set[int]] = {}
+    step_obj_indices: list[int] = []
+
+    for step in steps:
+        if not isinstance(step, dict):
+            continue
+        step_text = _primary_text(step, ("text", "action", "description", "summary"))
+        anchors = _extract_step_anchors(step) or []
+        found: list[tuple[str, str, int, str]] = []
+        if step_text:
+            found.extend(_extract_numbered_tokens(step_text))
+        for anc in anchors:
+            if not isinstance(anc, dict):
+                continue
+            q = anc.get("quote")
+            oid = anc.get("object_id")
+            if isinstance(oid, str) and oid in pkg.object_index_by_id:
+                step_obj_indices.append(pkg.object_index_by_id[oid])
+            if isinstance(q, str) and q.strip():
+                q_toks = _extract_numbered_tokens(q)
+                if q_toks:
+                    found.extend(q_toks)
+                elif isinstance(oid, str) and oid in pkg.objects_by_id:
+                    seg = _local_source_segment_for_quote(q, str(pkg.objects_by_id[oid].get("text", "")))
+                    if seg:
+                        found.extend(_extract_numbered_tokens(seg))
+        for fam, prefix, num, _ in found:
+            family_nums.setdefault((fam, prefix), set()).add(num)
+
+    # Require at least 2 distinct step numbers sharing the same family/prefix to avoid stray version/date false positives.
+    active_families = {k: v for k, v in family_nums.items() if len(v) >= 2}
+    if not active_families or not step_obj_indices:
+        return []
+
+    # Build ordered scan objects for same section + neighbouring sections
+    same_oids: list[str] = []
+    if section_object_ids:
+        same_oids = [oid for oid in section_object_ids if oid in pkg.objects_by_id]
+    else:
+        lo_i = min(step_obj_indices)
+        hi_i = max(step_obj_indices)
+        same_oids = [pkg.objects[i]["object_id"] for i in range(lo_i, hi_i + 1)]
+
+    same_oid_set = set(same_oids)
+    neigh_oids: list[str] = [oid for oid in neighbour_object_ids if oid in pkg.objects_by_id and oid not in same_oid_set]
+    if not neigh_oids and same_oids:
+        sec_indices = [pkg.object_index_by_id[oid] for oid in same_oids]
+        lo_sec, hi_sec = min(sec_indices), max(sec_indices)
+        if lo_sec > 0:
+            neigh_oids.append(pkg.objects[lo_sec - 1]["object_id"])
+        if hi_sec + 1 < len(pkg.objects):
+            neigh_oids.append(pkg.objects[hi_sec + 1]["object_id"])
+
+    missing: dict[tuple[str, int], str] = {}
+
+    # 1. Scoped hierarchical families (dotted_alpha, dotted_num, hyphen): unique to parent prefix across same + neighbour
+    scoped_texts: list[str] = [str(pkg.objects_by_id[oid].get("text", "")) for oid in same_oids]
+    scoped_texts.extend(str(pkg.objects_by_id[oid].get("text", "")) for oid in neigh_oids)
+    scoped_texts.extend(neighbour_excerpts)
+
+    for (fam, prefix), covered in active_families.items():
+        if fam == "label":
+            continue
+        for txt in scoped_texts:
+            for tfam, tpref, tnum, traw in _extract_numbered_tokens(txt):
+                if tfam == fam and tpref == prefix and tnum not in covered:
+                    missing.setdefault((tpref, tnum), traw)
+
+    # 2. Unscoped label families (Step 1 / Task 1 / ...): scan forward and backward without crossing heading/reset
+    label_families = {k: v for k, v in active_families.items() if k[0] == "label"}
+    if label_families:
+        sec_indices = sorted(pkg.object_index_by_id[oid] for oid in same_oids)
+        min_step_idx = min(step_obj_indices)
+        max_step_idx = max(step_obj_indices)
+
+        forward_same = [pkg.objects[i] for i in sec_indices if i >= min_step_idx]
+        backward_same = [pkg.objects[i] for i in reversed(sec_indices) if i < min_step_idx]
+
+        next_neigh_objs = [
+            pkg.objects_by_id[oid]
+            for oid in neigh_oids
+            if pkg.object_index_by_id[oid] > max_step_idx
+        ]
+        next_neigh_objs.sort(key=lambda o: pkg.object_index_by_id[o["object_id"]])
+
+        prev_neigh_objs = [
+            pkg.objects_by_id[oid]
+            for oid in neigh_oids
+            if pkg.object_index_by_id[oid] < min_step_idx
+        ]
+        prev_neigh_objs.sort(key=lambda o: pkg.object_index_by_id[o["object_id"]], reverse=True)
+
+        for (fam, prefix), covered in label_families.items():
+            # Forward scan through same section and contiguous next neighbour, line-by-line / token-by-token
+            stopped_forward = False
+            for is_neigh, obj_list in ((False, forward_same), (True, next_neigh_objs)):
+                if stopped_forward:
+                    break
+                for obj in obj_list:
+                    oidx = pkg.object_index_by_id[obj["object_id"]]
+                    past_steps = is_neigh or (oidx > max_step_idx)
+                    for line in str(obj.get("text", "")).splitlines():
+                        if past_steps and _HEADING_LINE_RE.match(line):
+                            stopped_forward = True
+                            break
+                        for tfam, tpref, tnum, traw in _extract_numbered_tokens(line):
+                            if tfam != "label" or tpref != prefix:
+                                continue
+                            if past_steps and tnum == 1:
+                                stopped_forward = True
+                                break
+                            if tnum not in covered:
+                                missing.setdefault((tpref, tnum), traw)
+                        if stopped_forward:
+                            break
+                    if stopped_forward:
+                        break
+
+            # Backward scan through earlier same-section objects and contiguous previous neighbour
+            if min(covered) > 1:
+                stopped_backward = False
+                for obj_list in (backward_same, prev_neigh_objs):
+                    if stopped_backward:
+                        break
+                    for obj in obj_list:
+                        for line in reversed(str(obj.get("text", "")).splitlines()):
+                            if _HEADING_LINE_RE.match(line):
+                                stopped_backward = True
+                                break
+                            for tfam, tpref, tnum, traw in reversed(_extract_numbered_tokens(line)):
+                                if tfam != "label" or tpref != prefix:
+                                    continue
+                                if tnum not in covered:
+                                    missing.setdefault((tpref, tnum), traw)
+                                if tnum == 1:
+                                    stopped_backward = True
+                                    break
+                            if stopped_backward:
+                                break
+                        if stopped_backward:
+                            break
+
+    return [missing[k] for k in sorted(missing)]
 
 
 def _primary_text(record: dict[str, Any], keys: tuple[str, ...]) -> str:
@@ -158,11 +350,19 @@ def _validate_evidence_anchor(
     ewhere: str,
     pkg: dc.LoadedPackage,
     effective_force: str | None,
+    section_object_ids: frozenset[str] | None = None,
+    neighbour_object_ids: frozenset[str] = frozenset(),
+    neighbour_excerpts: tuple[str, ...] = (),
 ) -> tuple[list[str], tuple[int, int] | None, str | None]:
     """Validate one (object_id, page, quote) anchor; return (problems, source_pos, example_place)."""
     problems: list[str] = []
     if not isinstance(ev, dict):
         return [f"DISTILL-STRUCT: {ewhere}: evidence entry must be a JSON object"], None, None
+
+    if ev.get("neighbour") is True or ev.get("role") == "neighbour":
+        problems.append(
+            f"DISTILL-NEIGHBOUR-QUOTE: {ewhere}: neighbour context entries are read-only and must not be quoted"
+        )
 
     ev_digest = ev.get("manifest_digest")
     if ev_digest is not None and ev_digest != pkg.manifest_digest:
@@ -173,6 +373,11 @@ def _validate_evidence_anchor(
     if not isinstance(oid, str) or oid not in pkg.objects_by_id:
         problems.append(f"DISTILL-OBJECT: {ewhere}: object_id {oid!r} not found in package objects.jsonl")
         return problems, None, None
+
+    if oid in neighbour_object_ids and (section_object_ids is None or oid not in section_object_ids):
+        problems.append(
+            f"DISTILL-NEIGHBOUR-QUOTE: {ewhere}: object_id {oid!r} comes from neighbour context and must not be quoted"
+        )
 
     src_obj = pkg.objects_by_id[oid]
     page = ev.get("page")
@@ -196,9 +401,14 @@ def _validate_evidence_anchor(
             )
         src_text = str(src_obj.get("text", ""))
         if not dc.quote_matches_verbatim(quote, src_text):
-            problems.append(
-                f"DISTILL-QUOTE-MISMATCH: {ewhere}: quote does not stand word-for-word in {oid!r}"
-            )
+            if any(dc.quote_matches_verbatim(quote, ex) for ex in neighbour_excerpts):
+                problems.append(
+                    f"DISTILL-NEIGHBOUR-QUOTE: {ewhere}: quote comes only from neighbour context and must not be quoted"
+                )
+            else:
+                problems.append(
+                    f"DISTILL-QUOTE-MISMATCH: {ewhere}: quote does not stand word-for-word in {oid!r}"
+                )
         else:
             offset = dc.quote_offset_in_text(quote, src_text)
             if offset is not None:
@@ -237,8 +447,39 @@ def _validate_blueprint(
     where: str,
     pkg: dc.LoadedPackage,
     item_force: str | None,
+    section_object_ids: tuple[str, ...] | None = None,
+    neighbour_object_ids: tuple[str, ...] = (),
+    neighbour_excerpts: tuple[str, ...] = (),
 ) -> list[str]:
     problems: list[str] = []
+
+    steps_complete = item.get("steps_complete")
+    if not isinstance(steps_complete, str) or steps_complete not in dc.STEPS_COMPLETE_SET:
+        problems.append(
+            f"DISTILL-BLUEPRINT-COMPLETE: {where}: Blueprint requires steps_complete in "
+            f"{list(dc.STEPS_COMPLETE_VALUES)}, got {steps_complete!r}"
+        )
+        steps_complete = None
+
+    omitted_steps = item.get("omitted_steps")
+    omitted_steps_valid = True
+    if omitted_steps is not None:
+        if not isinstance(omitted_steps, list) or not all(isinstance(s, str) and s.strip() for s in omitted_steps):
+            problems.append(
+                f"DISTILL-BLUEPRINT-COMPLETE: {where}: omitted_steps must be a list of non-empty strings"
+            )
+            omitted_steps_valid = False
+    if steps_complete == "no":
+        if not omitted_steps_valid or not isinstance(omitted_steps, list) or not omitted_steps:
+            problems.append(
+                f"DISTILL-BLUEPRINT-COMPLETE: {where}: steps_complete='no' requires non-empty omitted_steps "
+                "naming each left-out step by its number or place"
+            )
+    elif steps_complete == "yes":
+        if isinstance(omitted_steps, list) and omitted_steps:
+            problems.append(
+                f"DISTILL-BLUEPRINT-COMPLETE: {where}: steps_complete='yes' cannot list non-empty omitted_steps"
+            )
 
     order_meaning = item.get("order_meaning", "ordered")
     if order_meaning not in dc.ORDER_MEANING_SET:
@@ -334,9 +575,19 @@ def _validate_blueprint(
 
         first_pos: tuple[int, int] | None = None
         any_example_place = False
+        sec_oid_set = frozenset(section_object_ids) if section_object_ids is not None else None
+        neigh_oid_set = frozenset(neighbour_object_ids)
         for a_idx, anc in enumerate(anchors):
             awhere = f"{swhere}.evidence[{a_idx}]" if len(anchors) > 1 else f"{swhere}.evidence"
-            a_probs, pos, ex_place = _validate_evidence_anchor(anc, awhere, pkg, effective_step_force)
+            a_probs, pos, ex_place = _validate_evidence_anchor(
+                anc,
+                awhere,
+                pkg,
+                effective_step_force,
+                section_object_ids=sec_oid_set,
+                neighbour_object_ids=neigh_oid_set,
+                neighbour_excerpts=neighbour_excerpts,
+            )
             problems.extend(a_probs)
             if first_pos is None and pos is not None:
                 first_pos = pos
@@ -369,6 +620,20 @@ def _validate_blueprint(
                     )
                     break
 
+    if steps_complete == "yes":
+        missing_siblings = _find_missing_numbered_siblings(
+            steps=steps,
+            pkg=pkg,
+            section_object_ids=section_object_ids,
+            neighbour_object_ids=neighbour_object_ids,
+            neighbour_excerpts=neighbour_excerpts,
+        )
+        if missing_siblings:
+            problems.append(
+                f"DISTILL-BLUEPRINT-COMPLETE: {where}: Blueprint claims steps_complete='yes', "
+                f"but numbered sibling(s) {missing_siblings!r} exist in the same or neighbouring section"
+            )
+
     return problems
 
 
@@ -377,6 +642,9 @@ def _validate_item(
     where: str,
     pkg: dc.LoadedPackage,
     external_schema: ExternalSchemaBinder | None,
+    section_object_ids: tuple[str, ...] | None = None,
+    neighbour_object_ids: tuple[str, ...] = (),
+    neighbour_excerpts: tuple[str, ...] = (),
 ) -> list[str]:
     problems: list[str] = []
     if not isinstance(item, dict):
@@ -448,16 +716,36 @@ def _validate_item(
             problems.append(f"DISTILL-STRUCT: {where}: omitted_fields must be a list of non-empty strings")
 
     evidence = item.get("evidence")
+    sec_oid_set = frozenset(section_object_ids) if section_object_ids is not None else None
+    neigh_oid_set = frozenset(neighbour_object_ids)
     if not isinstance(evidence, list) or not evidence:
         problems.append(f"DISTILL-STRUCT: {where}: evidence must be a non-empty list")
     else:
         for e_idx, ev in enumerate(evidence):
             ewhere = f"{where}.evidence[{e_idx}]"
-            ev_probs, _, _ = _validate_evidence_anchor(ev, ewhere, pkg, source_force)
+            ev_probs, _, _ = _validate_evidence_anchor(
+                ev,
+                ewhere,
+                pkg,
+                source_force,
+                section_object_ids=sec_oid_set,
+                neighbour_object_ids=neigh_oid_set,
+                neighbour_excerpts=neighbour_excerpts,
+            )
             problems.extend(ev_probs)
 
     if atype == "Blueprint":
-        problems.extend(_validate_blueprint(item, where, pkg, source_force))
+        problems.extend(
+            _validate_blueprint(
+                item,
+                where,
+                pkg,
+                source_force,
+                section_object_ids=section_object_ids,
+                neighbour_object_ids=neighbour_object_ids,
+                neighbour_excerpts=neighbour_excerpts,
+            )
+        )
 
     if external_schema is not None:
         for err in external_schema.validate_item(item):
@@ -694,6 +982,25 @@ def check_distillation(
         elif isinstance(env.get("omitted_items_count"), int):
             omitted_items_count += env["omitted_items_count"]
 
+        raw_sec_oids = env.get("section_object_ids")
+        section_object_ids: tuple[str, ...] | None = (
+            tuple(x for x in raw_sec_oids if isinstance(x, str))
+            if isinstance(raw_sec_oids, list)
+            else None
+        )
+        raw_neigh_oids = env.get("neighbour_object_ids")
+        neighbour_object_ids: tuple[str, ...] = (
+            tuple(x for x in raw_neigh_oids if isinstance(x, str))
+            if isinstance(raw_neigh_oids, list)
+            else ()
+        )
+        raw_neigh_ex = env.get("neighbour_excerpts")
+        neighbour_excerpts: tuple[str, ...] = (
+            tuple(x for x in raw_neigh_ex if isinstance(x, str) and x.strip())
+            if isinstance(raw_neigh_ex, list)
+            else ()
+        )
+
         items = env.get("items")
         if not isinstance(items, list):
             problems.append(f"DISTILL-EXTRACT: {ef.name}: missing 'items' array")
@@ -702,7 +1009,15 @@ def check_distillation(
         for idx, item in enumerate(items):
             total_items_seen += 1
             where = f"{ef.name}:items[{idx}]"
-            item_problems = _validate_item(item, where, pkg, external_schema)
+            item_problems = _validate_item(
+                item,
+                where,
+                pkg,
+                external_schema,
+                section_object_ids=section_object_ids,
+                neighbour_object_ids=neighbour_object_ids,
+                neighbour_excerpts=neighbour_excerpts,
+            )
             problems.extend(item_problems)
             if item_problems:
                 items_refused_count += 1

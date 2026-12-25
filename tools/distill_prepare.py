@@ -251,6 +251,97 @@ def _brief_object_record(obj: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+DEFAULT_NEIGHBOUR_MAX_CHARS = 2000
+
+
+def _parse_pipe_tables(lines: list[str]) -> list[tuple[int, int, str, str, list[str]]]:
+    """Return contiguous pipe-table blocks as (start_idx, end_idx_inclusive, header, sep, data_rows)."""
+    blocks: list[tuple[int, int, str, str, list[str]]] = []
+    i = 0
+    n = len(lines)
+    while i < n - 1:
+        if "|" in lines[i] and dc._TABLE_SEP_RE.match(lines[i + 1]):
+            header = lines[i].strip()
+            sep = lines[i + 1].strip()
+            data_rows: list[str] = []
+            j = i + 2
+            while j < n and lines[j].strip() and "|" in lines[j]:
+                if not dc._TABLE_SEP_RE.match(lines[j]):
+                    data_rows.append(lines[j].strip())
+                j += 1
+            blocks.append((i, j - 1, header, sep, data_rows))
+            i = j
+        else:
+            i += 1
+    return blocks
+
+
+def _object_boundary_excerpt(obj: dict[str, Any], side: str) -> str:
+    text = str(obj.get("text", "")).strip()
+    if not text:
+        return ""
+    lines = text.splitlines()
+    non_empty_indices = [idx for idx, ln in enumerate(lines) if ln.strip()]
+    if not non_empty_indices:
+        return ""
+    tables = _parse_pipe_tables(lines)
+    if side == "next":
+        first_idx = non_empty_indices[0]
+        for start_i, end_i, header, sep, data_rows in tables:
+            if start_i <= first_idx <= end_i:
+                return f"{header}\n{sep}\n{data_rows[0]}" if data_rows else header
+        return lines[first_idx].strip()
+    last_idx = non_empty_indices[-1]
+    for start_i, end_i, header, sep, data_rows in tables:
+        if start_i <= last_idx <= end_i:
+            return f"{header}\n{sep}\n{data_rows[-1]}" if data_rows else header
+    return lines[last_idx].strip()
+
+
+def _build_neighbour_side(
+    sec_objs: list[dict[str, Any]],
+    sec_idx: int,
+    side: str,
+) -> dict[str, Any]:
+    """Build a read-only neighbour boundary record (last heading/row of previous or first of next)."""
+    if side == "previous":
+        primary = sec_objs[-1]
+        excerpt = _object_boundary_excerpt(primary, "previous")
+        used_objs = [primary]
+    else:
+        primary = sec_objs[0]
+        excerpt = _object_boundary_excerpt(primary, "next")
+        used_objs = [primary]
+        # If the next section opens with a bare heading line, also show the first row/line after it.
+        primary_lines = [ln.strip() for ln in str(primary.get("text", "")).splitlines() if ln.strip()]
+        if len(primary_lines) == 1 and primary_lines[0].startswith("#") and len(sec_objs) > 1:
+            follow_excerpt = _object_boundary_excerpt(sec_objs[1], "next")
+            if follow_excerpt:
+                excerpt = f"{excerpt}\n{follow_excerpt}"
+                used_objs.append(sec_objs[1])
+
+    if len(excerpt) > DEFAULT_NEIGHBOUR_MAX_CHARS:
+        excerpt = excerpt[:DEFAULT_NEIGHBOUR_MAX_CHARS]
+
+    int_pages: list[int] = []
+    str_locs: list[str] = []
+    for o in used_objs:
+        ip, sl = dc.object_anchor_pages(o)
+        int_pages.extend(ip)
+        str_locs.extend(sl)
+    pages: list[Any] = sorted(set(int_pages)) if int_pages else sorted(set(str_locs))
+
+    return {
+        "section_index": sec_idx,
+        "section_id": f"sec-{sec_idx:04d}",
+        "section_title": _section_title(sec_objs, sec_idx),
+        "object_id": primary["object_id"],
+        "object_ids": [o["object_id"] for o in used_objs],
+        "pages": pages,
+        "excerpt": excerpt,
+    }
+
+
 def _parse_section_filter(spec: str | None) -> set[int] | None:
     if not spec:
         return None
@@ -366,6 +457,16 @@ def prepare_package(
         brief_name = f"brief-{idx:04d}.json"
         brief_objs = [_brief_object_record(o) for o in sec_objs]
         char_count = sum(len(o["text"]) for o in brief_objs)
+        prev_neighbour = (
+            _build_neighbour_side(raw_sections[idx - 2], idx - 1, "previous")
+            if idx > 1
+            else None
+        )
+        next_neighbour = (
+            _build_neighbour_side(raw_sections[idx], idx + 1, "next")
+            if idx < len(raw_sections)
+            else None
+        )
         brief = {
             "schema": dc.BRIEF_SCHEMA,
             "package_id": pkg.manifest["package_id"],
@@ -383,13 +484,21 @@ def prepare_package(
             "max_objects": max_objects,
             "char_count": char_count,
             "object_count": len(brief_objs),
+            "neighbour": {
+                "role": "neighbour",
+                "quotable": False,
+                "previous": prev_neighbour,
+                "next": next_neighbour,
+            },
             "objects": brief_objs,
             "extraction_contract": {
                 "artifact_types": list(dc.ARTIFACT_TYPES),
                 "source_forces": list(dc.SOURCE_FORCES),
+                "steps_complete_values": list(dc.STEPS_COMPLETE_VALUES),
                 "required_status": dc.REQUIRED_STATUS,
                 "max_quote_words": dc.MAX_QUOTE_WORDS,
                 "evidence_fields": ["object_id", "page", "quote"],
+                "neighbour_rule": "neighbour context is read-only boundary context and MUST NOT be quoted or cited as evidence",
                 "normative_force_rules": {
                     "required_field": "source_force",
                     "disallowed_for_constraint_and_success_criterion": ["example", "description", "unknown"],
@@ -397,7 +506,11 @@ def prepare_package(
                     "example_skill_or_step_must_say": "example",
                     "example_place_cannot_claim": ["required", "recommended"],
                 },
-                "blueprint_steps_rule": "at least 2 steps, each with its own (object_id, page, quote) anchor, in source order unless order_meaning='unordered' with source_order_note",
+                "blueprint_steps_rule": (
+                    "at least 2 steps, each with its own (object_id, page, quote) anchor, in source order unless "
+                    "order_meaning='unordered' with source_order_note; every Blueprint MUST state "
+                    "steps_complete ('yes'|'no'|'unknown') and omitted_steps naming each left-out step by number or place"
+                ),
                 "omitted_fields_rule": "omit any field not supported by the source text and list its name in omitted_fields",
             },
         }

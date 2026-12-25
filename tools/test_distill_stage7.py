@@ -359,6 +359,8 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "name": "Lamp Swap Procedure",
             "status": "candidate",
             "source_force": "required",
+            "steps_complete": "yes",
+            "omitted_steps": [],
             "summary": "Isolate breaker, verify cold glass, replace cartridge, close latch, and log test flash.",
             "omitted_fields": ["rollback_branch"],
             "steps": [
@@ -932,14 +934,35 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
         self.pkg_dir, self.manifest_digest = build_synthetic_normative_package(self.tmp / "pkg")
         self.prep_dir = self.tmp / "prep"
         self.prep_manifest = dprep.prepare_package(self.pkg_dir, self.prep_dir)
-        self.brief1 = json.loads((self.prep_dir / "brief-0001.json").read_text(encoding="utf-8"))
+        self.briefs = [
+            json.loads((self.prep_dir / entry["file"]).read_text(encoding="utf-8"))
+            for entry in self.prep_manifest["briefs"]
+        ]
+        self.brief1 = self.briefs[0]
+
+    def _brief_for_items(self, items: list[dict]) -> dict:
+        wanted: set[str] = set()
+        for item in items:
+            for ev in item.get("evidence", []):
+                if isinstance(ev, dict) and isinstance(ev.get("object_id"), str):
+                    wanted.add(ev["object_id"])
+            for st in item.get("steps", []):
+                if isinstance(st, dict) and isinstance(st.get("evidence"), dict):
+                    oid = st["evidence"].get("object_id")
+                    if isinstance(oid, str):
+                        wanted.add(oid)
+        for brief in self.briefs:
+            oids = {o["object_id"] for o in brief["objects"]}
+            if wanted and wanted <= oids:
+                return brief
+        return self.brief1
 
     def _run_check(self, items: list[dict], tag: str) -> tuple[int, dict, Path]:
         ext_dir = self.tmp / f"ext-{tag}"
         ext_dir.mkdir(parents=True, exist_ok=True)
         raw_resp = json.dumps({"items": items}, sort_keys=True).encode("utf-8")
         env = dext.build_extract_envelope(
-            brief=self.brief1,
+            brief=self._brief_for_items(items),
             raw_response_bytes=raw_resp,
             model_id="synthetic-helper",
         )
@@ -1071,6 +1094,8 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
             "name": "Example Watch Maintenance",
             "status": "candidate",
             "source_force": "example",
+            "steps_complete": "yes",
+            "omitted_steps": [],
             "summary": "Example watch maintenance sequence.",
             "steps": [
                 {
@@ -1217,6 +1242,8 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
             "name": "Cabinet Shutdown Sequence",
             "status": "candidate",
             "source_force": "required",
+            "steps_complete": "yes",
+            "omitted_steps": [],
             "summary": "Cut auxiliary power and bleed the ballast valve.",
             "evidence": [step1["evidence"]],
         }
@@ -1350,6 +1377,8 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
             "name": "Unordered Shutdown",
             "status": "candidate",
             "source_force": "required",
+            "steps_complete": "yes",
+            "omitted_steps": [],
             "summary": "Shutdown steps whose order is stated as non-binding.",
             "order_meaning": "unordered",
             "source_order_note": {
@@ -1387,7 +1416,7 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
         ext_dir = self.tmp / "ext-red-bp"
         ext_dir.mkdir(parents=True, exist_ok=True)
         env = dext.build_extract_envelope(
-            brief=self.brief1,
+            brief=self._brief_for_items([item]),
             raw_response_bytes=json.dumps({"items": [item]}, sort_keys=True).encode("utf-8"),
         )
         (ext_dir / "extract-0001.json").write_bytes(dc.canonical_json_bytes(env))
@@ -1397,9 +1426,738 @@ class DistillStage7NormativeForceTests(unittest.TestCase):
         cand = json.loads((out_dir / "candidates.jsonl").read_text(encoding="utf-8").splitlines()[0])
         self.assertNotIn("quote", cand["source_order_note"])
         self.assertRegex(cand["source_order_note"]["quote_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(cand["steps_complete"], "yes")
         for st in cand["steps"]:
             self.assertNotIn("quote", st["evidence"])
             self.assertRegex(st["evidence"]["quote_sha256"], r"^[0-9a-f]{64}$")
+
+
+def build_synthetic_cross_section_package(root: Path) -> tuple[Path, str]:
+    """Write a valid synthetic `book-package/2` with cross-page continuation tables and numbered steps."""
+    root.mkdir(parents=True, exist_ok=True)
+    doc_md = (
+        '<a id="p0001"></a>\n\n'
+        "# Synthetic Harbor Signal Procedures Manual\n\n"
+        "## Scope and Conventions\n\n"
+        "Examples are not mandatory for compliance. Row arrangement inside harbor tables carries no prescribed execution order.\n\n"
+        '<a id="p0002"></a>\n\n'
+        "## Table 1 Part A\n\n"
+        "Fog horn practice FH.1 begins on page 2 and continues on page 3.\n\n"
+        '<a id="p0003"></a>\n\n'
+        "## Table 1 Part B\n\n"
+        "FH.1 concludes here; lantern practice LT.2 and buoy practice BR.3 follow.\n\n"
+        '<a id="p0004"></a>\n\n'
+        "## Chapter 3 Calibration Walk\n\n"
+        "Step 1 through Step 3 govern seasonal compass calibration.\n"
+    )
+    doc_bytes = doc_md.encode("utf-8")
+    readable_bytes = doc_bytes
+
+    tbl_page2 = (
+        "| Practice | Task | Notes |\n"
+        "|---|---|---|\n"
+        "| Maintain Fog Horn (FH.1) | FH.1.1: Inspect the horn compressor intake filter before fog watch. | Daily check. |\n"
+        "| | FH.1.2: Verify air receiver pressure gauge reads nominal bar. | Record reading. |\n"
+    )
+    tbl_page3 = (
+        "| Practice | Task | Notes |\n"
+        "|---|---|---|\n"
+        "| | FH.1.3: Confirm watch officer signs off compressor readiness log. | Continuation row. |\n"
+        "| Maintain Lantern (LT.2) | LT.2.1: Test primary filament continuity with multimeter. | Pre-dusk check. |\n"
+        "| | LT.2.2: Inspect prism locking ring for salt corrosion. | Visual check. |\n"
+        "| | | LT.2.3: Log spare bulb inventory count in harbor ledger. |\n"
+        "| Maintain Buoy (BR.3) | BR.3.1: Check mooring shackle pin retention. | Monthly check. |\n"
+        "| | BR.3.2: Confirm solar regulator charge indicator is green. | Monthly check. |\n"
+    )
+    objects = [
+        _obj(
+            "obj.cross.tbl1",
+            "table",
+            2,
+            tbl_page2,
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.cross.tbl2",
+            "table",
+            3,
+            tbl_page3,
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.cross.ch3.head",
+            "other_structure",
+            4,
+            "# Chapter 3 Calibration Walk",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.cross.ch3.s1",
+            "procedure",
+            4,
+            "Step 1: Align the pelorus sight with the eastern range mark.",
+            "procedure",
+        ),
+        _obj(
+            "obj.cross.ch3.s2",
+            "procedure",
+            4,
+            "Step 2: Record magnetic bearing error across four cardinal headings.",
+            "procedure",
+        ),
+        _obj(
+            "obj.cross.ch3.s3",
+            "procedure",
+            4,
+            "Step 3: Post the updated deviation card inside the wheelhouse.",
+            "procedure",
+        ),
+    ]
+
+    jl = lambda rows: ("\n".join(json.dumps(r, sort_keys=True, separators=(",", ":")) for r in rows) + "\n").encode("utf-8")  # noqa: E731
+    objects_bytes = jl(objects)
+    relations_bytes = b""
+    edits_bytes = b""
+    quality = {
+        "schema": "KCBookQuality/v2",
+        "package_id": PKG_ID,
+        "extraction": {
+            "status": "pass",
+            "units_expected": 4,
+            "units_seen": 4,
+            "checks": [{"check_id": "chk.pages", "result": "pass", "method": "synthetic page count check"}],
+            "cer": {"metric_status": "not_measured", "value": None},
+        },
+        "semantics": {
+            "status": "reviewed",
+            "objects_count": len(objects),
+            "relations_count": 0,
+            "review": {
+                "review_id": "review.synthetic.harbor",
+                "reviewer_type": "blind_agent",
+                "reviewer_id": "synthetic.reviewer",
+                "producer_id": "synthetic.producer",
+                "independence_basis": "synthetic identity separation for unit tests",
+                "reviewed_at": "2026-12-01T00:00:00Z",
+                "sample_size": len(objects),
+                "result": "supported",
+                "object_ids": [o["object_id"] for o in objects],
+                "relation_ids": [],
+                "objects_sha256": _sha(objects_bytes),
+                "relations_sha256": _sha(relations_bytes),
+                "readable_sha256": _sha(readable_bytes),
+            },
+        },
+        "kc2_admission": "not_measured",
+    }
+    quality_bytes = json.dumps(quality, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+    manifest = {
+        "schema": "KCBookPackageManifest/v2",
+        "validation_profile": "book-package/2",
+        "package_id": PKG_ID,
+        "release_id": "r1",
+        "created_at": "2026-12-01T00:00:00Z",
+        "work": {"work_id": WORK_ID, "title": "Synthetic Harbor Signal Procedures Manual"},
+        "edition": {"edition_id": EDN_ID, "language": "en", "kind": "original"},
+        "representation": {
+            "representation_id": REP_ID,
+            "format": "pdf",
+            "source_sha256": SRC_SHA,
+            "size_bytes": len(SRC_BYTES),
+            "integrity": "verified",
+            "completeness": "full",
+            "integrity_check": {
+                "method": "synthetic digest check",
+                "observer": "synthetic.observer",
+                "checked_at": "2026-12-01T00:00:00Z",
+                "expected_sha256": SRC_SHA,
+                "observed_sha256": SRC_SHA,
+            },
+        },
+        "related_works": [],
+        "rights": {
+            "license_class": "author_open",
+            "holder": "Knowledge Contract Arcana contributors",
+            "license": "CC-BY-4.0",
+            "publishable_layers": ["document_md", "readable_md", "knowledge", "quality"],
+        },
+        "components": {
+            "document_md": {
+                "path": "document.md",
+                "sha256": _sha(doc_bytes),
+                "input_sha256": SRC_SHA,
+                "tool": "synthetic-ocr",
+                "tool_version": "0.0.0",
+                "contains_generated_text": False,
+            },
+            "readable_md": {
+                "path": "readable.md",
+                "sha256": _sha(readable_bytes),
+                "contains_generated_text": False,
+            },
+            "edits": {"path": "edits.jsonl", "sha256": _sha(edits_bytes), "count": 0},
+            "objects": {"path": "objects.jsonl", "sha256": _sha(objects_bytes), "count": len(objects)},
+            "relations": {"path": "relations.jsonl", "sha256": _sha(relations_bytes), "count": 0},
+            "quality": {"path": "quality.json", "sha256": _sha(quality_bytes)},
+        },
+        "tooling": [{"tool": "synthetic-ocr", "tool_version": "0.0.0"}],
+        "package_status": "knowledge_ready",
+        "kc2_admission": "not_measured",
+    }
+    manifest_bytes = json.dumps(manifest, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+    for name, data in {
+        "document.md": doc_bytes,
+        "readable.md": readable_bytes,
+        "edits.jsonl": edits_bytes,
+        "objects.jsonl": objects_bytes,
+        "relations.jsonl": relations_bytes,
+        "quality.json": quality_bytes,
+        "manifest.json": manifest_bytes,
+    }.items():
+        (root / name).write_bytes(data)
+    return root, _sha(manifest_bytes)
+
+
+class DistillStage7CrossSectionBlueprintTests(unittest.TestCase):
+    """Tests for neighbour context in briefs, neighbour non-quotability, and Blueprint steps_complete."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="distill-s7c-test-"))
+        self.pkg_dir, self.manifest_digest = build_synthetic_cross_section_package(self.tmp / "pkg")
+        # max_objects=1 forces tbl1 into sec-0001, tbl2 into sec-0002; use max_chars=700 to keep ch3 together or split cleanly
+        self.prep_dir = self.tmp / "prep"
+        self.prep_manifest = dprep.prepare_package(self.pkg_dir, self.prep_dir, max_chars=700, max_objects=4)
+        self.brief1 = json.loads((self.prep_dir / "brief-0001.json").read_text(encoding="utf-8"))
+        self.brief2 = json.loads((self.prep_dir / "brief-0002.json").read_text(encoding="utf-8"))
+        self.brief3 = json.loads((self.prep_dir / "brief-0003.json").read_text(encoding="utf-8"))
+
+    def _run_check_for_brief(self, brief: dict, items: list[dict], tag: str) -> tuple[int, dict, Path]:
+        ext_dir = self.tmp / f"ext-{tag}"
+        ext_dir.mkdir(parents=True, exist_ok=True)
+        raw_resp = json.dumps({"items": items}, sort_keys=True).encode("utf-8")
+        env = dext.build_extract_envelope(
+            brief=brief,
+            raw_response_bytes=raw_resp,
+            model_id="synthetic-helper",
+        )
+        (ext_dir / "extract-0001.json").write_bytes(dc.canonical_json_bytes(env))
+        out_dir = self.tmp / f"chk-{tag}"
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, out_dir)
+        return rc, rep, out_dir
+
+    def test_synthetic_cross_section_fixture_is_valid_book_package_v2(self) -> None:
+        self.assertEqual(cbp.check_package(self.pkg_dir), [])
+        self.assertEqual(self.prep_manifest["total_sections"], 3)
+
+    def test_prepare_emits_neighbour_context_and_prompt_marks_not_to_be_quoted(self) -> None:
+        # Section 1 has no previous neighbour, next neighbour exposes FH.1.3 from tbl2
+        n1 = self.brief1.get("neighbour")
+        self.assertIsInstance(n1, dict)
+        self.assertEqual(n1["role"], "neighbour")
+        self.assertIs(n1["quotable"], False)
+        self.assertIsNone(n1["previous"])
+        self.assertIsInstance(n1["next"], dict)
+        self.assertEqual(n1["next"]["object_id"], "obj.cross.tbl2")
+        self.assertIn("FH.1.3", n1["next"]["excerpt"])
+
+        # Section 2 has previous (FH.1.2 from tbl1) and next (Chapter 3 heading/Step 1)
+        n2 = self.brief2.get("neighbour")
+        self.assertIsInstance(n2, dict)
+        self.assertIs(n2["quotable"], False)
+        self.assertEqual(n2["previous"]["object_id"], "obj.cross.tbl1")
+        self.assertIn("FH.1.2", n2["previous"]["excerpt"])
+        self.assertIn("Chapter 3 Calibration Walk", n2["next"]["excerpt"])
+
+        # Section 3 has previous (BR.3.2 from tbl2) and no next
+        n3 = self.brief3.get("neighbour")
+        self.assertIsInstance(n3, dict)
+        self.assertEqual(n3["previous"]["object_id"], "obj.cross.tbl2")
+        self.assertIn("BR.3.2", n3["previous"]["excerpt"])
+        self.assertIsNone(n3["next"])
+
+        # Rendered prompt explicitly marks neighbour as read-only / do not quote and mentions steps_complete
+        prompt1 = dext.render_prompt(self.brief1)
+        self.assertIn("NEIGHBOUR", prompt1)
+        self.assertIn("DO NOT QUOTE", prompt1)
+        self.assertIn("FH.1.3", prompt1)
+        self.assertIn("steps_complete", prompt1)
+        self.assertIn("omitted_steps", prompt1)
+
+        # Byte-identical across two prepare runs
+        prep2 = self.tmp / "prep2"
+        dprep.prepare_package(self.pkg_dir, prep2, max_chars=700, max_objects=4)
+        self.assertEqual(_snapshot_dir(self.prep_dir), _snapshot_dir(prep2))
+
+    def test_checker_refuses_quotes_from_neighbour_object_or_excerpt(self) -> None:
+        # 1. Citing neighbour object_id directly from brief1 (obj.cross.tbl2 is neighbour.next)
+        bad_neighbour_oid = {
+            "artifact_type": "Skill",
+            "name": "Confirm Compressor Readiness Signoff",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Confirm watch officer signs off compressor readiness log.",
+            "evidence": [
+                {
+                    "object_id": "obj.cross.tbl2",
+                    "page": 3,
+                    "quote": "Confirm watch officer signs off compressor readiness log.",
+                }
+            ],
+        }
+        rc1, rep1, _ = self._run_check_for_brief(self.brief1, [bad_neighbour_oid], "neigh-oid-next")
+        self.assertEqual(rc1, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-NEIGHBOUR-QUOTE:") for p in rep1["problems"]),
+            rep1["problems"],
+        )
+
+        # 2. Citing previous neighbour object_id from brief2 (obj.cross.tbl1 is neighbour.previous)
+        bad_prev_oid = {
+            "artifact_type": "Skill",
+            "name": "Verify Air Receiver Pressure",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Verify air receiver pressure gauge reads nominal bar.",
+            "evidence": [
+                {
+                    "object_id": "obj.cross.tbl1",
+                    "page": 2,
+                    "quote": "Verify air receiver pressure gauge reads nominal bar.",
+                }
+            ],
+        }
+        rc2, rep2, _ = self._run_check_for_brief(self.brief2, [bad_prev_oid], "neigh-oid-prev")
+        self.assertEqual(rc2, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-NEIGHBOUR-QUOTE:") for p in rep2["problems"]),
+            rep2["problems"],
+        )
+
+        # 3. Citing section object_id (obj.cross.tbl1) with a quote copied from neighbour excerpt
+        bad_copied_quote = {
+            "artifact_type": "Skill",
+            "name": "Confirm Compressor Readiness Signoff",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Confirm watch officer signs off compressor readiness log.",
+            "evidence": [
+                {
+                    "object_id": "obj.cross.tbl1",
+                    "page": 2,
+                    "quote": "Confirm watch officer signs off compressor readiness log.",
+                }
+            ],
+        }
+        rc3, rep3, _ = self._run_check_for_brief(self.brief1, [bad_copied_quote], "neigh-copied-quote")
+        self.assertEqual(rc3, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-NEIGHBOUR-QUOTE:") for p in rep3["problems"]),
+            rep3["problems"],
+        )
+
+    def _fh1_partial_blueprint(self, **extra) -> dict:
+        item = {
+            "artifact_type": "Blueprint",
+            "name": "Maintain Fog Horn (FH.1)",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Fog horn maintenance tasks FH.1.1 and FH.1.2 (continues on next page).",
+            "steps": [
+                {
+                    "step_id": "fh-1-1",
+                    "text": "FH.1.1: Inspect the horn compressor intake filter before fog watch.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl1",
+                        "page": 2,
+                        "quote": "FH.1.1: Inspect the horn compressor intake filter before fog watch.",
+                    },
+                },
+                {
+                    "step_id": "fh-1-2",
+                    "text": "FH.1.2: Verify air receiver pressure gauge reads nominal bar.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl1",
+                        "page": 2,
+                        "quote": "FH.1.2: Verify air receiver pressure gauge reads nominal bar.",
+                    },
+                },
+            ],
+            "evidence": [
+                {
+                    "object_id": "obj.cross.tbl1",
+                    "page": 2,
+                    "quote": "Maintain Fog Horn (FH.1)",
+                }
+            ],
+        }
+        item.update(extra)
+        return item
+
+    def test_blueprint_requires_steps_complete_and_omitted_steps_consistency(self) -> None:
+        # Missing steps_complete -> refused
+        rc0, rep0, _ = self._run_check_for_brief(self.brief1, [self._fh1_partial_blueprint()], "bp-no-sc")
+        self.assertEqual(rc0, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-BLUEPRINT-COMPLETE:") for p in rep0["problems"]),
+            rep0["problems"],
+        )
+
+        # Invalid steps_complete -> refused
+        rc_inv, rep_inv, _ = self._run_check_for_brief(
+            self.brief1, [self._fh1_partial_blueprint(steps_complete="partial")], "bp-inv-sc"
+        )
+        self.assertEqual(rc_inv, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-BLUEPRINT-COMPLETE:") for p in rep_inv["problems"]),
+            rep_inv["problems"],
+        )
+
+        # steps_complete="no" without omitted_steps -> refused
+        rc_no_omit, rep_no_omit, _ = self._run_check_for_brief(
+            self.brief1, [self._fh1_partial_blueprint(steps_complete="no", omitted_steps=[])], "bp-no-omit"
+        )
+        self.assertEqual(rc_no_omit, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-BLUEPRINT-COMPLETE:") for p in rep_no_omit["problems"]),
+            rep_no_omit["problems"],
+        )
+
+        # steps_complete="yes" with non-empty omitted_steps -> refused
+        br3_bad = {
+            "artifact_type": "Blueprint",
+            "name": "Maintain Buoy (BR.3)",
+            "status": "candidate",
+            "source_force": "recommended",
+            "steps_complete": "yes",
+            "omitted_steps": ["BR.3.9"],
+            "summary": "Buoy maintenance tasks BR.3.1 and BR.3.2.",
+            "steps": [
+                {
+                    "step_id": "br-3-1",
+                    "text": "BR.3.1: Check mooring shackle pin retention.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "BR.3.1: Check mooring shackle pin retention.",
+                    },
+                },
+                {
+                    "step_id": "br-3-2",
+                    "text": "BR.3.2: Confirm solar regulator charge indicator is green.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "BR.3.2: Confirm solar regulator charge indicator is green.",
+                    },
+                },
+            ],
+            "evidence": [{"object_id": "obj.cross.tbl2", "page": 3, "quote": "Maintain Buoy (BR.3)"}],
+        }
+        rc_contra, rep_contra, _ = self._run_check_for_brief(self.brief2, [br3_bad], "bp-yes-with-omit")
+        self.assertEqual(rc_contra, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-BLUEPRINT-COMPLETE:") for p in rep_contra["problems"]),
+            rep_contra["problems"],
+        )
+
+    def test_blueprint_refuses_steps_complete_yes_when_numbered_sibling_in_neighbour_section(self) -> None:
+        # FH.1.1 and FH.1.2 in brief1, FH.1.3 stands in neighbour.next (obj.cross.tbl2)
+        rc_yes, rep_yes, _ = self._run_check_for_brief(
+            self.brief1, [self._fh1_partial_blueprint(steps_complete="yes", omitted_steps=[])], "bp-neigh-yes"
+        )
+        self.assertEqual(rc_yes, 1)
+        self.assertTrue(
+            any("DISTILL-BLUEPRINT-COMPLETE:" in p and "FH.1.3" in p for p in rep_yes["problems"]),
+            rep_yes["problems"],
+        )
+
+        # Declared steps_complete="no" with omitted_steps=["FH.1.3"] -> PASS
+        rc_no, rep_no, _ = self._run_check_for_brief(
+            self.brief1,
+            [self._fh1_partial_blueprint(steps_complete="no", omitted_steps=["FH.1.3"])],
+            "bp-neigh-no-ok",
+        )
+        self.assertEqual(rc_no, 0, rep_no["problems"])
+
+        # Declared steps_complete="unknown" -> PASS
+        rc_unk, rep_unk, _ = self._run_check_for_brief(
+            self.brief1,
+            [self._fh1_partial_blueprint(steps_complete="unknown", omitted_steps=[])],
+            "bp-neigh-unk-ok",
+        )
+        self.assertEqual(rc_unk, 0, rep_unk["problems"])
+
+    def test_blueprint_refuses_steps_complete_yes_when_numbered_sibling_in_same_section(self) -> None:
+        # LT.2.1 and LT.2.2 in Task column, LT.2.3 shifted into Notes column of the SAME table obj.cross.tbl2
+        lt2_bp = {
+            "artifact_type": "Blueprint",
+            "name": "Maintain Lantern (LT.2)",
+            "status": "candidate",
+            "source_force": "recommended",
+            "steps_complete": "yes",
+            "omitted_steps": [],
+            "summary": "Lantern maintenance tasks LT.2.1 and LT.2.2.",
+            "steps": [
+                {
+                    "step_id": "lt-2-1",
+                    "text": "Test primary filament continuity with multimeter.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "Test primary filament continuity with multimeter.",
+                    },
+                },
+                {
+                    "step_id": "lt-2-2",
+                    "text": "Inspect prism locking ring for salt corrosion.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "Inspect prism locking ring for salt corrosion.",
+                    },
+                },
+            ],
+            "evidence": [{"object_id": "obj.cross.tbl2", "page": 3, "quote": "Maintain Lantern (LT.2)"}],
+        }
+        rc_same, rep_same, _ = self._run_check_for_brief(self.brief2, [lt2_bp], "bp-same-yes")
+        self.assertEqual(rc_same, 1)
+        self.assertTrue(
+            any("DISTILL-BLUEPRINT-COMPLETE:" in p and "LT.2.3" in p for p in rep_same["problems"]),
+            rep_same["problems"],
+        )
+
+        # Declared steps_complete="no" with omitted_steps=["LT.2.3"] -> PASS
+        lt2_ok = dict(lt2_bp, steps_complete="no", omitted_steps=["LT.2.3"])
+        rc_same_ok, rep_same_ok, _ = self._run_check_for_brief(self.brief2, [lt2_ok], "bp-same-no-ok")
+        self.assertEqual(rc_same_ok, 0, rep_same_ok["problems"])
+
+        # Control: BR.3 has ONLY BR.3.1 and BR.3.2 (no BR.3.3) -> steps_complete="yes" PASSES
+        br3_ok = {
+            "artifact_type": "Blueprint",
+            "name": "Maintain Buoy (BR.3)",
+            "status": "candidate",
+            "source_force": "recommended",
+            "steps_complete": "yes",
+            "omitted_steps": [],
+            "summary": "Buoy maintenance tasks BR.3.1 and BR.3.2.",
+            "steps": [
+                {
+                    "step_id": "br-3-1",
+                    "text": "BR.3.1: Check mooring shackle pin retention.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "BR.3.1: Check mooring shackle pin retention.",
+                    },
+                },
+                {
+                    "step_id": "br-3-2",
+                    "text": "BR.3.2: Confirm solar regulator charge indicator is green.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "BR.3.2: Confirm solar regulator charge indicator is green.",
+                    },
+                },
+            ],
+            "evidence": [{"object_id": "obj.cross.tbl2", "page": 3, "quote": "Maintain Buoy (BR.3)"}],
+        }
+        rc_br3, rep_br3, _ = self._run_check_for_brief(self.brief2, [br3_ok], "bp-br3-ok")
+        self.assertEqual(rc_br3, 0, rep_br3["problems"])
+
+    def test_blueprint_refuses_missing_labeled_step_in_same_section(self) -> None:
+        # Chapter 3 has Step 1, Step 2, Step 3; Blueprint covering only Step 1 & Step 2 cannot claim steps_complete="yes"
+        ch3_partial = {
+            "artifact_type": "Blueprint",
+            "name": "Calibration Walk",
+            "status": "candidate",
+            "source_force": "required",
+            "steps_complete": "yes",
+            "omitted_steps": [],
+            "summary": "Align pelorus sight and record magnetic bearing error.",
+            "steps": [
+                {
+                    "step_id": "s1",
+                    "text": "Step 1: Align the pelorus sight with the eastern range mark.",
+                    "evidence": {
+                        "object_id": "obj.cross.ch3.s1",
+                        "page": 4,
+                        "quote": "Step 1: Align the pelorus sight with the eastern range mark.",
+                    },
+                },
+                {
+                    "step_id": "s2",
+                    "text": "Step 2: Record magnetic bearing error across four cardinal headings.",
+                    "evidence": {
+                        "object_id": "obj.cross.ch3.s2",
+                        "page": 4,
+                        "quote": "Step 2: Record magnetic bearing error across four cardinal headings.",
+                    },
+                },
+            ],
+            "evidence": [
+                {
+                    "object_id": "obj.cross.ch3.s1",
+                    "page": 4,
+                    "quote": "Step 1: Align the pelorus sight with the eastern range mark.",
+                }
+            ],
+        }
+        rc_s, rep_s, _ = self._run_check_for_brief(self.brief3, [ch3_partial], "bp-step3-missing")
+        self.assertEqual(rc_s, 1)
+        self.assertTrue(
+            any("DISTILL-BLUEPRINT-COMPLETE:" in p and "Step 3" in p for p in rep_s["problems"]),
+            rep_s["problems"],
+        )
+
+        # Including Step 3 -> PASS
+        ch3_full = json.loads(json.dumps(ch3_partial))
+        ch3_full["steps"].append(
+            {
+                "step_id": "s3",
+                "text": "Step 3: Post the updated deviation card inside the wheelhouse.",
+                "evidence": {
+                    "object_id": "obj.cross.ch3.s3",
+                    "page": 4,
+                    "quote": "Step 3: Post the updated deviation card inside the wheelhouse.",
+                },
+            }
+        )
+        rc_full, rep_full, _ = self._run_check_for_brief(self.brief3, [ch3_full], "bp-step3-full")
+        self.assertEqual(rc_full, 0, rep_full["problems"])
+
+        # Backward scan: Blueprint covering Step 2 & Step 3 while omitting Step 1 -> refused
+        ch3_missing_s1 = {
+            "artifact_type": "Blueprint",
+            "name": "Calibration Walk Tail",
+            "status": "candidate",
+            "source_force": "required",
+            "steps_complete": "yes",
+            "omitted_steps": [],
+            "summary": "Record bearing error and post updated deviation card.",
+            "steps": [
+                ch3_full["steps"][1],
+                ch3_full["steps"][2],
+            ],
+            "evidence": [ch3_full["steps"][1]["evidence"]],
+        }
+        rc_back, rep_back, _ = self._run_check_for_brief(self.brief3, [ch3_missing_s1], "bp-step1-missing")
+        self.assertEqual(rc_back, 1)
+        self.assertTrue(
+            any("DISTILL-BLUEPRINT-COMPLETE:" in p and "Step 1" in p for p in rep_back["problems"]),
+            rep_back["problems"],
+        )
+
+    def test_step_text_prefix_does_not_mask_source_table_sibling(self) -> None:
+        # Model writes "Step 1:" / "Step 2:" in step text while quoting LT.2.1 / LT.2.2 descriptions without IDs
+        lt2_masked = {
+            "artifact_type": "Blueprint",
+            "name": "Maintain Lantern (LT.2)",
+            "status": "candidate",
+            "source_force": "recommended",
+            "steps_complete": "yes",
+            "omitted_steps": [],
+            "summary": "Lantern maintenance tasks.",
+            "steps": [
+                {
+                    "step_id": "s1",
+                    "text": "Step 1: Test primary filament continuity with multimeter.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "Test primary filament continuity with multimeter.",
+                    },
+                },
+                {
+                    "step_id": "s2",
+                    "text": "Step 2: Inspect prism locking ring for salt corrosion.",
+                    "evidence": {
+                        "object_id": "obj.cross.tbl2",
+                        "page": 3,
+                        "quote": "Inspect prism locking ring for salt corrosion.",
+                    },
+                },
+            ],
+            "evidence": [{"object_id": "obj.cross.tbl2", "page": 3, "quote": "Maintain Lantern (LT.2)"}],
+        }
+        rc, rep, _ = self._run_check_for_brief(self.brief2, [lt2_masked], "bp-masked-lt2")
+        self.assertEqual(rc, 1)
+        self.assertTrue(
+            any("DISTILL-BLUEPRINT-COMPLETE:" in p and "LT.2.3" in p for p in rep["problems"]),
+            rep["problems"],
+        )
+
+    def test_dotted_alpha_regex_does_not_leak_into_dotted_num_sibling_match(self) -> None:
+        # AA.1.2.1 / AA.1.2.2 must NOT match unrelated BB.1.2.3 via numeric suffix "1.2."
+        toks = dchk._extract_numbered_tokens("AA.1.2.1 inspect valve; AA.1.2.2 check dial; BB.1.2.3 paint hull")
+        families = {(fam, pref, num) for fam, pref, num, _ in toks}
+        self.assertIn(("dotted_alpha", "aa.1.2.", 1), families)
+        self.assertIn(("dotted_alpha", "aa.1.2.", 2), families)
+        self.assertIn(("dotted_alpha", "bb.1.2.", 3), families)
+        self.assertFalse(any(fam == "dotted_num" for fam, _, _ in families), families)
+
+    def test_boundary_excerpt_handles_two_tables_and_trailing_prose(self) -> None:
+        two_tables = _obj(
+            "obj.two.tbl",
+            "table",
+            2,
+            (
+                "| H1 | H2 |\n|---|---|\n| R1A | R1B |\n\n"
+                "| K1 | K2 |\n|---|---|\n| R2A | R2B |\n"
+            ),
+        )
+        prev_ex = dprep._object_boundary_excerpt(two_tables, "previous")
+        self.assertIn("| K1 | K2 |", prev_ex)
+        self.assertIn("| R2A | R2B |", prev_ex)
+        self.assertNotIn("| H1 | H2 |", prev_ex)
+
+        next_ex = dprep._object_boundary_excerpt(two_tables, "next")
+        self.assertIn("| H1 | H2 |", next_ex)
+        self.assertIn("| R1A | R1B |", next_ex)
+        self.assertNotIn("| K1 | K2 |", next_ex)
+
+        table_then_prose = _obj(
+            "obj.tbl.prose",
+            "table",
+            2,
+            "| H1 | H2 |\n|---|---|\n| R1A | R1B |\n\nFinal trailing summary sentence.\n",
+        )
+        self.assertEqual(
+            dprep._object_boundary_excerpt(table_then_prose, "previous"),
+            "Final trailing summary sentence.",
+        )
+
+    def test_next_neighbour_catches_step3_even_before_step1_reset_in_same_object(self) -> None:
+        # Verify line/token-level scan catches Step 3 preceding a new Step 1 inside a neighbour object
+        pkg_dir = self.tmp / "pkg-reset"
+        build_synthetic_cross_section_package(pkg_dir)
+        # Replace obj.cross.ch3.s3 text in objects.jsonl isn't needed; call helper directly on synthetic LoadedPackage
+        o1 = _obj("obj.r.1", "procedure", 2, "Step 1: Open hatch.\nStep 2: Check seal.")
+        o2 = _obj("obj.r.2", "procedure", 3, "Step 3: Latch hatch.\nStep 1: Start new pump test.")
+        pkg = dc.LoadedPackage(
+            root=pkg_dir,
+            manifest={},
+            manifest_digest="0" * 64,
+            document_id="d_" + "0" * 64,
+            objects=(o1, o2),
+            objects_by_id={"obj.r.1": o1, "obj.r.2": o2},
+            object_index_by_id={"obj.r.1": 0, "obj.r.2": 1},
+            objects_sha256="0" * 64,
+            document_md_text=None,
+            document_pages={},
+        )
+        steps = [
+            {"text": "Step 1: Open hatch.", "evidence": {"object_id": "obj.r.1", "page": 2, "quote": "Step 1: Open hatch."}},
+            {"text": "Step 2: Check seal.", "evidence": {"object_id": "obj.r.1", "page": 2, "quote": "Step 2: Check seal."}},
+        ]
+        missing = dchk._find_missing_numbered_siblings(
+            steps=steps,
+            pkg=pkg,
+            section_object_ids=("obj.r.1",),
+            neighbour_object_ids=("obj.r.2",),
+            neighbour_excerpts=(),
+        )
+        self.assertEqual(missing, ["Step 3"])
 
 
 if __name__ == "__main__":
