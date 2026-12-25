@@ -1,0 +1,696 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Knowledge Contract Arcana contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Unit tests for Stage 7 distillation (`distill_prepare`, `distill_extract`, `distill_check`).
+
+All fixtures are invented for this repository (synthetic harbor-beacon manual).
+No external book text, real package IDs, or private ontology schemas appear here.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+import jsonschema
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_book_package as cbp  # noqa: E402
+import distill_check as dchk  # noqa: E402
+import distill_common as dc  # noqa: E402
+import distill_extract as dext  # noqa: E402
+import distill_prepare as dprep  # noqa: E402
+
+PKG_ID = "synthetic-harbor-manual"
+WORK_ID = "work.synthetic-harbor-manual"
+EDN_ID = "ed.synthetic-harbor-manual.en"
+REP_ID = "rep.synthetic-harbor-manual.pdf"
+SRC_BYTES = b"%PDF-1.4\n% Synthetic harbor manual invented for Stage 7 unit tests.\n"
+SRC_SHA = hashlib.sha256(SRC_BYTES).hexdigest()
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _page_anchor(page: int) -> dict:
+    return {
+        "kind": "page_bbox",
+        "representation_id": REP_ID,
+        "source_sha256": SRC_SHA,
+        "page": page,
+        "bbox": [10, 20, 400, 120],
+        "bbox_origin": "top_left",
+        "bbox_unit": "pt",
+    }
+
+
+def _facets(kind: str) -> dict:
+    unk = lambda: {"state": "unknown", "reason": "not annotated in synthetic fixture"}  # noqa: E731
+    return {
+        "representation_modes": {"state": "known", "value": ["text"]},
+        "content_kinds": {"state": "known", "value": [kind]},
+        "discourse_functions": unk(),
+        "aboutness": {"state": "known", "value": ["harbor beacon operations"]},
+        "source_position": {"state": "known", "value": "asserts"},
+        "semantic_operators": {"state": "not_applicable", "reason": "no operators"},
+        "assessment_refs": {"state": "known", "value": ["review.synthetic.harbor"]},
+        "governance_refs": {"state": "known", "value": []},
+    }
+
+
+def _obj(oid: str, kind: str, page: int, text: str, content_kind: str = "procedure") -> dict:
+    return {
+        "schema": "KCBookObject/v2",
+        "object_id": oid,
+        "package_id": PKG_ID,
+        "work_id": WORK_ID,
+        "edition_id": EDN_ID,
+        "object_kind": kind,
+        "text": text,
+        "text_language": "en",
+        "origin": "author_statement",
+        "presented_as_author": True,
+        "evidence": [_page_anchor(page)],
+        "semantic_facets": _facets(content_kind),
+        "status": "reviewed",
+        "kc2_admission": "not_measured",
+    }
+
+
+def build_synthetic_package(root: Path) -> tuple[Path, str]:
+    """Write a valid synthetic `book-package/2` with TOC, two chapters, bibliography, and index."""
+    root.mkdir(parents=True, exist_ok=True)
+    objects = [
+        _obj(
+            "obj.toc.1",
+            "other_structure",
+            1,
+            "Table of Contents\nChapter 1 Watch Duties ........ 2\nChapter 2 Lamp Maintenance ........ 4\n",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.ch1.head",
+            "other_structure",
+            2,
+            "# Chapter 1 Watch Duties",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.ch1.role",
+            "concept",
+            2,
+            "The Beacon Warden holds responsibility for night signal continuity across the outer channel.",
+            "definition",
+        ),
+        _obj(
+            "obj.ch1.comp",
+            "claim",
+            2,
+            "A qualified watch operator demonstrates fault isolation under zero-visibility fog within five minutes.",
+            "constraint_norm",
+        ),
+        _obj(
+            "obj.ch1.skill",
+            "procedure",
+            3,
+            "Measure battery terminal voltage with a calibrated meter before switching the auxiliary relay.",
+            "procedure",
+        ),
+        _obj(
+            "obj.ch1.constraint",
+            "claim",
+            3,
+            "Never energize the main xenon lamp while the housing latch remains open.",
+            "constraint_norm",
+        ),
+        _obj(
+            "obj.ch2.head",
+            "other_structure",
+            4,
+            "# Chapter 2 Lamp Maintenance",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.ch2.blueprint",
+            "procedure",
+            4,
+            "Lamp swap procedure: isolate breaker, verify cold glass, replace cartridge, close latch, and log test flash.",
+            "procedure",
+        ),
+        _obj(
+            "obj.ch2.criterion",
+            "claim",
+            5,
+            "The swap succeeds only when the beacon emits three consecutive flashes at the nominal four-second cadence.",
+            "observation_measurement",
+        ),
+        _obj(
+            "obj.ch2.role.dup",
+            "concept",
+            5,
+            "During lamp swap, the Beacon Warden signs the maintenance log after verifying signal continuity.",
+            "definition",
+        ),
+        _obj(
+            "obj.bib.1",
+            "other_structure",
+            6,
+            "Bibliography\nA. Mariner, Synthetic Signal Optics, 1998.",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.bib.2",
+            "other_structure",
+            6,
+            "B. Keeper, Harbor Relay Handbooks, 2004.",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.idx.1",
+            "other_structure",
+            7,
+            "Index\nBeacon Warden, 2, 5\nLamp swap, 4, 5\nXenon lamp, 3\n",
+            "structure_configuration",
+        ),
+    ]
+
+    doc_bytes = b"# Synthetic Harbor Beacon Manual\n\nInvented text for Stage 7 tests.\n"
+    readable_bytes = doc_bytes
+    jl = lambda rows: ("\n".join(json.dumps(r, sort_keys=True, separators=(",", ":")) for r in rows) + "\n").encode("utf-8")  # noqa: E731
+    objects_bytes = jl(objects)
+    relations_bytes = b""
+    edits_bytes = b""
+    quality = {
+        "schema": "KCBookQuality/v2",
+        "package_id": PKG_ID,
+        "extraction": {
+            "status": "pass",
+            "units_expected": 7,
+            "units_seen": 7,
+            "checks": [{"check_id": "chk.pages", "result": "pass", "method": "synthetic page count check"}],
+            "cer": {"metric_status": "not_measured", "value": None},
+        },
+        "semantics": {
+            "status": "reviewed",
+            "objects_count": len(objects),
+            "relations_count": 0,
+            "review": {
+                "review_id": "review.synthetic.harbor",
+                "reviewer_type": "blind_agent",
+                "reviewer_id": "synthetic.reviewer",
+                "producer_id": "synthetic.producer",
+                "independence_basis": "synthetic identity separation for unit tests",
+                "reviewed_at": "2026-12-01T00:00:00Z",
+                "sample_size": len(objects),
+                "result": "supported",
+                "object_ids": [o["object_id"] for o in objects],
+                "relation_ids": [],
+                "objects_sha256": _sha(objects_bytes),
+                "relations_sha256": _sha(relations_bytes),
+                "readable_sha256": _sha(readable_bytes),
+            },
+        },
+        "kc2_admission": "not_measured",
+    }
+    quality_bytes = json.dumps(quality, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+    manifest = {
+        "schema": "KCBookPackageManifest/v2",
+        "validation_profile": "book-package/2",
+        "package_id": PKG_ID,
+        "release_id": "r1",
+        "created_at": "2026-12-01T00:00:00Z",
+        "work": {"work_id": WORK_ID, "title": "Synthetic Harbor Beacon Manual"},
+        "edition": {"edition_id": EDN_ID, "language": "en", "kind": "original"},
+        "representation": {
+            "representation_id": REP_ID,
+            "format": "pdf",
+            "source_sha256": SRC_SHA,
+            "size_bytes": len(SRC_BYTES),
+            "integrity": "verified",
+            "completeness": "full",
+            "integrity_check": {
+                "method": "synthetic digest check",
+                "observer": "synthetic.observer",
+                "checked_at": "2026-12-01T00:00:00Z",
+                "expected_sha256": SRC_SHA,
+                "observed_sha256": SRC_SHA,
+            },
+        },
+        "related_works": [],
+        "rights": {
+            "license_class": "author_open",
+            "holder": "Knowledge Contract Arcana contributors",
+            "license": "CC-BY-4.0",
+            "publishable_layers": ["document_md", "readable_md", "knowledge", "quality"],
+        },
+        "components": {
+            "document_md": {
+                "path": "document.md",
+                "sha256": _sha(doc_bytes),
+                "input_sha256": SRC_SHA,
+                "tool": "synthetic-ocr",
+                "tool_version": "0.0.0",
+                "contains_generated_text": False,
+            },
+            "readable_md": {
+                "path": "readable.md",
+                "sha256": _sha(readable_bytes),
+                "contains_generated_text": False,
+            },
+            "edits": {"path": "edits.jsonl", "sha256": _sha(edits_bytes), "count": 0},
+            "objects": {"path": "objects.jsonl", "sha256": _sha(objects_bytes), "count": len(objects)},
+            "relations": {"path": "relations.jsonl", "sha256": _sha(relations_bytes), "count": 0},
+            "quality": {"path": "quality.json", "sha256": _sha(quality_bytes)},
+        },
+        "tooling": [{"tool": "synthetic-ocr", "tool_version": "0.0.0"}],
+        "package_status": "knowledge_ready",
+        "kc2_admission": "not_measured",
+    }
+    manifest_bytes = json.dumps(manifest, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+
+    for name, data in {
+        "document.md": doc_bytes,
+        "readable.md": readable_bytes,
+        "edits.jsonl": edits_bytes,
+        "objects.jsonl": objects_bytes,
+        "relations.jsonl": relations_bytes,
+        "quality.json": quality_bytes,
+        "manifest.json": manifest_bytes,
+    }.items():
+        (root / name).write_bytes(data)
+
+    return root, _sha(manifest_bytes)
+
+
+def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
+    """Invented valid candidate items covering all 6 artifact types plus one duplicate Role."""
+    ch1_items = [
+        {
+            "artifact_type": "Role",
+            "name": "Beacon Warden",
+            "status": "candidate",
+            "summary": "Holds responsibility for night signal continuity across the outer channel.",
+            "omitted_fields": ["escalation_target"],
+            "evidence": [
+                {
+                    "object_id": "obj.ch1.role",
+                    "page": 2,
+                    "quote": "The Beacon Warden holds responsibility for night signal continuity across the outer channel.",
+                }
+            ],
+        },
+        {
+            "artifact_type": "Competency",
+            "name": "Fog Fault Isolation",
+            "status": "candidate",
+            "summary": "Fault isolation under zero-visibility fog within five minutes.",
+            "omitted_fields": ["certification_level"],
+            "evidence": [
+                {
+                    "object_id": "obj.ch1.comp",
+                    "page": 2,
+                    "quote": "demonstrates fault isolation under zero-visibility fog within five minutes.",
+                }
+            ],
+        },
+        {
+            "artifact_type": "Skill",
+            "name": "Measure Battery Terminal Voltage",
+            "status": "candidate",
+            "summary": "Measure battery terminal voltage with a calibrated meter before switching the auxiliary relay.",
+            "omitted_fields": [],
+            "evidence": [
+                {
+                    "object_id": "obj.ch1.skill",
+                    "page": 3,
+                    "quote": "Measure battery terminal voltage with a calibrated meter before switching the auxiliary relay.",
+                }
+            ],
+        },
+        {
+            "artifact_type": "Constraint",
+            "name": "Closed Latch Before Lamp Energization",
+            "status": "candidate",
+            "summary": "Never energize the main xenon lamp while the housing latch remains open.",
+            "omitted_fields": ["exception_authority"],
+            "evidence": [
+                {
+                    "object_id": "obj.ch1.constraint",
+                    "page": 3,
+                    "quote": "Never energize the main xenon lamp while the housing latch remains open.",
+                }
+            ],
+        },
+    ]
+    ch2_items = [
+        {
+            "artifact_type": "Blueprint",
+            "name": "Lamp Swap Procedure",
+            "status": "candidate",
+            "summary": "Isolate breaker, verify cold glass, replace cartridge, close latch, and log test flash.",
+            "omitted_fields": ["rollback_branch"],
+            "evidence": [
+                {
+                    "object_id": "obj.ch2.blueprint",
+                    "page": 4,
+                    "quote": "isolate breaker, verify cold glass, replace cartridge, close latch, and log test flash.",
+                }
+            ],
+        },
+        {
+            "artifact_type": "SuccessCriterion",
+            "name": "Three Consecutive Nominal Flashes",
+            "status": "candidate",
+            "summary": "Beacon emits three consecutive flashes at the nominal four-second cadence.",
+            "omitted_fields": [],
+            "evidence": [
+                {
+                    "object_id": "obj.ch2.criterion",
+                    "page": 5,
+                    "quote": "beacon emits three consecutive flashes at the nominal four-second cadence.",
+                }
+            ],
+        },
+        {
+            # Duplicate Role (different case + extra whitespace) to test within-book deduplication
+            "artifact_type": "Role",
+            "name": "  beacon   warden ",
+            "status": "candidate",
+            "summary": "Signs maintenance log after verifying signal continuity.",
+            "omitted_fields": ["backup_role"],
+            "evidence": [
+                {
+                    "object_id": "obj.ch2.role.dup",
+                    "page": 5,
+                    "quote": "the Beacon Warden signs the maintenance log after verifying signal continuity.",
+                }
+            ],
+        },
+    ]
+    return ch1_items, ch2_items
+
+
+def _snapshot_dir(directory: Path) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for p in sorted(directory.iterdir()) if p.is_file()}
+
+
+class DistillStage7Tests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="distill-s7-test-"))
+        self.pkg_dir, self.manifest_digest = build_synthetic_package(self.tmp / "pkg")
+
+    def test_synthetic_fixture_is_valid_book_package_v2(self) -> None:
+        self.assertEqual(cbp.check_package(self.pkg_dir), [])
+
+    def test_prepare_drops_front_back_matter_and_is_byte_identical_twice(self) -> None:
+        out1 = self.tmp / "prep1"
+        out2 = self.tmp / "prep2"
+        m1 = dprep.prepare_package(self.pkg_dir, out1, max_chars=500, max_objects=10)
+        m2 = dprep.prepare_package(self.pkg_dir, out2, max_chars=500, max_objects=10)
+
+        self.assertEqual(m1, m2)
+        self.assertEqual(_snapshot_dir(out1), _snapshot_dir(out2))
+
+        dropped_ids = {d["object_id"]: d["reason"] for d in m1["dropped_objects"]}
+        self.assertEqual(dropped_ids["obj.toc.1"], "toc")
+        self.assertEqual(dropped_ids["obj.bib.1"], "bibliography")
+        self.assertEqual(dropped_ids["obj.bib.2"], "bibliography_continuation")
+        self.assertEqual(dropped_ids["obj.idx.1"], "index")
+        self.assertEqual(m1["emitted_sections"], 2)
+
+        # Ensure dropped objects do not appear in any brief
+        for brief_info in m1["briefs"]:
+            brief = json.loads((out1 / brief_info["file"]).read_text(encoding="utf-8"))
+            brief_oids = {o["object_id"] for o in brief["objects"]}
+            self.assertFalse(brief_oids & set(dropped_ids))
+
+    def test_prepare_refuses_writing_inside_source_package(self) -> None:
+        with self.assertRaises(dc.DistillError) as ctx:
+            dprep.prepare_package(self.pkg_dir, self.pkg_dir / "out")
+        self.assertEqual(ctx.exception.code, "DISTILL-OUTPUT-PATH")
+
+    def test_prepare_sections_filter(self) -> None:
+        out = self.tmp / "prep-sec1"
+        m = dprep.prepare_package(self.pkg_dir, out, sections_filter={1})
+        self.assertEqual(m["total_sections"], 2)
+        self.assertEqual(m["emitted_sections"], 1)
+        self.assertTrue((out / "brief-0001.json").exists())
+        self.assertFalse((out / "brief-0002.json").exists())
+
+    def _build_valid_extracts(self, prep_dir: Path, ext_dir: Path, tokens_measured: bool = False) -> None:
+        dprep.prepare_package(self.pkg_dir, prep_dir)
+        ch1_items, ch2_items = valid_items_for_ch1_and_ch2()
+        ext_dir.mkdir(parents=True, exist_ok=True)
+        for idx, items in enumerate((ch1_items, ch2_items), 1):
+            brief = json.loads((prep_dir / f"brief-{idx:04d}.json").read_text(encoding="utf-8"))
+            raw_resp = json.dumps({"items": items}, sort_keys=True).encode("utf-8")
+            env = dext.build_extract_envelope(
+                brief=brief,
+                raw_response_bytes=raw_resp,
+                model_id="synthetic-helper",
+                input_tokens=400 if tokens_measured else "NOT_MEASURED",
+                output_tokens=200 if tokens_measured else "NOT_MEASURED",
+            )
+            (ext_dir / f"extract-{idx:04d}.json").write_bytes(dc.canonical_json_bytes(env))
+
+    def test_extract_batch_stats_and_whole_book_estimate(self) -> None:
+        prep_dir = self.tmp / "prep-stats"
+        ext_dir = self.tmp / "ext-stats"
+        self._build_valid_extracts(prep_dir, ext_dir, tokens_measured=True)
+        stats = dext.aggregate_extract_stats([ext_dir / "extract-0001.json"], total_book_sections=10)
+        self.assertEqual(stats["sections_run"], 1)
+        self.assertEqual(stats["input_tokens"], 400)
+        self.assertEqual(stats["output_tokens"], 200)
+        self.assertEqual(stats["whole_book_estimate"]["estimated_input_tokens"], 4000)
+        self.assertEqual(stats["whole_book_estimate"]["estimated_output_tokens"], 2000)
+
+        ext_nm = self.tmp / "ext-nm"
+        self._build_valid_extracts(self.tmp / "prep-nm", ext_nm, tokens_measured=False)
+        stats_nm = dext.aggregate_extract_stats([ext_nm / "extract-0001.json"], total_book_sections=10)
+        self.assertEqual(stats_nm["input_tokens"], "NOT_MEASURED")
+        self.assertEqual(stats_nm["whole_book_estimate"]["estimated_input_tokens"], "NOT_MEASURED")
+        self.assertGreater(stats_nm["input_bytes"], 0)
+        self.assertGreater(stats_nm["output_bytes"], 0)
+
+    def test_check_valid_deduplicates_receipts_and_is_byte_identical_twice(self) -> None:
+        prep_dir = self.tmp / "prep-ok"
+        ext_dir = self.tmp / "ext-ok"
+        self._build_valid_extracts(prep_dir, ext_dir, tokens_measured=False)
+
+        out1 = self.tmp / "chk1"
+        out2 = self.tmp / "chk2"
+        rc1, rep1 = dchk.check_distillation(self.pkg_dir, ext_dir, out1)
+        rc2, rep2 = dchk.check_distillation(self.pkg_dir, ext_dir, out2)
+
+        self.assertEqual(rc1, 0)
+        self.assertEqual(rc2, 0)
+        self.assertEqual(rep1, rep2)
+        self.assertEqual(_snapshot_dir(out1), _snapshot_dir(out2))
+
+        self.assertEqual(rep1["items_raw"], 7)
+        self.assertEqual(rep1["items_deduplicated"], 6)
+        self.assertEqual(rep1["duplicates_joined"], 1)
+        self.assertEqual(rep1["omitted_fields_total"], 5)
+        self.assertEqual(rep1["items_by_type"], {t: 1 for t in dc.ARTIFACT_TYPES})
+
+        # Verify Beacon Warden merged both evidence anchors
+        cands = [json.loads(line) for line in (out1 / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
+        warden = next(c for c in cands if c["artifact_type"] == "Role")
+        self.assertEqual({e["object_id"] for e in warden["evidence"]}, {"obj.ch1.role", "obj.ch2.role.dup"})
+        self.assertEqual(warden["omitted_fields"], ["backup_role", "escalation_target"])
+
+        # Verify stage-receipt.json validates strictly against schemas/pipeline-receipt.schema.json
+        receipt = json.loads((out1 / "stage-receipt.json").read_text(encoding="utf-8"))
+        schema = json.loads(dc.PIPELINE_RECEIPT_SCHEMA_PATH.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(schema, format_checker=dchk._RECEIPT_FORMAT_CHECKER).validate(receipt)
+        self.assertEqual(receipt["outcome"], "done")
+        self.assertEqual(receipt["kc2_admission"], "not_measured")
+
+    def _mutate_first_item_and_check(self, mutate_fn) -> tuple[int, dict, Path]:
+        prep_dir = self.tmp / "prep-mut"
+        ext_dir = self.tmp / "ext-mut"
+        self._build_valid_extracts(prep_dir, ext_dir)
+        p = ext_dir / "extract-0001.json"
+        env = json.loads(p.read_text(encoding="utf-8"))
+        mutate_fn(env)
+        p.write_bytes(dc.canonical_json_bytes(env))
+        out_dir = self.tmp / f"chk-mut-{abs(hash(str(mutate_fn))) % 100000}"
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, out_dir)
+        return rc, rep, out_dir
+
+    def test_refuses_invented_quote(self) -> None:
+        rc, rep, out_dir = self._mutate_first_item_and_check(
+            lambda env: env["items"][0]["evidence"][0].__setitem__(
+                "quote", "The Beacon Warden commands every vessel entering the southern estuary."
+            )
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-QUOTE-MISMATCH:") for p in rep["problems"]), rep["problems"])
+        self.assertFalse((out_dir / "candidates.jsonl").exists())
+        receipt = json.loads((out_dir / "stage-receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["outcome"], "refused")
+        self.assertEqual(receipt["outputs"], [])
+
+    def test_refuses_quote_over_25_words(self) -> None:
+        long_quote = " ".join(["word"] * 26)
+        rc, rep, _ = self._mutate_first_item_and_check(
+            lambda env: env["items"][0]["evidence"][0].__setitem__("quote", long_quote)
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-QUOTE-LEN:") for p in rep["problems"]), rep["problems"])
+
+    def test_refuses_wrong_page(self) -> None:
+        rc, rep, out_dir = self._mutate_first_item_and_check(
+            lambda env: env["items"][0]["evidence"][0].__setitem__("page", 99)
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-PAGE:") for p in rep["problems"]), rep["problems"])
+        self.assertFalse((out_dir / "candidates.jsonl").exists())
+
+    def test_refuses_unknown_object_id(self) -> None:
+        rc, rep, _ = self._mutate_first_item_and_check(
+            lambda env: env["items"][0]["evidence"][0].__setitem__("object_id", "obj.nonexistent")
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-OBJECT:") for p in rep["problems"]), rep["problems"])
+
+    def test_refuses_wrong_digest(self) -> None:
+        rc, rep, out_dir = self._mutate_first_item_and_check(
+            lambda env: env.__setitem__("manifest_digest", "0" * 64)
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-DIGEST:") for p in rep["problems"]), rep["problems"])
+        self.assertFalse((out_dir / "candidates.jsonl").exists())
+
+        # Also test --manifest-digest mismatch
+        prep_dir = self.tmp / "prep-dig"
+        ext_dir = self.tmp / "ext-dig"
+        self._build_valid_extracts(prep_dir, ext_dir)
+        rc2, rep2 = dchk.check_distillation(
+            self.pkg_dir, ext_dir, self.tmp / "chk-dig", expected_manifest_digest="f" * 64
+        )
+        self.assertEqual(rc2, 1)
+        self.assertTrue(any(p.startswith("DISTILL-DIGEST:") for p in rep2["problems"]))
+
+    def test_refuses_status_approved(self) -> None:
+        rc, rep, out_dir = self._mutate_first_item_and_check(
+            lambda env: env["items"][0].__setitem__("status", "approved")
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(p.startswith("DISTILL-STATUS:") for p in rep["problems"]), rep["problems"])
+        self.assertFalse((out_dir / "candidates.jsonl").exists())
+
+    def test_refuses_tampered_objects_file(self) -> None:
+        tampered_pkg = self.tmp / "pkg-tampered"
+        build_synthetic_package(tampered_pkg)
+        (tampered_pkg / "objects.jsonl").write_bytes(b'{"tampered": true}\n')
+        with self.assertRaises(dc.DistillError) as ctx:
+            dc.load_book_package(tampered_pkg)
+        self.assertEqual(ctx.exception.code, "DISTILL-DIGEST")
+
+    def test_external_schema_file_and_dir_binding(self) -> None:
+        prep_dir = self.tmp / "prep-sch"
+        ext_dir = self.tmp / "ext-sch"
+        self._build_valid_extracts(prep_dir, ext_dir)
+
+        # Single external schema file requiring `summary` string
+        single_schema = self.tmp / "external-v2.schema.json"
+        single_schema.write_text(
+            json.dumps(
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "required": ["artifact_type", "name", "status", "summary", "evidence"],
+                    "properties": {
+                        "summary": {"type": "string", "minLength": 5},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, self.tmp / "chk-sch-ok", schema_path=single_schema)
+        self.assertEqual(rc, 0, rep["problems"])
+        self.assertTrue(rep["external_schema_checked"])
+
+        # Schema directory with per-type schemas where Role requires `required_extra_field`
+        schema_dir = self.tmp / "external-schemas-dir"
+        schema_dir.mkdir()
+        for atype in dc.ARTIFACT_TYPES:
+            req = ["artifact_type", "name", "status", "evidence"]
+            if atype == "Role":
+                req.append("required_extra_field")
+            (schema_dir / f"{atype.lower()}.schema.json").write_text(
+                json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "required": req}),
+                encoding="utf-8",
+            )
+        rc_bad, rep_bad = dchk.check_distillation(
+            self.pkg_dir, ext_dir, self.tmp / "chk-sch-fail", schema_path=schema_dir
+        )
+        self.assertEqual(rc_bad, 1)
+        self.assertTrue(any(p.startswith("DISTILL-SCHEMA:") for p in rep_bad["problems"]), rep_bad["problems"])
+
+    def test_redact_quotes_replaces_quote_with_sha256(self) -> None:
+        prep_dir = self.tmp / "prep-red"
+        ext_dir = self.tmp / "ext-red"
+        self._build_valid_extracts(prep_dir, ext_dir)
+        out_dir = self.tmp / "chk-red"
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, out_dir, redact_quotes=True)
+        self.assertEqual(rc, 0)
+        self.assertTrue(rep["quotes_redacted"])
+        cands = [json.loads(line) for line in (out_dir / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
+        for cand in cands:
+            for ev in cand["evidence"]:
+                self.assertNotIn("quote", ev)
+                self.assertRegex(ev["quote_sha256"], r"^[0-9a-f]{64}$")
+                self.assertIn("object_id", ev)
+                self.assertIn("page", ev)
+
+    def test_cli_entrypoints_end_to_end(self) -> None:
+        prep_dir = self.tmp / "cli-prep"
+        ext_dir = self.tmp / "cli-ext"
+        out_dir = self.tmp / "cli-chk"
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(dprep.main(["--package", str(self.pkg_dir), "--out", str(prep_dir)]), 0)
+        self.assertIn("DISTILL_PREPARE_PASS", buf.getvalue())
+
+        # Render prompt and record extract via CLI
+        prompt_path = self.tmp / "cli-prompt.txt"
+        raw_resp = self.tmp / "cli-resp.json"
+        ch1_items, _ = valid_items_for_ch1_and_ch2()
+        raw_resp.write_text(json.dumps({"items": ch1_items}), encoding="utf-8")
+        buf2 = io.StringIO()
+        with redirect_stdout(buf2):
+            self.assertEqual(
+                dext.main(["render", "--brief", str(prep_dir / "brief-0001.json"), "--out", str(prompt_path)]), 0
+            )
+            self.assertEqual(
+                dext.main(
+                    [
+                        "record",
+                        "--brief",
+                        str(prep_dir / "brief-0001.json"),
+                        "--response",
+                        str(raw_resp),
+                        "--out",
+                        str(ext_dir / "extract-0001.json"),
+                    ]
+                ),
+                0,
+            )
+            self.assertEqual(
+                dchk.main(["--package", str(self.pkg_dir), "--extracts", str(ext_dir), "--out", str(out_dir)]),
+                0,
+            )
+        self.assertIn("DISTILL_CHECK_PASS", buf2.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
