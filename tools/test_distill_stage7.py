@@ -296,6 +296,7 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "Role",
             "name": "Beacon Warden",
             "status": "candidate",
+            "source_force": "description",
             "summary": "Holds responsibility for night signal continuity across the outer channel.",
             "omitted_fields": ["escalation_target"],
             "evidence": [
@@ -310,6 +311,7 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "Competency",
             "name": "Fog Fault Isolation",
             "status": "candidate",
+            "source_force": "required",
             "summary": "Fault isolation under zero-visibility fog within five minutes.",
             "omitted_fields": ["certification_level"],
             "evidence": [
@@ -324,6 +326,7 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "Skill",
             "name": "Measure Battery Terminal Voltage",
             "status": "candidate",
+            "source_force": "required",
             "summary": "Measure battery terminal voltage with a calibrated meter before switching the auxiliary relay.",
             "omitted_fields": [],
             "evidence": [
@@ -338,6 +341,7 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "Constraint",
             "name": "Closed Latch Before Lamp Energization",
             "status": "candidate",
+            "source_force": "required",
             "summary": "Never energize the main xenon lamp while the housing latch remains open.",
             "omitted_fields": ["exception_authority"],
             "evidence": [
@@ -354,8 +358,38 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "Blueprint",
             "name": "Lamp Swap Procedure",
             "status": "candidate",
+            "source_force": "required",
             "summary": "Isolate breaker, verify cold glass, replace cartridge, close latch, and log test flash.",
             "omitted_fields": ["rollback_branch"],
+            "steps": [
+                {
+                    "step_id": "step-1",
+                    "text": "Isolate breaker before servicing the lamp housing.",
+                    "evidence": {
+                        "object_id": "obj.ch2.blueprint",
+                        "page": 4,
+                        "quote": "isolate breaker",
+                    },
+                },
+                {
+                    "step_id": "step-2",
+                    "text": "Verify cold glass and replace the cartridge.",
+                    "evidence": {
+                        "object_id": "obj.ch2.blueprint",
+                        "page": 4,
+                        "quote": "verify cold glass, replace cartridge",
+                    },
+                },
+                {
+                    "step_id": "step-3",
+                    "text": "Close the latch and log the test flash.",
+                    "evidence": {
+                        "object_id": "obj.ch2.blueprint",
+                        "page": 4,
+                        "quote": "close latch, and log test flash.",
+                    },
+                },
+            ],
             "evidence": [
                 {
                     "object_id": "obj.ch2.blueprint",
@@ -368,6 +402,7 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             "artifact_type": "SuccessCriterion",
             "name": "Three Consecutive Nominal Flashes",
             "status": "candidate",
+            "source_force": "required",
             "summary": "Beacon emits three consecutive flashes at the nominal four-second cadence.",
             "omitted_fields": [],
             "evidence": [
@@ -379,11 +414,12 @@ def valid_items_for_ch1_and_ch2() -> tuple[list[dict], list[dict]]:
             ],
         },
         {
-            # Duplicate Role (different case + extra whitespace) to test within-book deduplication
+            # True duplicate Role (different case + extra whitespace, identical summary) to test within-book deduplication
             "artifact_type": "Role",
             "name": "  beacon   warden ",
             "status": "candidate",
-            "summary": "Signs maintenance log after verifying signal continuity.",
+            "source_force": "description",
+            "summary": "Holds responsibility for night signal continuity across the outer channel.",
             "omitted_fields": ["backup_role"],
             "evidence": [
                 {
@@ -690,6 +726,680 @@ class DistillStage7Tests(unittest.TestCase):
                 0,
             )
         self.assertIn("DISTILL_CHECK_PASS", buf2.getvalue())
+
+
+def build_synthetic_normative_package(root: Path) -> tuple[Path, str]:
+    """Write a valid synthetic `book-package/2` with book-level disclaimer, table columns, and steps."""
+    root.mkdir(parents=True, exist_ok=True)
+    doc_md = (
+        '<a id="p0001"></a>\n\n'
+        "# Synthetic Harbor Watch Handbook\n\n"
+        "## Scope and Conventions\n\n"
+        "This handbook describes recommended harbor watch practices. "
+        "Station illustrations are purely advisory: examples are not mandatory for compliance, and crews may adopt alternative local methods. "
+        "Row placement inside station tables carries no prescribed execution sequence.\n\n"
+        '<a id="p0002"></a>\n\n'
+        "## Chapter 1 Watch Rules\n\n"
+        "Watch operators should inspect the horn compressor before fog watch begins.\n\n"
+        '<a id="p0003"></a>\n\n'
+        "## Chapter 2 Reference Table\n\n"
+        "See Table 1 for tasks and notional implementation examples.\n\n"
+        '<a id="p0004"></a>\n\n'
+        "## Chapter 3 Shutdown Sequence\n\n"
+        "First cut auxiliary power. Second bleed the ballast valve.\n"
+    )
+    doc_bytes = doc_md.encode("utf-8")
+    readable_bytes = doc_bytes
+
+    table_text = (
+        "| Practice | Task | Notional Implementation Examples | Notes |\n"
+        "|---|---|---|---|\n"
+        "| Maintain Fog Horn (FH.1) | FH.1.1: Inspect the horn compressor before fog watch begins. "
+        "| Example 1: Log compressor oil pressure at the start of every shift. "
+        "Example 2: Inspect the bronze switch contacts. "
+        "| Standard logbook entry. |\n"
+        "| Maintain Lantern (LT.1) | LT.1.1: Verify lens alignment on watch handover. "
+        "| Example 1: Check prism clamping screws with a torque gauge. "
+        "| Example 3: Polish the outer brass bezel with dry cloth. |\n"
+    )
+    prose_with_example_heading = (
+        "## Relay Checks\n\n"
+        "Watch operators should check the relay hourly before midnight.\n\n"
+        "### Examples\n\n"
+        "Record relay coil temperature in the blue binder at the top of the hour.\n"
+    )
+    objects = [
+        _obj(
+            "obj.norm.head1",
+            "other_structure",
+            2,
+            "# Chapter 1 Watch Rules",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.norm.prose",
+            "claim",
+            2,
+            prose_with_example_heading,
+            "constraint_norm",
+        ),
+        _obj(
+            "obj.norm.table",
+            "table",
+            3,
+            table_text,
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.norm.head3",
+            "other_structure",
+            4,
+            "# Chapter 3 Shutdown Sequence",
+            "structure_configuration",
+        ),
+        _obj(
+            "obj.norm.step1",
+            "procedure",
+            4,
+            "Step 1: Cut auxiliary power at the main breaker panel before opening the cabinet.",
+            "procedure",
+        ),
+        _obj(
+            "obj.norm.step2",
+            "procedure",
+            4,
+            "Step 2: Bleed the ballast valve until the pressure dial reads zero.",
+            "procedure",
+        ),
+        _obj(
+            "obj.norm.desc",
+            "concept",
+            4,
+            "The harbor tower uses a twin-filament lantern housing mounted on a cast-iron pedestal.",
+            "definition",
+        ),
+    ]
+
+    jl = lambda rows: ("\n".join(json.dumps(r, sort_keys=True, separators=(",", ":")) for r in rows) + "\n").encode("utf-8")  # noqa: E731
+    objects_bytes = jl(objects)
+    relations_bytes = b""
+    edits_bytes = b""
+    quality = {
+        "schema": "KCBookQuality/v2",
+        "package_id": PKG_ID,
+        "extraction": {
+            "status": "pass",
+            "units_expected": 4,
+            "units_seen": 4,
+            "checks": [{"check_id": "chk.pages", "result": "pass", "method": "synthetic page count check"}],
+            "cer": {"metric_status": "not_measured", "value": None},
+        },
+        "semantics": {
+            "status": "reviewed",
+            "objects_count": len(objects),
+            "relations_count": 0,
+            "review": {
+                "review_id": "review.synthetic.harbor",
+                "reviewer_type": "blind_agent",
+                "reviewer_id": "synthetic.reviewer",
+                "producer_id": "synthetic.producer",
+                "independence_basis": "synthetic identity separation for unit tests",
+                "reviewed_at": "2026-12-01T00:00:00Z",
+                "sample_size": len(objects),
+                "result": "supported",
+                "object_ids": [o["object_id"] for o in objects],
+                "relation_ids": [],
+                "objects_sha256": _sha(objects_bytes),
+                "relations_sha256": _sha(relations_bytes),
+                "readable_sha256": _sha(readable_bytes),
+            },
+        },
+        "kc2_admission": "not_measured",
+    }
+    quality_bytes = json.dumps(quality, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+    manifest = {
+        "schema": "KCBookPackageManifest/v2",
+        "validation_profile": "book-package/2",
+        "package_id": PKG_ID,
+        "release_id": "r1",
+        "created_at": "2026-12-01T00:00:00Z",
+        "work": {"work_id": WORK_ID, "title": "Synthetic Harbor Watch Handbook"},
+        "edition": {"edition_id": EDN_ID, "language": "en", "kind": "original"},
+        "representation": {
+            "representation_id": REP_ID,
+            "format": "pdf",
+            "source_sha256": SRC_SHA,
+            "size_bytes": len(SRC_BYTES),
+            "integrity": "verified",
+            "completeness": "full",
+            "integrity_check": {
+                "method": "synthetic digest check",
+                "observer": "synthetic.observer",
+                "checked_at": "2026-12-01T00:00:00Z",
+                "expected_sha256": SRC_SHA,
+                "observed_sha256": SRC_SHA,
+            },
+        },
+        "related_works": [],
+        "rights": {
+            "license_class": "author_open",
+            "holder": "Knowledge Contract Arcana contributors",
+            "license": "CC-BY-4.0",
+            "publishable_layers": ["document_md", "readable_md", "knowledge", "quality"],
+        },
+        "components": {
+            "document_md": {
+                "path": "document.md",
+                "sha256": _sha(doc_bytes),
+                "input_sha256": SRC_SHA,
+                "tool": "synthetic-ocr",
+                "tool_version": "0.0.0",
+                "contains_generated_text": False,
+            },
+            "readable_md": {
+                "path": "readable.md",
+                "sha256": _sha(readable_bytes),
+                "contains_generated_text": False,
+            },
+            "edits": {"path": "edits.jsonl", "sha256": _sha(edits_bytes), "count": 0},
+            "objects": {"path": "objects.jsonl", "sha256": _sha(objects_bytes), "count": len(objects)},
+            "relations": {"path": "relations.jsonl", "sha256": _sha(relations_bytes), "count": 0},
+            "quality": {"path": "quality.json", "sha256": _sha(quality_bytes)},
+        },
+        "tooling": [{"tool": "synthetic-ocr", "tool_version": "0.0.0"}],
+        "package_status": "knowledge_ready",
+        "kc2_admission": "not_measured",
+    }
+    manifest_bytes = json.dumps(manifest, indent=1, sort_keys=True).encode("utf-8") + b"\n"
+    for name, data in {
+        "document.md": doc_bytes,
+        "readable.md": readable_bytes,
+        "edits.jsonl": edits_bytes,
+        "objects.jsonl": objects_bytes,
+        "relations.jsonl": relations_bytes,
+        "quality.json": quality_bytes,
+        "manifest.json": manifest_bytes,
+    }.items():
+        (root / name).write_bytes(data)
+    return root, _sha(manifest_bytes)
+
+
+class DistillStage7NormativeForceTests(unittest.TestCase):
+    """Tests for normative-force, place-vs-force, Blueprint steps/order, name conflicts, and book notes."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="distill-s7b-test-"))
+        self.pkg_dir, self.manifest_digest = build_synthetic_normative_package(self.tmp / "pkg")
+        self.prep_dir = self.tmp / "prep"
+        self.prep_manifest = dprep.prepare_package(self.pkg_dir, self.prep_dir)
+        self.brief1 = json.loads((self.prep_dir / "brief-0001.json").read_text(encoding="utf-8"))
+
+    def _run_check(self, items: list[dict], tag: str) -> tuple[int, dict, Path]:
+        ext_dir = self.tmp / f"ext-{tag}"
+        ext_dir.mkdir(parents=True, exist_ok=True)
+        raw_resp = json.dumps({"items": items}, sort_keys=True).encode("utf-8")
+        env = dext.build_extract_envelope(
+            brief=self.brief1,
+            raw_response_bytes=raw_resp,
+            model_id="synthetic-helper",
+        )
+        (ext_dir / "extract-0001.json").write_bytes(dc.canonical_json_bytes(env))
+        out_dir = self.tmp / f"chk-{tag}"
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, out_dir)
+        return rc, rep, out_dir
+
+    def test_synthetic_normative_fixture_is_valid_book_package_v2(self) -> None:
+        self.assertEqual(cbp.check_package(self.pkg_dir), [])
+
+    def test_refuses_missing_or_invalid_source_force(self) -> None:
+        base_item = {
+            "artifact_type": "Skill",
+            "name": "Inspect Horn Compressor",
+            "status": "candidate",
+            "summary": "Inspect the horn compressor before fog watch begins.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Inspect the horn compressor before fog watch begins.",
+                }
+            ],
+        }
+        rc_missing, rep_missing, _ = self._run_check([base_item], "missing-force")
+        self.assertEqual(rc_missing, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_missing["problems"]), rep_missing["problems"])
+
+        bad_item = dict(base_item, source_force="mandatory")
+        rc_bad, rep_bad, _ = self._run_check([bad_item], "bad-force")
+        self.assertEqual(rc_bad, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_bad["problems"]), rep_bad["problems"])
+
+    def test_refuses_constraint_and_success_criterion_with_non_normative_force(self) -> None:
+        for atype in ("Constraint", "SuccessCriterion"):
+            for force in ("example", "description", "unknown"):
+                item = {
+                    "artifact_type": atype,
+                    "name": f"Test {atype} {force}",
+                    "status": "candidate",
+                    "source_force": force,
+                    "summary": "Twin-filament lantern housing mounted on a cast-iron pedestal.",
+                    "evidence": [
+                        {
+                            "object_id": "obj.norm.desc",
+                            "page": 4,
+                            "quote": "twin-filament lantern housing mounted on a cast-iron pedestal.",
+                        }
+                    ],
+                }
+                rc, rep, _ = self._run_check([item], f"forbid-{atype}-{force}")
+                self.assertEqual(rc, 1, f"{atype} with {force} should be refused")
+                self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep["problems"]), rep["problems"])
+
+    def test_recommended_constraint_must_keep_should(self) -> None:
+        ev = [
+            {
+                "object_id": "obj.norm.prose",
+                "page": 2,
+                "quote": "Watch operators should check the relay hourly before midnight.",
+            }
+        ]
+        # Upgraded to "must" -> refused
+        item_must = {
+            "artifact_type": "Constraint",
+            "name": "Hourly Relay Check",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Watch operators must check the relay hourly before midnight.",
+            "evidence": ev,
+        }
+        rc_must, rep_must, _ = self._run_check([item_must], "rec-must")
+        self.assertEqual(rc_must, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_must["problems"]), rep_must["problems"])
+
+        # Bare imperative without "should" -> refused
+        item_imp = {
+            "artifact_type": "Constraint",
+            "name": "Hourly Relay Check",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Check the relay hourly before midnight.",
+            "evidence": ev,
+        }
+        rc_imp, rep_imp, _ = self._run_check([item_imp], "rec-imp")
+        self.assertEqual(rc_imp, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_imp["problems"]), rep_imp["problems"])
+
+        # Keeps "should" -> accepted
+        item_ok = {
+            "artifact_type": "Constraint",
+            "name": "Hourly Relay Check",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Watch operators should check the relay hourly before midnight.",
+            "evidence": ev,
+        }
+        rc_ok, rep_ok, _ = self._run_check([item_ok], "rec-ok")
+        self.assertEqual(rc_ok, 0, rep_ok["problems"])
+
+    def test_example_skill_or_step_requires_word_example_in_text(self) -> None:
+        ev = [
+            {
+                "object_id": "obj.norm.table",
+                "page": 3,
+                "quote": "Inspect the bronze switch contacts.",
+            }
+        ]
+        skill_bad = {
+            "artifact_type": "Skill",
+            "name": "Inspect Bronze Switch Contacts",
+            "status": "candidate",
+            "source_force": "example",
+            "summary": "Inspect the bronze switch contacts.",
+            "evidence": ev,
+        }
+        rc_bad, rep_bad, _ = self._run_check([skill_bad], "ex-skill-bad")
+        self.assertEqual(rc_bad, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_bad["problems"]), rep_bad["problems"])
+
+        skill_ok = dict(skill_bad, summary="Example: inspect the bronze switch contacts.")
+        rc_ok, rep_ok, _ = self._run_check([skill_ok], "ex-skill-ok")
+        self.assertEqual(rc_ok, 0, rep_ok["problems"])
+
+        # Blueprint step with source_force: example must also say "example"
+        bp_bad_step = {
+            "artifact_type": "Blueprint",
+            "name": "Example Watch Maintenance",
+            "status": "candidate",
+            "source_force": "example",
+            "summary": "Example watch maintenance sequence.",
+            "steps": [
+                {
+                    "step_id": "step-1",
+                    "text": "Example: log compressor oil pressure at the start of every shift.",
+                    "source_force": "example",
+                    "evidence": {
+                        "object_id": "obj.norm.table",
+                        "page": 3,
+                        "quote": "Log compressor oil pressure at the start of every shift.",
+                    },
+                },
+                {
+                    "step_id": "step-2",
+                    "text": "Inspect the bronze switch contacts.",
+                    "source_force": "example",
+                    "evidence": {
+                        "object_id": "obj.norm.table",
+                        "page": 3,
+                        "quote": "Inspect the bronze switch contacts.",
+                    },
+                },
+            ],
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Log compressor oil pressure at the start of every shift.",
+                }
+            ],
+        }
+        rc_bp_bad, rep_bp_bad, _ = self._run_check([bp_bad_step], "ex-step-bad")
+        self.assertEqual(rc_bp_bad, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE:") for p in rep_bp_bad["problems"]), rep_bp_bad["problems"])
+
+        bp_ok_step = json.loads(json.dumps(bp_bad_step))
+        bp_ok_step["steps"][1]["text"] = "Example: inspect the bronze switch contacts."
+        rc_bp_ok, rep_bp_ok, _ = self._run_check([bp_ok_step], "ex-step-ok")
+        self.assertEqual(rc_bp_ok, 0, rep_bp_ok["problems"])
+
+    def test_place_vs_force_refuses_example_column_or_mark_claiming_required_or_recommended(self) -> None:
+        # 1. Table "Notional Implementation Examples" column claiming required
+        col_req = {
+            "artifact_type": "Skill",
+            "name": "Log Compressor Oil Pressure",
+            "status": "candidate",
+            "source_force": "required",
+            "summary": "Log compressor oil pressure at the start of every shift.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Log compressor oil pressure at the start of every shift.",
+                }
+            ],
+        }
+        rc1, rep1, _ = self._run_check([col_req], "place-col-req")
+        self.assertEqual(rc1, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE-PLACE:") for p in rep1["problems"]), rep1["problems"])
+
+        # 2. Table "Notional Implementation Examples" column claiming recommended
+        col_rec = dict(col_req, source_force="recommended")
+        rc2, rep2, _ = self._run_check([col_rec], "place-col-rec")
+        self.assertEqual(rc2, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE-PLACE:") for p in rep2["problems"]), rep2["problems"])
+
+        # 3. Inline "Example 3:" mark inside another column ("Notes") claiming required
+        inline_req = {
+            "artifact_type": "Skill",
+            "name": "Polish Outer Brass Bezel",
+            "status": "candidate",
+            "source_force": "required",
+            "summary": "Polish the outer brass bezel with dry cloth.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Polish the outer brass bezel with dry cloth.",
+                }
+            ],
+        }
+        rc3, rep3, _ = self._run_check([inline_req], "place-inline-req")
+        self.assertEqual(rc3, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE-PLACE:") for p in rep3["problems"]), rep3["problems"])
+
+        # 4. Prose under "### Examples" heading claiming required
+        heading_req = {
+            "artifact_type": "Skill",
+            "name": "Record Relay Coil Temperature",
+            "status": "candidate",
+            "source_force": "required",
+            "summary": "Record relay coil temperature in the blue binder.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.prose",
+                    "page": 2,
+                    "quote": "Record relay coil temperature in the blue binder at the top of the hour.",
+                }
+            ],
+        }
+        rc4, rep4, _ = self._run_check([heading_req], "place-heading-req")
+        self.assertEqual(rc4, 1)
+        self.assertTrue(any(p.startswith("DISTILL-FORCE-PLACE:") for p in rep4["problems"]), rep4["problems"])
+
+        # 5. Control: quote in Task column of the SAME table claiming recommended -> PASS
+        task_ok = {
+            "artifact_type": "Skill",
+            "name": "Inspect Horn Compressor",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Inspect the horn compressor before fog watch begins.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Inspect the horn compressor before fog watch begins.",
+                }
+            ],
+        }
+        rc5, rep5, _ = self._run_check([task_ok], "place-task-ok")
+        self.assertEqual(rc5, 0, rep5["problems"])
+
+    def test_blueprint_requires_two_anchored_steps_and_source_order(self) -> None:
+        step1 = {
+            "step_id": "step-1",
+            "text": "Cut auxiliary power at the main breaker panel.",
+            "evidence": {
+                "object_id": "obj.norm.step1",
+                "page": 4,
+                "quote": "Cut auxiliary power at the main breaker panel before opening the cabinet.",
+            },
+        }
+        step2 = {
+            "step_id": "step-2",
+            "text": "Bleed the ballast valve until the pressure dial reads zero.",
+            "evidence": {
+                "object_id": "obj.norm.step2",
+                "page": 4,
+                "quote": "Bleed the ballast valve until the pressure dial reads zero.",
+            },
+        }
+        bp_base = {
+            "artifact_type": "Blueprint",
+            "name": "Cabinet Shutdown Sequence",
+            "status": "candidate",
+            "source_force": "required",
+            "summary": "Cut auxiliary power and bleed the ballast valve.",
+            "evidence": [step1["evidence"]],
+        }
+
+        # Stepless -> refused
+        rc0, rep0, _ = self._run_check([bp_base], "bp-stepless")
+        self.assertEqual(rc0, 1)
+        self.assertTrue(any(p.startswith("DISTILL-BLUEPRINT:") for p in rep0["problems"]), rep0["problems"])
+
+        # 1-step -> refused
+        rc1, rep1, _ = self._run_check([dict(bp_base, steps=[step1])], "bp-1step")
+        self.assertEqual(rc1, 1)
+        self.assertTrue(any(p.startswith("DISTILL-BLUEPRINT:") for p in rep1["problems"]), rep1["problems"])
+
+        # Missing step anchor -> refused
+        bad_step2 = {"step_id": "step-2", "text": "Bleed the ballast valve."}
+        rc_no_ev, rep_no_ev, _ = self._run_check([dict(bp_base, steps=[step1, bad_step2])], "bp-no-step-ev")
+        self.assertEqual(rc_no_ev, 1)
+        self.assertTrue(any(p.startswith("DISTILL-BLUEPRINT:") for p in rep_no_ev["problems"]), rep_no_ev["problems"])
+
+        # Reversed source order without unordered declaration -> refused
+        rc_rev, rep_rev, _ = self._run_check([dict(bp_base, steps=[step2, step1])], "bp-rev")
+        self.assertEqual(rc_rev, 1)
+        self.assertTrue(any(p.startswith("DISTILL-BLUEPRINT-ORDER:") for p in rep_rev["problems"]), rep_rev["problems"])
+
+        # Unordered without source_order_note -> refused
+        rc_un_no_note, rep_un_no_note, _ = self._run_check(
+            [dict(bp_base, steps=[step2, step1], order_meaning="unordered")], "bp-un-no-note"
+        )
+        self.assertEqual(rc_un_no_note, 1)
+        self.assertTrue(
+            any(p.startswith("DISTILL-BLUEPRINT:") for p in rep_un_no_note["problems"]), rep_un_no_note["problems"]
+        )
+
+        # Ordered in source order -> PASS
+        rc_ok, rep_ok, _ = self._run_check([dict(bp_base, steps=[step1, step2])], "bp-ok")
+        self.assertEqual(rc_ok, 0, rep_ok["problems"])
+
+        # Reversed WITH order_meaning="unordered" AND source_order_note -> PASS
+        rc_un_ok, rep_un_ok, _ = self._run_check(
+            [
+                dict(
+                    bp_base,
+                    steps=[step2, step1],
+                    order_meaning="unordered",
+                    source_order_note={
+                        "page": 1,
+                        "quote": "Row placement inside station tables carries no prescribed execution sequence.",
+                    },
+                )
+            ],
+            "bp-un-ok",
+        )
+        self.assertEqual(rc_un_ok, 0, rep_un_ok["problems"])
+
+    def test_same_name_different_summary_reported_not_silently_joined(self) -> None:
+        item_a = {
+            "artifact_type": "Skill",
+            "name": "Watch Handover Check",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Inspect the horn compressor before fog watch begins.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Inspect the horn compressor before fog watch begins.",
+                }
+            ],
+        }
+        item_b = {
+            "artifact_type": "Skill",
+            "name": "  watch   handover check ",
+            "status": "candidate",
+            "source_force": "recommended",
+            "summary": "Verify lens alignment on watch handover.",
+            "evidence": [
+                {
+                    "object_id": "obj.norm.table",
+                    "page": 3,
+                    "quote": "Verify lens alignment on watch handover.",
+                }
+            ],
+        }
+        rc, rep, out_dir = self._run_check([item_a, item_b], "name-conflict")
+        self.assertEqual(rc, 0, rep["problems"])
+        self.assertEqual(rep["duplicates_joined"], 0)
+        self.assertEqual(rep["items_deduplicated"], 2)
+        self.assertEqual(rep["name_conflicts_count"], 1)
+        self.assertEqual(len(rep["name_conflicts"]), 1)
+        self.assertEqual(rep["name_conflicts"][0]["normalized_name"], "watch handover check")
+        cands = [json.loads(line) for line in (out_dir / "candidates.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(cands), 2)
+
+    def test_prepare_includes_book_note_in_every_brief_and_prompt(self) -> None:
+        self.assertIsNotNone(self.prep_manifest.get("book_note"))
+        self.assertEqual(self.prep_manifest["book_note"]["page"], 1)
+        self.assertIn("examples are not mandatory for compliance", self.prep_manifest["book_note"]["text"])
+        for entry in self.prep_manifest["briefs"]:
+            brief = json.loads((self.prep_dir / entry["file"]).read_text(encoding="utf-8"))
+            self.assertEqual(brief.get("book_note"), self.prep_manifest["book_note"])
+            prompt = dext.render_prompt(brief)
+            self.assertIn("examples are not mandatory for compliance", prompt)
+            self.assertIn("page 1", prompt.lower())
+
+        # Explicit --book-note-page / --book-note-text override (verified against package)
+        out_exp = self.tmp / "prep-explicit-note"
+        explicit_text = "Station illustrations are purely advisory: examples are not mandatory for compliance, and crews may adopt alternative local methods."
+        m_exp = dprep.prepare_package(
+            self.pkg_dir,
+            out_exp,
+            book_note_page=1,
+            book_note_text=explicit_text,
+        )
+        self.assertEqual(m_exp["book_note"]["selection"], "explicit")
+        self.assertEqual(m_exp["book_note"]["text"], explicit_text)
+
+        # Fabricated book note must be refused
+        with self.assertRaises(dc.DistillError) as ctx:
+            dprep.prepare_package(
+                self.pkg_dir,
+                self.tmp / "prep-bad-note",
+                book_note_page=1,
+                book_note_text="This disclaimer text does not exist anywhere on page 1.",
+            )
+        self.assertEqual(ctx.exception.code, "DISTILL-BOOK-NOTE")
+
+    def test_redact_quotes_also_redacts_blueprint_steps_and_order_note(self) -> None:
+        item = {
+            "artifact_type": "Blueprint",
+            "name": "Unordered Shutdown",
+            "status": "candidate",
+            "source_force": "required",
+            "summary": "Shutdown steps whose order is stated as non-binding.",
+            "order_meaning": "unordered",
+            "source_order_note": {
+                "page": 1,
+                "quote": "Row placement inside station tables carries no prescribed execution sequence.",
+            },
+            "steps": [
+                {
+                    "step_id": "step-1",
+                    "text": "Bleed the ballast valve.",
+                    "evidence": {
+                        "object_id": "obj.norm.step2",
+                        "page": 4,
+                        "quote": "Bleed the ballast valve until the pressure dial reads zero.",
+                    },
+                },
+                {
+                    "step_id": "step-2",
+                    "text": "Cut auxiliary power.",
+                    "evidence": {
+                        "object_id": "obj.norm.step1",
+                        "page": 4,
+                        "quote": "Cut auxiliary power at the main breaker panel before opening the cabinet.",
+                    },
+                },
+            ],
+            "evidence": [
+                {
+                    "object_id": "obj.norm.step1",
+                    "page": 4,
+                    "quote": "Cut auxiliary power at the main breaker panel before opening the cabinet.",
+                }
+            ],
+        }
+        ext_dir = self.tmp / "ext-red-bp"
+        ext_dir.mkdir(parents=True, exist_ok=True)
+        env = dext.build_extract_envelope(
+            brief=self.brief1,
+            raw_response_bytes=json.dumps({"items": [item]}, sort_keys=True).encode("utf-8"),
+        )
+        (ext_dir / "extract-0001.json").write_bytes(dc.canonical_json_bytes(env))
+        out_dir = self.tmp / "chk-red-bp"
+        rc, rep = dchk.check_distillation(self.pkg_dir, ext_dir, out_dir, redact_quotes=True)
+        self.assertEqual(rc, 0, rep["problems"])
+        cand = json.loads((out_dir / "candidates.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertNotIn("quote", cand["source_order_note"])
+        self.assertRegex(cand["source_order_note"]["quote_sha256"], r"^[0-9a-f]{64}$")
+        for st in cand["steps"]:
+            self.assertNotIn("quote", st["evidence"])
+            self.assertRegex(st["evidence"]["quote_sha256"], r"^[0-9a-f]{64}$")
 
 
 if __name__ == "__main__":

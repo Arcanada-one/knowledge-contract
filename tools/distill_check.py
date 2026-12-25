@@ -141,6 +141,237 @@ def _collect_extract_files(extracts_path: Path) -> list[Path]:
     raise dc.DistillError("DISTILL-EXTRACT", f"extracts path not found: {extracts_path}")
 
 
+_SHOULD_RE = re.compile(r"\bshould\b", re.IGNORECASE)
+_EXAMPLE_WORD_RE = re.compile(r"\bexample\b", re.IGNORECASE)
+
+
+def _primary_text(record: dict[str, Any], keys: tuple[str, ...]) -> str:
+    for key in keys:
+        val = record.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
+
+
+def _validate_evidence_anchor(
+    ev: Any,
+    ewhere: str,
+    pkg: dc.LoadedPackage,
+    effective_force: str | None,
+) -> tuple[list[str], tuple[int, int] | None, str | None]:
+    """Validate one (object_id, page, quote) anchor; return (problems, source_pos, example_place)."""
+    problems: list[str] = []
+    if not isinstance(ev, dict):
+        return [f"DISTILL-STRUCT: {ewhere}: evidence entry must be a JSON object"], None, None
+
+    ev_digest = ev.get("manifest_digest")
+    if ev_digest is not None and ev_digest != pkg.manifest_digest:
+        problems.append(
+            f"DISTILL-DIGEST: {ewhere}: manifest_digest {ev_digest!r} differs from package manifest {pkg.manifest_digest!r}"
+        )
+    oid = ev.get("object_id")
+    if not isinstance(oid, str) or oid not in pkg.objects_by_id:
+        problems.append(f"DISTILL-OBJECT: {ewhere}: object_id {oid!r} not found in package objects.jsonl")
+        return problems, None, None
+
+    src_obj = pkg.objects_by_id[oid]
+    page = ev.get("page")
+    if not dc.page_matches_object(page, src_obj):
+        int_pages, str_locs = dc.object_anchor_pages(src_obj)
+        expected_desc = int_pages if int_pages else str_locs
+        problems.append(
+            f"DISTILL-PAGE: {ewhere}: page {page!r} does not match anchors {expected_desc!r} of {oid!r}"
+        )
+
+    quote = ev.get("quote")
+    source_pos: tuple[int, int] | None = None
+    ex_place: str | None = None
+    if not isinstance(quote, str) or not quote.strip():
+        problems.append(f"DISTILL-QUOTE-LEN: {ewhere}: quote must be a non-empty string")
+    else:
+        wc = dc.word_count(quote)
+        if wc > dc.MAX_QUOTE_WORDS:
+            problems.append(
+                f"DISTILL-QUOTE-LEN: {ewhere}: quote has {wc} words, exceeds limit {dc.MAX_QUOTE_WORDS}"
+            )
+        src_text = str(src_obj.get("text", ""))
+        if not dc.quote_matches_verbatim(quote, src_text):
+            problems.append(
+                f"DISTILL-QUOTE-MISMATCH: {ewhere}: quote does not stand word-for-word in {oid!r}"
+            )
+        else:
+            offset = dc.quote_offset_in_text(quote, src_text)
+            if offset is not None:
+                source_pos = (pkg.object_index_by_id[oid], offset)
+            ex_place = dc.detect_example_place(quote, src_text)
+            if ex_place is not None:
+                if effective_force in dc.NORMATIVE_RULE_FORCES:
+                    problems.append(
+                        f"DISTILL-FORCE-PLACE: {ewhere}: quote stands behind {ex_place} in {oid!r} "
+                        f"but claims source_force={effective_force!r}"
+                    )
+                elif effective_force is None:
+                    problems.append(
+                        f"DISTILL-FORCE-PLACE: {ewhere}: quote stands behind {ex_place} in {oid!r} "
+                        "without source_force='example'"
+                    )
+
+    return problems, source_pos, ex_place
+
+
+def _extract_step_anchors(step: dict[str, Any]) -> list[Any] | None:
+    if "evidence" in step:
+        ev = step["evidence"]
+        if isinstance(ev, dict):
+            return [ev]
+        if isinstance(ev, list) and ev:
+            return ev
+        return None
+    if any(k in step for k in ("object_id", "page", "quote")):
+        return [{"object_id": step.get("object_id"), "page": step.get("page"), "quote": step.get("quote")}]
+    return None
+
+
+def _validate_blueprint(
+    item: dict[str, Any],
+    where: str,
+    pkg: dc.LoadedPackage,
+    item_force: str | None,
+) -> list[str]:
+    problems: list[str] = []
+
+    order_meaning = item.get("order_meaning", "ordered")
+    if order_meaning not in dc.ORDER_MEANING_SET:
+        problems.append(
+            f"DISTILL-BLUEPRINT: {where}: order_meaning must be one of {list(dc.ORDER_MEANINGS)}, got {order_meaning!r}"
+        )
+    elif order_meaning == "unordered":
+        note = item.get("source_order_note")
+        if isinstance(note, str):
+            if len(note.strip()) < 10:
+                problems.append(
+                    f"DISTILL-BLUEPRINT: {where}: order_meaning='unordered' requires a non-empty source_order_note"
+                )
+        elif isinstance(note, dict):
+            note_quote = note.get("quote")
+            note_page = note.get("page")
+            note_oid = note.get("object_id")
+            if not isinstance(note_quote, str) or not note_quote.strip():
+                problems.append(
+                    f"DISTILL-BLUEPRINT: {where}.source_order_note: quote must be a non-empty string"
+                )
+            else:
+                wc = dc.word_count(note_quote)
+                if wc > dc.MAX_QUOTE_WORDS:
+                    problems.append(
+                        f"DISTILL-QUOTE-LEN: {where}.source_order_note: quote has {wc} words, exceeds limit {dc.MAX_QUOTE_WORDS}"
+                    )
+                if note_oid is not None:
+                    if not isinstance(note_oid, str) or note_oid not in pkg.objects_by_id:
+                        problems.append(
+                            f"DISTILL-OBJECT: {where}.source_order_note: object_id {note_oid!r} not found in package"
+                        )
+                    else:
+                        src_obj = pkg.objects_by_id[note_oid]
+                        if not dc.page_matches_object(note_page, src_obj):
+                            problems.append(
+                                f"DISTILL-PAGE: {where}.source_order_note: page {note_page!r} does not match {note_oid!r}"
+                            )
+                        if not dc.quote_matches_verbatim(note_quote, str(src_obj.get("text", ""))):
+                            problems.append(
+                                f"DISTILL-QUOTE-MISMATCH: {where}.source_order_note: quote does not match {note_oid!r}"
+                            )
+                elif note_page is None or not dc.quote_matches_page_in_package(note_quote, note_page, pkg):
+                    problems.append(
+                        f"DISTILL-BLUEPRINT: {where}.source_order_note: quote does not match page {note_page!r} in package"
+                    )
+        else:
+            problems.append(
+                f"DISTILL-BLUEPRINT: {where}: order_meaning='unordered' requires source_order_note citing the source"
+            )
+
+    steps = item.get("steps")
+    if not isinstance(steps, list) or len(steps) < 2:
+        count_desc = len(steps) if isinstance(steps, list) else 0
+        problems.append(
+            f"DISTILL-BLUEPRINT: {where}: Blueprint requires at least 2 sourced steps, got {count_desc}"
+        )
+        return problems
+
+    step_positions: list[tuple[int, int]] = []
+    all_positions_known = True
+
+    for s_idx, step in enumerate(steps):
+        swhere = f"{where}.steps[{s_idx}]"
+        if not isinstance(step, dict):
+            problems.append(f"DISTILL-BLUEPRINT: {swhere}: step must be a JSON object")
+            all_positions_known = False
+            continue
+
+        step_text = _primary_text(step, ("text", "action", "description", "summary"))
+        if not step_text:
+            problems.append(f"DISTILL-BLUEPRINT: {swhere}: step must include non-empty text/action/description")
+
+        step_force_raw = step.get("source_force")
+        if step_force_raw is not None:
+            if not isinstance(step_force_raw, str) or step_force_raw not in dc.SOURCE_FORCE_SET:
+                problems.append(
+                    f"DISTILL-FORCE: {swhere}: source_force must be one of {list(dc.SOURCE_FORCES)}, got {step_force_raw!r}"
+                )
+                effective_step_force = None
+            else:
+                effective_step_force = step_force_raw
+        else:
+            effective_step_force = item_force
+
+        anchors = _extract_step_anchors(step)
+        if not anchors:
+            problems.append(
+                f"DISTILL-BLUEPRINT: {swhere}: each Blueprint step must carry its own (object_id, page, quote) anchor"
+            )
+            all_positions_known = False
+            continue
+
+        first_pos: tuple[int, int] | None = None
+        any_example_place = False
+        for a_idx, anc in enumerate(anchors):
+            awhere = f"{swhere}.evidence[{a_idx}]" if len(anchors) > 1 else f"{swhere}.evidence"
+            a_probs, pos, ex_place = _validate_evidence_anchor(anc, awhere, pkg, effective_step_force)
+            problems.extend(a_probs)
+            if first_pos is None and pos is not None:
+                first_pos = pos
+            if ex_place is not None:
+                any_example_place = True
+
+        if first_pos is None:
+            all_positions_known = False
+        else:
+            step_positions.append(first_pos)
+
+        if (effective_step_force == "example" or any_example_place) and step_text:
+            if not _EXAMPLE_WORD_RE.search(step_text):
+                problems.append(
+                    f"DISTILL-FORCE: {swhere}: example Blueprint step text must explicitly say 'example'"
+                )
+
+    if all_positions_known and len(step_positions) == len(steps):
+        if len(set(step_positions)) < len(step_positions):
+            problems.append(
+                f"DISTILL-BLUEPRINT: {where}: each Blueprint step must anchor its own distinct place in the source"
+            )
+        elif order_meaning == "ordered":
+            for i in range(len(step_positions) - 1):
+                if step_positions[i] >= step_positions[i + 1]:
+                    problems.append(
+                        f"DISTILL-BLUEPRINT-ORDER: {where}: step[{i}] position {step_positions[i]} does not precede "
+                        f"step[{i + 1}] position {step_positions[i + 1]} in source order (set order_meaning='unordered' "
+                        "with source_order_note if the source states order is not significant)"
+                    )
+                    break
+
+    return problems
+
+
 def _validate_item(
     item: Any,
     where: str,
@@ -165,6 +396,40 @@ def _validate_item(
             f"DISTILL-STATUS: {where}: status must be {dc.REQUIRED_STATUS!r}, got {status!r} (INVALID_AUTHORITY_FROM_SOURCE)"
         )
 
+    raw_force = item.get("source_force")
+    source_force: str | None = None
+    if not isinstance(raw_force, str) or raw_force not in dc.SOURCE_FORCE_SET:
+        problems.append(
+            f"DISTILL-FORCE: {where}: source_force is required and must be one of {list(dc.SOURCE_FORCES)}, got {raw_force!r}"
+        )
+    else:
+        source_force = raw_force
+
+    if source_force is not None:
+        if atype in ("Constraint", "SuccessCriterion") and source_force not in dc.NORMATIVE_RULE_FORCES:
+            problems.append(
+                f"DISTILL-FORCE: {where}: {atype} cannot have source_force={source_force!r} "
+                "(only 'required' or 'recommended' allowed)"
+            )
+        if atype == "Constraint" and source_force == "recommended":
+            ctext = _primary_text(item, ("summary", "statement", "text", "description"))
+            if not ctext or not _SHOULD_RE.search(ctext):
+                problems.append(
+                    f"DISTILL-FORCE: {where}: Constraint with source_force='recommended' must keep 'should' in its text"
+                )
+        if atype == "Skill" and source_force == "example":
+            stext = _primary_text(item, ("summary", "text", "description"))
+            if not stext or not _EXAMPLE_WORD_RE.search(stext):
+                problems.append(
+                    f"DISTILL-FORCE: {where}: Skill with source_force='example' must explicitly say 'example' in its text"
+                )
+        if atype == "Blueprint" and source_force == "example":
+            btext = _primary_text(item, ("summary", "text", "description"))
+            if btext and not _EXAMPLE_WORD_RE.search(btext):
+                problems.append(
+                    f"DISTILL-FORCE: {where}: Blueprint with source_force='example' must explicitly say 'example' in its summary"
+                )
+
     item_pkg = item.get("package_id")
     if item_pkg is not None and item_pkg != pkg.manifest["package_id"]:
         problems.append(
@@ -188,39 +453,11 @@ def _validate_item(
     else:
         for e_idx, ev in enumerate(evidence):
             ewhere = f"{where}.evidence[{e_idx}]"
-            if not isinstance(ev, dict):
-                problems.append(f"DISTILL-STRUCT: {ewhere}: evidence entry must be a JSON object")
-                continue
-            ev_digest = ev.get("manifest_digest")
-            if ev_digest is not None and ev_digest != pkg.manifest_digest:
-                problems.append(
-                    f"DISTILL-DIGEST: {ewhere}: manifest_digest {ev_digest!r} differs from package manifest {pkg.manifest_digest!r}"
-                )
-            oid = ev.get("object_id")
-            if not isinstance(oid, str) or oid not in pkg.objects_by_id:
-                problems.append(f"DISTILL-OBJECT: {ewhere}: object_id {oid!r} not found in package objects.jsonl")
-                continue
-            src_obj = pkg.objects_by_id[oid]
-            page = ev.get("page")
-            if not dc.page_matches_object(page, src_obj):
-                int_pages, str_locs = dc.object_anchor_pages(src_obj)
-                expected_desc = int_pages if int_pages else str_locs
-                problems.append(
-                    f"DISTILL-PAGE: {ewhere}: page {page!r} does not match anchors {expected_desc!r} of {oid!r}"
-                )
-            quote = ev.get("quote")
-            if not isinstance(quote, str) or not quote.strip():
-                problems.append(f"DISTILL-QUOTE-LEN: {ewhere}: quote must be a non-empty string")
-            else:
-                wc = dc.word_count(quote)
-                if wc > dc.MAX_QUOTE_WORDS:
-                    problems.append(
-                        f"DISTILL-QUOTE-LEN: {ewhere}: quote has {wc} words, exceeds limit {dc.MAX_QUOTE_WORDS}"
-                    )
-                if not dc.quote_matches_verbatim(quote, str(src_obj.get("text", ""))):
-                    problems.append(
-                        f"DISTILL-QUOTE-MISMATCH: {ewhere}: quote does not stand word-for-word in {oid!r}"
-                    )
+            ev_probs, _, _ = _validate_evidence_anchor(ev, ewhere, pkg, source_force)
+            problems.extend(ev_probs)
+
+    if atype == "Blueprint":
+        problems.extend(_validate_blueprint(item, where, pkg, source_force))
 
     if external_schema is not None:
         for err in external_schema.validate_item(item):
@@ -235,17 +472,41 @@ def _evidence_sort_key(ev: dict[str, Any]) -> tuple[str, str, str]:
     return (str(ev.get("object_id", "")), str(ev.get("page", "")), str(qhash))
 
 
+def _redact_item_quotes(item: dict[str, Any]) -> None:
+    if isinstance(item.get("steps"), list):
+        for step in item["steps"]:
+            if not isinstance(step, dict):
+                continue
+            if isinstance(step.get("evidence"), dict):
+                step["evidence"] = dc.redact_evidence_for_public(step["evidence"])
+            elif isinstance(step.get("evidence"), list):
+                step["evidence"] = [
+                    dc.redact_evidence_for_public(e) if isinstance(e, dict) else e
+                    for e in step["evidence"]
+                ]
+            elif "quote" in step and isinstance(step["quote"], str):
+                q = step.pop("quote")
+                step["quote_sha256"] = dc.sha256_text(q)
+                step["quote_word_count"] = dc.word_count(q)
+    note = item.get("source_order_note")
+    if isinstance(note, dict) and isinstance(note.get("quote"), str):
+        item["source_order_note"] = dc.redact_evidence_for_public(note)
+
+
 def deduplicate_items(
     items: list[dict[str, Any]],
     redact_quotes: bool = False,
-) -> tuple[list[dict[str, Any]], int]:
-    """Deterministically deduplicate candidate items within one book by (artifact_type, normalized_name)."""
-    merged_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+) -> tuple[list[dict[str, Any]], int, list[dict[str, Any]]]:
+    """Deterministically deduplicate identical candidates and report same-name different-summary conflicts."""
+    merged_by_key: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     duplicates_joined = 0
 
     for raw in items:
         item = copy.deepcopy(raw)
-        key = (str(item["artifact_type"]), dc.normalize_name(str(item["name"])))
+        norm_name = dc.normalize_name(str(item["name"]))
+        norm_summary = dc.collapse_whitespace(str(item.get("summary", ""))).casefold()
+        sforce = str(item.get("source_force", ""))
+        key = (str(item["artifact_type"]), norm_name, norm_summary, sforce)
         if key not in merged_by_key:
             merged_by_key[key] = item
         else:
@@ -259,7 +520,6 @@ def deduplicate_items(
     result: list[dict[str, Any]] = []
     for key in sorted(merged_by_key):
         item = merged_by_key[key]
-        # Deduplicate and sort evidence entries deterministically
         seen_ev: dict[tuple[str, str, str], dict[str, Any]] = {}
         for ev in item.get("evidence", []):
             ev_copy = dc.redact_evidence_for_public(ev) if redact_quotes else dict(ev)
@@ -267,11 +527,47 @@ def deduplicate_items(
             if ev_key not in seen_ev:
                 seen_ev[ev_key] = ev_copy
         item["evidence"] = [seen_ev[k] for k in sorted(seen_ev)]
+        if redact_quotes:
+            _redact_item_quotes(item)
         if "omitted_fields" in item:
             item["omitted_fields"] = sorted(set(item["omitted_fields"]))
         result.append(item)
 
-    return result, duplicates_joined
+    # Detect same normalized name with different summaries (never silently joined)
+    by_norm_name: dict[str, list[dict[str, Any]]] = {}
+    for item in result:
+        nn = dc.normalize_name(str(item["name"]))
+        by_norm_name.setdefault(nn, []).append(item)
+
+    name_conflicts: list[dict[str, Any]] = []
+    for nn in sorted(by_norm_name):
+        group = by_norm_name[nn]
+        distinct_summaries = {dc.collapse_whitespace(str(it.get("summary", ""))).casefold() for it in group}
+        if len(group) >= 2 and len(distinct_summaries) >= 2:
+            atypes = sorted({str(it["artifact_type"]) for it in group})
+            name_conflicts.append(
+                {
+                    "normalized_name": nn,
+                    "artifact_types": atypes,
+                    "same_type": len(atypes) == 1,
+                    "candidate_count": len(group),
+                    "candidates": [
+                        {
+                            "artifact_type": it["artifact_type"],
+                            "name": it["name"],
+                            "source_force": it.get("source_force"),
+                            "summary": it.get("summary", ""),
+                            "anchors": [
+                                {"object_id": e.get("object_id"), "page": e.get("page")}
+                                for e in it.get("evidence", [])
+                            ],
+                        }
+                        for it in group
+                    ],
+                }
+            )
+
+    return result, duplicates_joined, name_conflicts
 
 
 def _build_stage_receipt(
@@ -341,6 +637,9 @@ def check_distillation(
     extract_files = _collect_extract_files(extracts_path)
     extract_digests: list[bytes] = []
     all_raw_items: list[dict[str, Any]] = []
+    total_items_seen = 0
+    items_refused_count = 0
+    refused_items_by_reason: dict[str, int] = {}
     total_in_bytes = 0
     total_out_bytes = 0
     in_tokens_sum = 0
@@ -348,6 +647,7 @@ def check_distillation(
     in_tokens_measured = True
     out_tokens_measured = True
     omitted_fields_total = 0
+    omitted_items_count = 0
 
     for ef in extract_files:
         raw_bytes = ef.read_bytes()
@@ -388,16 +688,27 @@ def check_distillation(
             in_tokens_measured = False
             out_tokens_measured = False
 
+        raw_omitted_items = env.get("omitted_items")
+        if isinstance(raw_omitted_items, list):
+            omitted_items_count += len(raw_omitted_items)
+        elif isinstance(env.get("omitted_items_count"), int):
+            omitted_items_count += env["omitted_items_count"]
+
         items = env.get("items")
         if not isinstance(items, list):
             problems.append(f"DISTILL-EXTRACT: {ef.name}: missing 'items' array")
             continue
 
         for idx, item in enumerate(items):
+            total_items_seen += 1
             where = f"{ef.name}:items[{idx}]"
             item_problems = _validate_item(item, where, pkg, external_schema)
             problems.extend(item_problems)
-            if not item_problems:
+            if item_problems:
+                items_refused_count += 1
+                for code in sorted({p.split(":", 1)[0] for p in item_problems}):
+                    refused_items_by_reason[code] = refused_items_by_reason.get(code, 0) + 1
+            else:
                 all_raw_items.append(item)
                 omitted = item.get("omitted_fields", [])
                 if isinstance(omitted, list):
@@ -421,6 +732,19 @@ def check_distillation(
     report_path = out_dir / "check-report.json"
     receipt_path = out_dir / "stage-receipt.json"
 
+    refused_by_reason: dict[str, int] = {}
+    for p in problems:
+        code = p.split(":", 1)[0]
+        refused_by_reason[code] = refused_by_reason.get(code, 0) + 1
+    refused_by_reason = dict(sorted(refused_by_reason.items()))
+    refused_items_by_reason = dict(sorted(refused_items_by_reason.items()))
+
+    by_force: dict[str, int] = {f: 0 for f in dc.SOURCE_FORCES}
+    by_type_and_force: dict[str, dict[str, int]] = {
+        t: {f: 0 for f in dc.SOURCE_FORCES} for t in dc.ARTIFACT_TYPES
+    }
+    name_conflicts: list[dict[str, Any]] = []
+
     if problems:
         if candidates_path.exists():
             candidates_path.unlink()
@@ -428,15 +752,21 @@ def check_distillation(
         duplicates_joined = 0
         by_type = {t: 0 for t in dc.ARTIFACT_TYPES}
         outcome = "refused"
-        codes = sorted({p.split(":", 1)[0] for p in problems})
+        codes = sorted(refused_by_reason)
         reason = f"distill check refused ({len(problems)} problem(s): {', '.join(codes)})"
         outputs: list[dict[str, str]] = []
     else:
-        deduped, duplicates_joined = deduplicate_items(all_raw_items, redact_quotes=redact_quotes)
+        deduped, duplicates_joined, name_conflicts = deduplicate_items(
+            all_raw_items, redact_quotes=redact_quotes
+        )
         dedup_count = len(deduped)
         by_type = {t: 0 for t in dc.ARTIFACT_TYPES}
         for item in deduped:
-            by_type[item["artifact_type"]] += 1
+            atype = item["artifact_type"]
+            sforce = item["source_force"]
+            by_type[atype] += 1
+            by_force[sforce] += 1
+            by_type_and_force[atype][sforce] += 1
         candidates_bytes = dc.canonical_jsonl_bytes(deduped)
         candidates_path.write_bytes(candidates_bytes)
         outcome = "done"
@@ -452,11 +782,20 @@ def check_distillation(
         "outcome": outcome,
         "external_schema_checked": external_schema is not None,
         "quotes_redacted": redact_quotes,
+        "items_total_seen": total_items_seen,
         "items_raw": len(all_raw_items),
+        "items_refused": items_refused_count,
         "items_deduplicated": dedup_count,
         "duplicates_joined": duplicates_joined,
+        "name_conflicts_count": len(name_conflicts),
+        "name_conflicts": name_conflicts,
         "items_by_type": by_type,
+        "items_by_source_force": by_force,
+        "items_by_type_and_force": by_type_and_force,
+        "refused_by_reason": refused_by_reason,
+        "refused_items_by_reason": refused_items_by_reason,
         "omitted_fields_total": omitted_fields_total,
+        "omitted_items_count": omitted_items_count,
         "usage": {
             "input_bytes": total_in_bytes,
             "output_bytes": total_out_bytes,
@@ -475,9 +814,12 @@ def check_distillation(
         {"name": "distill_stage", "status": "measured", "value": "distill"},
         {"name": "external_schema_checked", "status": "measured", "value": external_schema is not None},
         {"name": "items_raw", "status": "measured", "value": len(all_raw_items)},
+        {"name": "items_refused", "status": "measured", "value": items_refused_count},
         {"name": "items_deduplicated", "status": "measured", "value": dedup_count},
         {"name": "duplicates_joined", "status": "measured", "value": duplicates_joined},
+        {"name": "name_conflicts_count", "status": "measured", "value": len(name_conflicts)},
         {"name": "omitted_fields_total", "status": "measured", "value": omitted_fields_total},
+        {"name": "omitted_items_count", "status": "measured", "value": omitted_items_count},
         {"name": "input_bytes", "status": "measured", "value": total_in_bytes},
         {"name": "output_bytes", "status": "measured", "value": total_out_bytes},
     ]
@@ -546,7 +888,8 @@ def main(argv: list[str] | None = None) -> int:
     if rc == 0:
         print(
             f"DISTILL_CHECK_PASS raw={report['items_raw']} dedup={report['items_deduplicated']} "
-            f"joined={report['duplicates_joined']} (candidates only; no KC2 admission)"
+            f"joined={report['duplicates_joined']} conflicts={report['name_conflicts_count']} "
+            "(candidates only; no KC2 admission)"
         )
     else:
         for problem in report["problems"]:

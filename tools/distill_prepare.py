@@ -47,6 +47,126 @@ _CHAPTER_HEADING_RE = re.compile(
 _TOC_DOT_LEADER_RE = re.compile(r"\.{4,}\s*\d+\s*$")
 _INDEX_ENTRY_RE = re.compile(r"^[^.?!]{2,60},\s*\d+(?:\s*[-–]\s*\d+)?(?:,\s*\d+(?:\s*[-–]\s*\d+)?)+$")
 
+DEFAULT_BOOK_NOTE_MAX_CHARS = 1600
+_BOOK_NOTE_STRONG_PATTERNS = (
+    re.compile(r"\bno\s+examples?\b[^.\n]{0,80}\b(?:required|mandatory)\b", re.IGNORECASE),
+    re.compile(
+        r"\bexamples?\s+(?:are|is)\s+(?:not\s+required|not\s+mandatory|optional|non-normative|illustrative|notional)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bnotional\s+(?:implementation\s+)?examples?\b", re.IGNORECASE),
+    re.compile(r"\border\s+of\b[^.\n]{0,120}\bnot\s+intended\s+to\s+imply\b", re.IGNORECASE),
+    re.compile(r"\brfc\s*2119\b", re.IGNORECASE),
+    re.compile(r"\bkey\s+words?\b[^.\n]{0,80}\b(?:must|shall|should)\b", re.IGNORECASE),
+)
+_BOOK_NOTE_MEDIUM_PATTERNS = (
+    re.compile(r"\b(?:non-normative|normative|informative)\b", re.IGNORECASE),
+    re.compile(r"\bdoes\s+not\s+prescribe\b", re.IGNORECASE),
+    re.compile(r"\bnot\s+the\s+only\s+feasible\b", re.IGNORECASE),
+    re.compile(r"\bsequence\s+of\s+implementation\b", re.IGNORECASE),
+    re.compile(r"\bnot\s+prioritized\b", re.IGNORECASE),
+    re.compile(r"\bterms?\s+like\b[^.\n]{0,120}\bnot\s+defined\b", re.IGNORECASE),
+    re.compile(r"\bscope\s+and\s+conventions?\b", re.IGNORECASE),
+)
+
+
+def _score_disclaimer_paragraph(para: str) -> int:
+    clean = dc.collapse_whitespace(para)
+    if len(clean) < 25:
+        return 0
+    # Skip pipe-table rows and bare markdown headings
+    first = para.strip().splitlines()[0].strip() if para.strip() else ""
+    if first.startswith("|") or first.startswith("#"):
+        return 0
+    score = 0
+    for pat in _BOOK_NOTE_STRONG_PATTERNS:
+        if pat.search(clean):
+            score += 4
+    for pat in _BOOK_NOTE_MEDIUM_PATTERNS:
+        if pat.search(clean):
+            score += 2
+    return score
+
+
+def _split_paragraphs_for_note(text: str) -> list[str]:
+    """Split page text into paragraphs (splitting on blank lines or bullet boundaries)."""
+    chunks: list[str] = []
+    cur: list[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            if cur:
+                chunks.append("\n".join(cur))
+                cur = []
+            continue
+        if s.startswith(("•", "- ", "* ")) and cur:
+            chunks.append("\n".join(cur))
+            cur = [s]
+            continue
+        cur.append(s)
+    if cur:
+        chunks.append("\n".join(cur))
+    return chunks
+
+
+def detect_book_note(
+    pkg: dc.LoadedPackage,
+    max_chars: int = DEFAULT_BOOK_NOTE_MAX_CHARS,
+) -> dict[str, Any] | None:
+    """Deterministically extract one book-level scope/examples/terminology note with its page."""
+    candidates: list[tuple[int, int, Any, str, str]] = []
+    # Tuple: (-total_score, order_rank, page, source_label, combined_text)
+
+    def _evaluate_source(order_rank: int, page: Any, source_label: str, text: str) -> None:
+        paras = _split_paragraphs_for_note(text)
+        scored = [(idx, _score_disclaimer_paragraph(p), dc.collapse_whitespace(p)) for idx, p in enumerate(paras)]
+        hits = [(idx, sc, txt) for idx, sc, txt in scored if sc >= 2]
+        if not hits:
+            return
+        total_score = sum(sc for _, sc, _ in hits)
+        if total_score < 4:
+            return
+        selected: list[str] = []
+        used = 0
+        for _, _, txt in hits:
+            extra = len(txt) + (2 if selected else 0)
+            if selected and used + extra > max_chars:
+                break
+            selected.append(txt[:max_chars] if not selected and len(txt) > max_chars else txt)
+            used += extra
+        passage = "\n\n".join(selected).strip()
+        if passage:
+            candidates.append((-total_score, order_rank, page, source_label, passage))
+
+    if pkg.document_pages:
+        for rank, page_num in enumerate(sorted(pkg.document_pages)):
+            _evaluate_source(rank, page_num, "document.md", pkg.document_pages[page_num])
+    else:
+        for rank, obj in enumerate(pkg.objects):
+            int_pages, str_locs = dc.object_anchor_pages(obj)
+            page: Any = int_pages[0] if int_pages else (str_locs[0] if str_locs else "unknown")
+            _evaluate_source(rank, page, obj["object_id"], str(obj.get("text", "")))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda t: (t[0], t[1]))
+    _, _, best_page, best_source, best_text = candidates[0]
+    return {
+        "page": best_page,
+        "source": best_source,
+        "text": best_text,
+        "selection": "auto_detected",
+    }
+
+
+def _parse_book_note_page(raw: str) -> int | str:
+    stripped = raw.strip()
+    if not stripped:
+        raise dc.DistillError("DISTILL-ARGS", "book-note-page must be non-empty")
+    if stripped.isdigit() and int(stripped) >= 1:
+        return int(stripped)
+    return stripped
+
 
 def classify_dropped_matter(obj: dict[str, Any]) -> str | None:
     """Return drop reason ('toc', 'index', 'bibliography') or None if substantive."""
@@ -159,16 +279,37 @@ def prepare_package(
     max_chars: int = DEFAULT_MAX_CHARS,
     max_objects: int = DEFAULT_MAX_OBJECTS,
     sections_filter: set[int] | None = None,
+    book_note_page: int | str | None = None,
+    book_note_text: str | None = None,
 ) -> dict[str, Any]:
     """Cut `package_dir` into deterministic section briefs in `out_dir`."""
     if max_chars < 200:
         raise dc.DistillError("DISTILL-ARGS", "max_chars must be at least 200")
     if max_objects < 1:
         raise dc.DistillError("DISTILL-ARGS", "max_objects must be at least 1")
+    if (book_note_page is None) != (book_note_text is None):
+        raise dc.DistillError("DISTILL-ARGS", "book_note_page and book_note_text must be provided together")
 
     pkg = dc.load_book_package(package_dir)
     dc.assert_out_outside_package(out_dir, pkg.root)
     dc.ensure_private_dir(out_dir)
+
+    if book_note_text is not None and book_note_page is not None:
+        if not book_note_text.strip():
+            raise dc.DistillError("DISTILL-BOOK-NOTE", "book_note_text must be non-empty")
+        if not dc.quote_matches_page_in_package(book_note_text, book_note_page, pkg):
+            raise dc.DistillError(
+                "DISTILL-BOOK-NOTE",
+                f"book_note_text does not stand word-for-word at page {book_note_page!r} in the source package",
+            )
+        book_note: dict[str, Any] | None = {
+            "page": book_note_page,
+            "source": "explicit",
+            "text": dc.collapse_whitespace(book_note_text),
+            "selection": "explicit",
+        }
+    else:
+        book_note = detect_book_note(pkg)
 
     dropped: list[dict[str, str]] = []
     kept: list[dict[str, Any]] = []
@@ -233,6 +374,7 @@ def prepare_package(
             "work_title": work_title,
             "language": language,
             "rights_class": rights_class,
+            "book_note": book_note,
             "section_index": idx,
             "section_id": sec_id,
             "section_title": _section_title(sec_objs, idx),
@@ -244,9 +386,18 @@ def prepare_package(
             "objects": brief_objs,
             "extraction_contract": {
                 "artifact_types": list(dc.ARTIFACT_TYPES),
+                "source_forces": list(dc.SOURCE_FORCES),
                 "required_status": dc.REQUIRED_STATUS,
                 "max_quote_words": dc.MAX_QUOTE_WORDS,
                 "evidence_fields": ["object_id", "page", "quote"],
+                "normative_force_rules": {
+                    "required_field": "source_force",
+                    "disallowed_for_constraint_and_success_criterion": ["example", "description", "unknown"],
+                    "recommended_constraint_must_keep": "should",
+                    "example_skill_or_step_must_say": "example",
+                    "example_place_cannot_claim": ["required", "recommended"],
+                },
+                "blueprint_steps_rule": "at least 2 steps, each with its own (object_id, page, quote) anchor, in source order unless order_meaning='unordered' with source_order_note",
                 "omitted_fields_rule": "omit any field not supported by the source text and list its name in omitted_fields",
             },
         }
@@ -274,6 +425,7 @@ def prepare_package(
         "manifest_digest": pkg.manifest_digest,
         "objects_sha256": pkg.objects_sha256,
         "rights_class": rights_class,
+        "book_note": book_note,
         "max_chars": max_chars,
         "max_objects": max_objects,
         "total_objects": len(pkg.objects),
@@ -303,15 +455,28 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional 1-based section filter, e.g. '1' or '1-3,5'",
     )
+    parser.add_argument(
+        "--book-note-page",
+        default=None,
+        help="Optional explicit page/locator for the book-level scope/examples/terminology note",
+    )
+    parser.add_argument(
+        "--book-note-text",
+        default=None,
+        help="Optional explicit verbatim book-level scope/examples/terminology passage (verified against package)",
+    )
     args = parser.parse_args(argv)
     try:
         sec_filter = _parse_section_filter(args.sections)
+        note_page = _parse_book_note_page(args.book_note_page) if args.book_note_page is not None else None
         manifest = prepare_package(
             package_dir=args.package,
             out_dir=args.out,
             max_chars=args.max_chars,
             max_objects=args.max_objects,
             sections_filter=sec_filter,
+            book_note_page=note_page,
+            book_note_text=args.book_note_text,
         )
     except (dc.DistillError, ValueError) as exc:
         print(f"DISTILL_PREPARE_FAIL {exc}", file=sys.stderr)

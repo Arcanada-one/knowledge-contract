@@ -22,7 +22,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_book_package as cbp  # noqa: E402
 
-DISTILL_TOOL_VERSION = "0.1.0"
+DISTILL_TOOL_VERSION = "0.2.0"
 BRIEF_SCHEMA = "KCDistillBrief/v1"
 PREPARE_MANIFEST_SCHEMA = "KCDistillPrepareManifest/v1"
 EXTRACT_SCHEMA = "KCDistillExtract/v1"
@@ -37,6 +37,20 @@ ARTIFACT_TYPES = (
     "SuccessCriterion",
 )
 ARTIFACT_TYPE_SET = frozenset(ARTIFACT_TYPES)
+
+SOURCE_FORCES = (
+    "required",
+    "recommended",
+    "example",
+    "description",
+    "unknown",
+)
+SOURCE_FORCE_SET = frozenset(SOURCE_FORCES)
+NORMATIVE_RULE_FORCES = frozenset(("required", "recommended"))
+
+ORDER_MEANINGS = ("ordered", "unordered")
+ORDER_MEANING_SET = frozenset(ORDER_MEANINGS)
+
 MAX_QUOTE_WORDS = 25
 REQUIRED_STATUS = "candidate"
 
@@ -44,6 +58,19 @@ REPO = Path(__file__).resolve().parents[1]
 PIPELINE_RECEIPT_SCHEMA_PATH = REPO / "schemas" / "pipeline-receipt.schema.json"
 
 _WS_RE = re.compile(r"\s+")
+_DOC_PAGE_ANCHOR_RE = re.compile(r'<a\s+id=["\']p0*([1-9]\d*)["\']\s*>\s*</a>', re.IGNORECASE)
+_TABLE_SEP_RE = re.compile(r"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$")
+_EXAMPLE_HEADER_RE = re.compile(r"\b(?:notional\s+implementation\s+)?examples?\b", re.IGNORECASE)
+_INLINE_EXAMPLE_MARK_RE = re.compile(
+    r"\b(?:notional\s+implementation\s+)?examples?(?:\s+\d+[a-z]?)?\s*[:—–-]",
+    re.IGNORECASE,
+)
+_FOR_EXAMPLE_RE = re.compile(r"\bfor\s+example\b", re.IGNORECASE)
+_MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+_STANDALONE_EXAMPLE_HEADING_RE = re.compile(
+    r"^(?:notional\s+implementation\s+)?examples?\s*:?\s*$",
+    re.IGNORECASE,
+)
 
 
 class DistillError(Exception):
@@ -63,7 +90,10 @@ class LoadedPackage:
     document_id: str
     objects: tuple[dict[str, Any], ...]
     objects_by_id: dict[str, dict[str, Any]]
+    object_index_by_id: dict[str, int]
     objects_sha256: str
+    document_md_text: str | None
+    document_pages: dict[int, str]
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -139,6 +169,167 @@ def quote_matches_verbatim(quote: str, source_text: str) -> bool:
     if not norm_quote:
         return False
     return norm_quote in norm_source
+
+
+def quote_offset_in_text(quote: str, source_text: str) -> int | None:
+    """Return 0-based character offset of whitespace-collapsed `quote` in `source_text`, or None."""
+    if not isinstance(quote, str) or not quote.strip():
+        return None
+    norm_quote = collapse_whitespace(quote)
+    norm_source = collapse_whitespace(source_text)
+    if not norm_quote:
+        return None
+    idx = norm_source.find(norm_quote)
+    return idx if idx >= 0 else None
+
+
+def parse_document_md_pages(doc_text: str) -> dict[int, str]:
+    """Split a `document.md` with `<a id="pNNNN"></a>` anchors into `{page_int: text}`."""
+    matches = list(_DOC_PAGE_ANCHOR_RE.finditer(doc_text))
+    if not matches:
+        return {}
+    pages: dict[int, str] = {}
+    for i, m in enumerate(matches):
+        page_num = int(m.group(1))
+        start = m.end()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(doc_text)
+        chunk = doc_text[start:end].strip()
+        if page_num in pages:
+            pages[page_num] = pages[page_num] + "\n\n" + chunk
+        else:
+            pages[page_num] = chunk
+    return pages
+
+
+def _split_md_table_row(line: str) -> list[str]:
+    stripped = line.strip()
+    if stripped.startswith("|"):
+        stripped = stripped[1:]
+    if stripped.endswith("|"):
+        stripped = stripped[:-1]
+    return [cell.strip() for cell in stripped.split("|")]
+
+
+def _inline_example_reason(quote: str, block_text: str) -> str | None:
+    norm_quote = collapse_whitespace(quote)
+    norm_block = collapse_whitespace(block_text)
+    idx = norm_block.find(norm_quote)
+    if idx < 0:
+        return None
+    prefix = norm_block[:idx]
+    if _INLINE_EXAMPLE_MARK_RE.search(prefix):
+        return "inline 'Example' mark"
+    last_sep = max(prefix.rfind("."), prefix.rfind("!"), prefix.rfind("?"), prefix.rfind(";"))
+    sentence_prefix = prefix[last_sep + 1 :] if last_sep >= 0 else prefix
+    if _FOR_EXAMPLE_RE.search(sentence_prefix):
+        return "inline 'for example' mark"
+    return None
+
+
+def detect_example_place(quote: str, source_text: str) -> str | None:
+    """Return a place description if EVERY occurrence of `quote` in `source_text` stands behind an Example column/heading/mark."""
+    if not isinstance(quote, str) or not quote.strip() or not isinstance(source_text, str):
+        return None
+
+    lines = source_text.splitlines()
+
+    # 1. Markdown pipe-table scan (handles tables preceded by blank/caption lines too)
+    table_start: int | None = None
+    for idx in range(len(lines) - 1):
+        if "|" in lines[idx] and _TABLE_SEP_RE.match(lines[idx + 1]):
+            table_start = idx
+            break
+
+    if table_start is not None:
+        headers = _split_md_table_row(lines[table_start])
+        example_cols = {
+            ci: hdr
+            for ci, hdr in enumerate(headers)
+            if _EXAMPLE_HEADER_RE.search(hdr)
+        }
+        cell_reasons: list[str | None] = []
+        for row_line in lines[table_start + 2 :]:
+            if "|" not in row_line:
+                continue
+            cells = _split_md_table_row(row_line)
+            for ci, cell in enumerate(cells):
+                if quote_matches_verbatim(quote, cell):
+                    if ci in example_cols:
+                        cell_reasons.append(f"table column {example_cols[ci]!r}")
+                    else:
+                        cell_reasons.append(_inline_example_reason(quote, cell))
+        if cell_reasons:
+            if all(r is not None for r in cell_reasons):
+                return cell_reasons[0]
+            return None
+
+    # 2. Prose / structured text scan with heading stack and paragraph blocks
+    heading_stack: list[tuple[int, str, bool]] = []
+    blocks: list[tuple[str | None, str]] = []
+    buf: list[str] = []
+
+    def _active_example_heading() -> str | None:
+        for _, htext, is_ex in reversed(heading_stack):
+            if is_ex:
+                return htext
+        return None
+
+    def _flush() -> None:
+        if buf:
+            blocks.append((_active_example_heading(), "\n".join(buf)))
+            buf.clear()
+
+    for line in lines:
+        stripped = line.strip()
+        m_head = _MD_HEADING_RE.match(stripped)
+        if m_head:
+            _flush()
+            level = len(m_head.group(1))
+            htext = stripped
+            while heading_stack and heading_stack[-1][0] >= level:
+                heading_stack.pop()
+            heading_stack.append((level, htext, bool(_EXAMPLE_HEADER_RE.search(m_head.group(2)))))
+            continue
+        if _STANDALONE_EXAMPLE_HEADING_RE.match(stripped):
+            _flush()
+            while heading_stack and heading_stack[-1][0] >= 7:
+                heading_stack.pop()
+            heading_stack.append((7, stripped, True))
+            continue
+        if not stripped:
+            _flush()
+            continue
+        buf.append(line)
+    _flush()
+
+    block_reasons: list[str | None] = []
+    for ex_heading, block_text in blocks:
+        if quote_matches_verbatim(quote, block_text):
+            if ex_heading is not None:
+                block_reasons.append(f"heading {ex_heading!r}")
+            else:
+                block_reasons.append(_inline_example_reason(quote, block_text))
+    if block_reasons:
+        if all(r is not None for r in block_reasons):
+            return block_reasons[0]
+        return None
+
+    # 3. Fallback if quote spans paragraph breaks
+    if quote_matches_verbatim(quote, source_text):
+        return _inline_example_reason(quote, source_text)
+    return None
+
+
+def quote_matches_page_in_package(quote: str, page: Any, pkg: LoadedPackage) -> bool:
+    """True iff `quote` stands word-for-word at `page` in `document.md` or in a matching `objects.jsonl` object."""
+    if isinstance(page, int) and not isinstance(page, bool):
+        doc_page_text = pkg.document_pages.get(page)
+        if doc_page_text is not None and quote_matches_verbatim(quote, doc_page_text):
+            return True
+    for obj in pkg.objects:
+        if page_matches_object(page, obj) and quote_matches_verbatim(quote, str(obj.get("text", ""))):
+            return True
+    return False
 
 
 def object_anchor_pages(obj: dict[str, Any]) -> tuple[list[int], list[str]]:
@@ -233,14 +424,34 @@ def load_book_package(package_dir: Path) -> LoadedPackage:
 
     objects: list[dict[str, Any]] = []
     objects_by_id: dict[str, dict[str, Any]] = {}
+    object_index_by_id: dict[str, int] = {}
     for rec in raw_objects:
         if not isinstance(rec, dict) or not isinstance(rec.get("object_id"), str):
             raise DistillError("DISTILL-PACKAGE", "objects.jsonl contains a record without string object_id")
         oid = rec["object_id"]
         if oid in objects_by_id:
             raise DistillError("DISTILL-PACKAGE", f"duplicate object_id {oid!r} in objects.jsonl")
+        object_index_by_id[oid] = len(objects)
         objects.append(rec)
         objects_by_id[oid] = rec
+
+    doc_md_text: str | None = None
+    doc_pages: dict[int, str] = {}
+    doc_meta = comps.get("document_md")
+    if isinstance(doc_meta, dict) and isinstance(doc_meta.get("path"), str) and isinstance(doc_meta.get("sha256"), str):
+        doc_path = cbp.safe_file(root, doc_meta["path"])
+        if doc_path is not None:
+            actual_doc_sha = cbp.sha256_file(doc_path)
+            if actual_doc_sha != doc_meta["sha256"]:
+                raise DistillError(
+                    "DISTILL-DIGEST",
+                    f"document_md sha256 {actual_doc_sha} differs from manifest {doc_meta['sha256']}",
+                )
+            try:
+                doc_md_text = doc_path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError) as exc:
+                raise DistillError("DISTILL-PACKAGE", f"document_md unreadable: {exc}") from exc
+            doc_pages = parse_document_md_pages(doc_md_text)
 
     return LoadedPackage(
         root=root,
@@ -249,7 +460,10 @@ def load_book_package(package_dir: Path) -> LoadedPackage:
         document_id=document_id,
         objects=tuple(objects),
         objects_by_id=objects_by_id,
+        object_index_by_id=object_index_by_id,
         objects_sha256=actual_obj_sha,
+        document_md_text=doc_md_text,
+        document_pages=doc_pages,
     )
 
 

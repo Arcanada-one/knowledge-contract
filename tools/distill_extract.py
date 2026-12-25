@@ -32,19 +32,33 @@ def render_prompt(brief: dict[str, Any]) -> str:
         "Rules (every rule is mandatory):",
         f"1. Allowed artifact_type values: {', '.join(dc.ARTIFACT_TYPES)}.",
         f"2. Every item MUST set \"status\": \"{dc.REQUIRED_STATUS}\". Never set \"approved\".",
-        "3. Every item MUST include \"evidence\": a non-empty list of anchors, each with:",
+        f"3. Every item MUST set \"source_force\" to one of: {', '.join(dc.SOURCE_FORCES)}.",
+        "   Determine source_force from BOTH the wording AND the heading/column/book note, never wording alone.",
+        "   - Never emit a Constraint or SuccessCriterion with source_force in {example, description, unknown}.",
+        "   - A Constraint with source_force=\"recommended\" MUST keep \"should\" in its summary (never \"must\" or bare imperative).",
+        "   - An example may become a Skill or Blueprint step ONLY if its text explicitly says \"example\".",
+        "   - A quote standing behind an Example/Examples heading, column, or mark MUST NOT claim required or recommended.",
+        "4. Every Blueprint MUST have \"steps\" with at least 2 steps, EACH with its own (object_id, page, quote) anchor,",
+        "   in source order; if the source states order means nothing, set \"order_meaning\": \"unordered\" and include",
+        "   \"source_order_note\" citing the source passage (page + quote). Otherwise emit a Skill or record it in \"omitted_items\".",
+        "5. Every item MUST include \"evidence\": a non-empty list of anchors, each with:",
         "   - \"object_id\": exact object_id from the source objects below",
         "   - \"page\": exact page number (or locator) listed for that object_id",
         f"   - \"quote\": verbatim word-for-word excerpt from that object's text, at most {dc.MAX_QUOTE_WORDS} words",
-        "4. Omit any field not stated in the source text; list omitted field names in \"omitted_fields\".",
+        "6. Omit any field not stated in the source text; list omitted field names in \"omitted_fields\".",
         "   Never fill missing fields from background knowledge.",
-        "5. Return ONLY a JSON object with top-level key \"items\" (array of candidate items).",
+        "7. Return ONLY a JSON object with top-level key \"items\" (array of candidate items) and optional \"omitted_items\".",
         "",
         f"Package: {brief['package_id']} | Section: {brief['section_id']} ({brief['section_title']})",
         f"Manifest digest: {brief['manifest_digest']}",
         "",
-        "Source objects:",
     ]
+    book_note = brief.get("book_note")
+    if isinstance(book_note, dict) and isinstance(book_note.get("text"), str) and book_note["text"].strip():
+        lines.append(f"Book scope / examples / terminology note (page {book_note.get('page', 'unknown')}):")
+        lines.append(book_note["text"])
+        lines.append("")
+    lines.append("Source objects:")
     for obj in brief.get("objects", []):
         pages_str = ", ".join(str(p) for p in obj.get("pages", []))
         lines.append(f"--- object_id={obj['object_id']} | kind={obj.get('object_kind', 'unknown')} | pages=[{pages_str}] ---")
@@ -80,8 +94,14 @@ def build_extract_envelope(
     except (cbp.PackageError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise dc.DistillError("DISTILL-EXTRACT-JSON", f"invalid helper JSON response: {exc}") from exc
 
+    omitted_items: list[Any] = []
     if isinstance(parsed, dict) and isinstance(parsed.get("items"), list):
         items = parsed["items"]
+        raw_omitted_items = parsed.get("omitted_items", [])
+        if raw_omitted_items is not None:
+            if not isinstance(raw_omitted_items, list):
+                raise dc.DistillError("DISTILL-EXTRACT-JSON", "omitted_items must be a JSON array")
+            omitted_items = raw_omitted_items
     elif isinstance(parsed, list):
         items = parsed
     else:
@@ -116,6 +136,8 @@ def build_extract_envelope(
         },
         "item_count": len(items),
         "omitted_fields_count": omitted_total,
+        "omitted_items_count": len(omitted_items),
+        "omitted_items": omitted_items,
         "items": items,
         "kc2_admission": "not_measured",
     }
@@ -134,7 +156,9 @@ def aggregate_extract_stats(
     out_tokens_measured = True
     total_items = 0
     total_omitted = 0
+    total_omitted_items = 0
     by_type: dict[str, int] = {t: 0 for t in dc.ARTIFACT_TYPES}
+    by_force: dict[str, int] = {f: 0 for f in dc.SOURCE_FORCES}
 
     for path in sorted(extract_paths):
         env = cbp.strict_json(cbp.read_text_strict(path), path.name)
@@ -156,10 +180,16 @@ def aggregate_extract_stats(
         items = env.get("items", [])
         total_items += len(items)
         total_omitted += int(env.get("omitted_fields_count", 0))
+        total_omitted_items += int(env.get("omitted_items_count", len(env.get("omitted_items", []))))
         for item in items:
-            atype = item.get("artifact_type") if isinstance(item, dict) else None
+            if not isinstance(item, dict):
+                continue
+            atype = item.get("artifact_type")
             if atype in by_type:
                 by_type[atype] += 1
+            sforce = item.get("source_force")
+            if sforce in by_force:
+                by_force[sforce] += 1
 
     sections_run = len(extract_paths)
     estimate: dict[str, Any] | None = None
@@ -178,7 +208,9 @@ def aggregate_extract_stats(
         "sections_run": sections_run,
         "total_items": total_items,
         "items_by_type": by_type,
+        "items_by_source_force": by_force,
         "omitted_fields_total": total_omitted,
+        "omitted_items_total": total_omitted_items,
         "input_bytes": total_in_bytes,
         "output_bytes": total_out_bytes,
         "input_tokens": in_tokens_sum if in_tokens_measured and sections_run > 0 else "NOT_MEASURED",
